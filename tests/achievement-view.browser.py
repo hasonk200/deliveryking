@@ -21,32 +21,66 @@ def run(p):
         legacy=[dict(id='archived',name='存檔',stamp=1720000000000,status='archived')])
     page.evaluate('(m)=>{window.fixture=m;DKView.render(document.querySelector("#achvBody"),m,{onEvidenceFile:f=>window.fileResult=f.name})}',m)
     widget=page.locator('#achvBody')
+    total=page.locator('[data-achv-tools]')
+    tools=page.locator('#achvToolsModal')
+    detail=page.locator('#achvBadgeModal')
+    def tab(name):
+        tools.locator(f'[data-av-tab="{name}"]').click()
     assert page.locator('#achvCount').inner_text().strip()=='1 / 3'
     assert page.locator('#achvPct').inner_text()=='33%'
-    assert '待證' not in widget.locator('[data-av-next]').inner_text()
-    assert '尚差 $0.01' in widget.locator('[data-av-next]').inner_text()
-    page.locator('[data-av-pb] summary').click();assert '2025/01/07' in page.locator('[data-av-pb]').inner_text()
-    pending=page.locator('[data-av-filter=pending]');pending.click();assert pending.get_attribute('aria-pressed')=='true'
-    cat=page.locator('[data-av-category="測試分類"]');cat.locator(':scope > summary').focus();page.keyboard.press('Enter')
-    pend=cat.locator('[data-av-badge="待證"]');pend.locator('summary').click();pend.locator('[data-av-evidence-list]').wait_for();assert '缺少逐單資料' in pend.inner_text() and '<text>' in pend.inner_text()
-    assert pend.locator('text').count()==0
-    page.locator('[data-av-week] button[aria-label="上一個有紀錄的星期"]').click()
-    assert '鑽石' in page.locator('.av-week-value').inner_text() and '↑ 刷新紀錄' in page.locator('.av-week-value').inner_text()
-    assert '$300.00' in page.locator('.av-week-message').inner_text()
-    page.locator('[aria-label="返回本週"]').click()
-    assert '進行中' in page.locator('.av-week-value').inner_text() and '$600.00' in page.locator('.av-week-message').inner_text()
-    page.locator('.av-sources:not(.av-archive) summary').click()
-    page.locator('[data-av-evidence-file]').set_input_files(dict(name='synthetic.json',mimeType='application/json',buffer=b'{}'));assert page.evaluate("fileResult")=='synthetic.json'
+    assert widget.locator('.achv-cat').count()==1
+    assert widget.locator('.achv-grid > .achv-card').count()==3
+    assert not tools.is_visible() and not detail.is_visible()
+    assert not widget.locator('[data-av-week],[data-av-next],[data-av-pb]').count()
+    h=widget.locator('[data-av-badge="待證"]')
+    h.focus();page.keyboard.press('Space')
+    assert detail.is_visible()
+    assert '缺少逐單資料' in detail.inner_text()
+    assert '<text>' in detail.inner_text()
+    assert not detail.locator('text').count(), 'private source strings stay as text'
+    page.keyboard.press('Escape')
+    assert not detail.is_visible() and h.evaluate("e=>document.activeElement===e")
+    total.focus();page.keyboard.press('Space')
+    assert tools.is_visible() and tools.evaluate('e=>e.contains(document.activeElement)')
+    tab('records')
+    pb=tools.locator('[data-av-pb]').first
+    assert '$234.50' in pb.inner_text()
+    expand=pb.locator('summary')
+    if expand.count():expand.click()
+    assert re.search(r'2025[/-]0?1[/-]0?7',pb.inner_text())
+    tab('next')
+    assert '待證' not in tools.locator('[data-av-next]').inner_text()
+    assert '尚差 $0.01' in tools.locator('[data-av-next]').inner_text()
+    tab('filter')
+    pending=tools.locator('[data-av-filter=pending]');pending.click()
+    assert pending.get_attribute('aria-pressed')=='true'
+    cat=tools.locator('[data-av-category="測試分類"]')
+    if not cat.evaluate('e=>e.open'):cat.locator(':scope > summary').click()
+    assert tools.get_by_text('待證',exact=True).count()>0
+    assert not tools.get_by_text('差一仙',exact=True).count()
+    tab('weekly')
+    tools.locator('[data-av-week] button[aria-label="上一個有紀錄的星期"]').click()
+    assert '鑽石' in tools.locator('.av-week-value').inner_text()
+    assert '刷新紀錄' in tools.locator('.av-week-value').inner_text()
+    assert '$300.00' in tools.locator('.av-week-message').inner_text()
+    tools.locator('[aria-label="返回本週"]').click()
+    assert '進行中' in tools.locator('.av-week-value').inner_text() and '$600.00' in tools.locator('.av-week-message').inner_text()
+    tab('sources')
+    assert '舊版挑戰存檔' in tools.inner_text()
+    tools.locator('[data-av-evidence-file]').set_input_files(dict(name='synthetic.json',mimeType='application/json',buffer=b'{}'))
+    assert page.evaluate("fileResult")=='synthetic.json'
+    assert not tools.is_visible(),'evidence handoff closes tools before app confirmation'
+    total.click()
     for width in (360,390,768,1280):
-      page.set_viewport_size(dict(width=width,height=850))
-      for theme in ('dark','light'):
-        page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
-        assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),(width,theme)
-        assert page.evaluate('getComputedStyle(document.querySelector(".dkav .av-bar i")).transitionDuration')=='0s'
+        page.set_viewport_size(dict(width=width,height=850))
+        for theme in ('dark','light'):
+            page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
+            assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),(width,theme)
+    page.keyboard.press('Escape')
+    assert not tools.is_visible() and total.evaluate("e=>document.activeElement===e")
     page.evaluate('DKView.render(document.querySelector("#achvBody"),fixture)')
-    assert page.locator('[data-av-filter=pending]').get_attribute('aria-pressed')=='true'
-    assert page.locator('.av-archive').inner_text().startswith('舊版挑戰存檔')
+    assert widget.locator('.achv-card').count()==3 and not tools.is_visible()
     browser.close()
 if __name__=='__main__':
     with sync_playwright() as p:run(p)
-    print('PASS • displayed count, exact-cent gap, evidence & ties, filters, archive, weekly navigation, keyboard, evidence JSON, 4 widths × 2 themes, reduced motion')
+    print('PASS: unchanged classic grid, focus restoration, secondary tools, exact-cent gap, safe evidence, ties, filters and archive')

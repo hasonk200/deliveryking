@@ -1,7 +1,46 @@
-/* RUNLOG achievement dashboard. Only this view touches the DOM; every imported string is text. */
+/* RUNLOG classic achievement wall. Rich detail renders only on request. All imported strings are inserted as text. */
 (function (global) {
   'use strict';
   const memory = new WeakMap();
+  // Restore the original badge names, icons and still-applicable labels.
+  const classic = Object.freeze({
+    "streak3":["初出茅廬","🔥","青銅"],
+    "streak7":["一週不倒","🔥","白銀"],
+    "streak14":["兩週全勤","🔥","黃金"],
+    "streak30":["月月傳奇","🔥","鑽石"],
+    "ord1":["菜鳥上路","📦","青銅","完成第 1 單"],
+    "ord10":["新手外送員","⚡","青銅","累計 10 次配送"],
+    "ord50":["外送老手","⚡","白銀","累計 50 次配送"],
+    "ord100":["百單達人","⚡","黃金","累計 100 次配送"],
+    "ord500":["五百單壯士","⚡","鑽石","累計 500 次配送"],
+    "ord1000":["千單傳奇","🏆","鑽石","累計 1000 次配送"],
+    "day100":["單日破百","💰","青銅"],
+    "day200":["兩百俱樂部","💰","白銀"],
+    "day300":["日薪之王","👑","黃金"],
+    "day500":["神級日薪","💎","鑽石"],
+    "tot1k":["千鎚百鍊","💎","白銀","累計收入 $1,000"],
+    "tot5k":["五千富豪","💎","黃金","累計收入 $5,000"],
+    "tot10k":["萬元俱樂部","💎","鑽石","累計收入 $10,000"],
+    "tot25k":["兩萬五傳奇","👑","鑽石","累計收入 $25,000"],
+    "tip100":["小費達人","🪙","青銅","累計小費 $100"],
+    "tip500":["小費專家","🪙","白銀","累計小費 $500"],
+    "tip1k":["小費之王","💎","黃金","累計小費 $1,000"],
+    "tipBig":["土豪客人","🤑","白銀"],
+    "tipGod":["神級小費","🌟","黃金"],
+    "night10":["夜行者","🌙","白銀"],
+    "night50":["暗夜之王","🌙","黃金"],
+    "morn5":["晨行者","🌅","白銀"],
+    "wknd50":["週末戰士","☕","黃金","週末（六日）累計 50 單"],
+    "allPlat":["全能外送員","🎯","黃金"],
+    "master":["平台大師","👑","鑽石"],
+    "km100":["城市騎士","🛵","青銅","累計騎行 100 km"],
+    "km500":["長征者","🛵","白銀","累計騎行 500 km"],
+    "km1000":["千公里勇士","🛵","黃金","累計騎行 1,000 km"],
+    "km5000":["地球騎士","🌍","鑽石","累計騎行 5,000 km"],
+    "hr25":["效率騎士","⏱","白銀"],
+    "rain":["雨中騎士","🌧","白銀"],
+    "cold":["寒冬戰士","❄️","黃金"]
+  });
   const numeric = v => typeof v === 'number' && Number.isFinite(v);
   const integer = new Intl.NumberFormat('en-CA', {maximumFractionDigits:2});
   const monetary = new Intl.NumberFormat('en-CA', {style:'currency',currency:'CAD',minimumFractionDigits:2});
@@ -226,24 +265,144 @@
     if(typeof actions.onExportBackup==='function'){const b=button('匯出目前備份','btn btn-ghost btn-sm');b.onclick=()=>actions.onExportBackup();d.append(b);}
     remember(state,'misc','sources',d);return d;
   }
-  function total(root,container,model) {
-    const all=list(model.badges), earned=all.reduce((n,b)=>n+(b.status==='unlocked'?1:0),0), pct=all.length?Math.round(100*earned/all.length):0;
-    const view=root.closest('#view-achv'), count=view?.querySelector('#achvCount'), barElem=view?.querySelector('#achvBar'), pctElem=view?.querySelector('#achvPct');
-    if(count&&barElem&&pctElem){count.textContent=earned+' / '+all.length;count.setAttribute('aria-label','已驗證 '+earned+' 枚，共 '+all.length+' 枚');
-      pctElem.textContent=pct+'%';barElem.style.width=pct+'%';const track=barElem.parentElement;track.removeAttribute('aria-hidden');
-      track.setAttribute('role','progressbar');track.setAttribute('aria-label','已驗證解鎖進度');track.setAttribute('aria-valuenow',String(earned));track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(all.length||1));
-      const title=count.closest('.card')?.querySelector('h3');
-      if(title && !title.textContent.includes('已驗證') && !title.querySelector('.av-verified'))title.append(el('span','av-verified','已驗證解鎖'));return;}
-    const r=section('已驗證解鎖','TOTAL PROGRESS');r.append(el('div','av-counter',earned+' / '+all.length+'　'+pct+'%'),bar(earned,all.length,'總進度'));container.append(r);
+  const oldCats=['🔥 連續','⚡ 配送','💰 收入','🪙 小費','🌙 時段','🎯 平台','📏 里程','⏱ 時薪','🌧 特殊','🗓️ 每週出勤','🏅 每週挑戰'];
+  const classicGroups={dayStreak:0,orders:1,shiftOrders:1,shiftIncome:2,totalIncome:2,totalTip:3,customerTip:3,night:4,morning:4,weekend:4,platformPair:5,mixedShift:5,km:6,hour:7,rain:8,cold:8,snow:8,attendanceWeeks:9,weekIncome:10,streak800:10,streak1000:10,weeks800:10,weeks1000:10,weeks1200:10};
+  const lockedLabel=b=>b.status==='pending'?'待驗證':'🔒 未解鎖';
+  const originalDate=d=>ymd(d)?d.split('-').map(Number).join('/'):objText(d);
+  function clickTarget(node,fn,dialog=false){
+    node.setAttribute('role','button');node.tabIndex=0;if(dialog)node.setAttribute('aria-haspopup','dialog');
+    node.onclick=fn;node.onkeydown=e=>{if(e.target===node&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)fn();}};
   }
-  function render(root,model={},actions={}) {
+  function total(view,model,state){
+    const all=list(model.badges),unlocked=all.filter(x=>x.status==='unlocked').length,p=all.length?Math.round(unlocked/all.length*100):0;
+    const count=view?.querySelector('#achvCount'), fill=view?.querySelector('#achvBar'), pc=view?.querySelector('#achvPct');
+    if(!count||!fill||!pc)return;
+    count.textContent=unlocked+' / '+all.length;fill.style.width=p+'%';pc.textContent=p+'%';
+    const track=fill.parentElement;track.removeAttribute('aria-hidden');track.setAttribute('role','progressbar');
+    track.setAttribute('aria-label','已驗證成就');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuenow',String(unlocked));track.setAttribute('aria-valuemax',String(all.length||1));
+    const card=view.querySelector('[data-achv-tools]')||count.closest('.card');
+    if(card){
+      card.setAttribute('aria-label','總進度 '+unlocked+' / '+all.length+'。查看成就詳情');
+      card.title='查看個人最佳、每週挑戰及成就證據';
+      state.trigger=card;clickTarget(card,()=>toolsDialog(state),true);
+    }
+  }
+  function classicCard(b,state){
+    const saved=b.metric&&Object.hasOwn(classic,b.id)?classic[b.id]:null, show=b.status==='unlocked';
+    const [name,icon,tier,oldDesc]=saved||[b.name,b.icon,b.tier];
+    const card=el('div','achv-card '+(show?'unlocked':'locked')+(show&&state.fresh.has(b.id)?' fresh':''));
+    card.dataset.avBadge=String(b.id);card.setAttribute('aria-label',name+'：'+statusText(b.status)+'。查看詳情');
+    const meta=el('div','meta'),grade=el('span','tier',tier);
+    if(['青銅','白銀','黃金','鑽石'].includes(tier))grade.classList.add(tier);
+    meta.append(grade,show?el('span','date',originalDate(b.earnedDate)):el('span','',lockedLabel(b)));
+    card.append(el('div','icon',icon||'🏅'),el('div','name',name),el('div','desc',oldDesc||b.description||''),meta);
+    clickTarget(card,()=>badgeDialog(state,{...b,name,icon,tier},card),true);return card;
+  }
+  function renderWall(root,model,state){
+    const cats=new Map();
+    for(const b of list(model.badges)){
+      const key=Object.hasOwn(classicGroups,b.metric)?oldCats[classicGroups[b.metric]]:b.category||'其他';
+      if(!cats.has(key))cats.set(key,[]);cats.get(key).push(b);
+    }
+    const order=[...oldCats.filter(k=>cats.has(k)),...[...cats.keys()].filter(k=>!oldCats.includes(k))], out=document.createDocumentFragment();
+    for(const key of order){
+      const group=cats.get(key),h=el('div','achv-cat',key+' '),grid=el('div','achv-grid');
+      const count=el('span','dim',group.filter(b=>b.status==='unlocked').length+'/'+group.length);
+      count.style.cssText='font-size:13px;font-weight:600';h.append(count);
+      h.title='展開／收合 '+key;grid.hidden=state.fold.has(key);
+      h.setAttribute('aria-expanded',String(!grid.hidden));
+      clickTarget(h,()=>{grid.hidden=!grid.hidden;if(grid.hidden)state.fold.add(key);else state.fold.delete(key);h.setAttribute('aria-expanded',String(!grid.hidden));});
+      for(const b of group)grid.append(classicCard(b,state));
+      out.append(h,grid);
+    }
+    root.replaceChildren(out);
+  }
+  const tabStops='button:not([disabled]),input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]';
+  function dialog(state,id,title,body,anchor){
+    state.active?.close(false);
+    const overlay=el('div','overlay open'),frame=el('div','modal achv-dialog');overlay.id=id;frame.tabIndex=-1;
+    const heading=el('h2','',title);heading.id=id+'Title';
+    frame.setAttribute('role','dialog');frame.setAttribute('aria-modal','true');frame.setAttribute('aria-labelledby',heading.id);
+    const foot=el('div','modal-foot'), close=button('關閉','btn btn-ghost');
+    foot.append(close);frame.append(heading,body,foot);overlay.append(frame);
+    const dismiss=(restore=true)=>{
+      overlay.remove();if(state.active?.node===overlay)state.active=null;
+      const trigger=anchor?.isConnected?anchor:state.trigger;
+      if(restore&&trigger?.isConnected)trigger.focus({preventScroll:true});
+    };
+    state.active={node:overlay,close:dismiss};close.onclick=()=>dismiss();
+    overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss();});
+    overlay.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();return;}
+      if(e.key!=='Tab')return;
+      const all=[...frame.querySelectorAll(tabStops)].filter(n=>n.getClientRects().length),first=all[0],last=all.at(-1),on=document.activeElement;
+      if(!first){e.preventDefault();frame.focus();return;}
+      if(e.shiftKey&&(on===frame||on===first)){e.preventDefault();last.focus();}
+      if(!e.shiftKey&&on===last){e.preventDefault();first.focus();}
+    });
+    document.body.append(overlay);frame.focus({preventScroll:true});return dismiss;
+  }
+  function badgeDialog(state,b,anchor){
+    const wrap=el('div','dkav achv-detail-dialog'),head=el('div','vrow achv-dialog-row');
+    head.append(el('span','chip',b.tier),el('span','dim',statusText(b.status)));wrap.append(head,el('p','dim',b.description));
+    wrap.append(el('div','mono',progressText(b)));
+    if(numeric(b.value)&&numeric(freshThreshold(b)))wrap.append(bar(b.value,freshThreshold(b),b.name+'進度'));
+    if(b.status==='locked'&&numeric(b.value))wrap.append(el('p','dim',gap(b)));
+    wrap.append(evidence(b));dialog(state,'achvBadgeModal',(b.icon||'🏅')+' '+b.name,wrap,anchor);
+  }
+  function editWeather(actions,state){
+    if(typeof actions.getWeatherShifts!=='function'||typeof actions.onWeatherTags!=='function')return null;
+    const all=list(actions.getWeatherShifts());if(!all.length)return null;
+    const section=el('details','card av-sources'), label=el('summary','av-minor-summary','成就天氣標籤'), form=el('div','achv-weather');
+    const selector=el('select');selector.dataset.avWeatherShift='';selector.setAttribute('aria-label','要設定天氣的班次');
+    for(const s of all){const o=el('option','',s.label);o.value=objText(s.id);selector.append(o);}
+    const tags=el('div','vrow achv-dialog-row'), buttons=el('div','vrow achv-dialog-row');let chosen=new Set();
+    function draw(){
+      tags.replaceChildren();chosen=new Set(list(all.find(s=>objText(s.id)===selector.value)?.weatherTags));
+      for(const [id,name] of [['rain','雨天'],['cold','寒冷'],['snow','下雪']]){
+        const b=button(name,'fchip');b.dataset.avWeatherTag=id;
+        const sync=()=>{b.classList.toggle('on',chosen.has(id));b.setAttribute('aria-pressed',String(chosen.has(id)));};
+        b.onclick=()=>{if(chosen.has(id))chosen.delete(id);else chosen.add(id);sync();};sync();tags.append(b);
+      }
+    }
+    const inherit=button('改用原有備註','btn btn-ghost btn-sm'),save=button('儲存標籤','btn btn-primary btn-sm');
+    save.dataset.avWeatherSave='';inherit.dataset.avWeatherInherit='';
+    function apply(value){const id=selector.value;if(!id)return;state.active?.close();actions.onWeatherTags(id,value);}
+    save.onclick=()=>apply([...chosen]);inherit.onclick=()=>apply(null);selector.onchange=draw;draw();
+    buttons.append(inherit,save);form.append(selector,el('p','tiny','只更改天氣標籤，原有備註和班次資料不變。'),tags,buttons);section.append(label,form);return section;
+  }
+  function toolsDialog(state){
+    const model=state.model,actions=state.actions, wrap=el('div','dkav'), tabs=el('div','vrow achv-dialog-row');
+    tabs.setAttribute('role','group');tabs.setAttribute('aria-label','成就工具');const panel=el('div','achv-dialog-tools');wrap.append(tabs,panel);
+    const panels={
+      records:['個人最佳',()=>personalBests(model,state)],
+      weekly:['每週挑戰',()=>weekCard(model,state)],
+      next:['即將解鎖',()=>nextUp(model,state)],
+      filter:['篩選',()=>catalogue(model,state)],
+      sources:['證據與設定',()=>{
+        const box=el('div','achv-dialog-tools'), proof=sources(model,state,{...actions,
+          onEvidenceFile:typeof actions.onEvidenceFile==='function'?file=>{state.active?.close();actions.onEvidenceFile(file);}:undefined});
+        box.append(proof);const weather=editWeather(actions,state), old=archive(model,state);if(weather)box.append(weather);if(old)box.append(old);return box;
+      }]
+    };
+    function pick(id){
+      state.tool=id;
+      for(const b of tabs.children){const on=b.dataset.avTab===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}
+      panel.replaceChildren(panels[id][1]());
+    }
+    for(const [id,[label]] of Object.entries(panels)){const b=button(label,'fchip');b.dataset.avTab=id;b.onclick=()=>pick(id);tabs.append(b);}
+    pick(state.tool);dialog(state,'achvToolsModal','成就詳情',wrap,state.trigger);
+  }
+  function render(root,model={},actions={}){
     if(!root)return;
     let state=memory.get(root);
-    if(!state){state={filter:'all',week:'',openCats:new Set(),openBadges:new Set(),openPbs:new Set(),misc:new Set(),fresh:new Set()};memory.set(root,state);}
-    state.fresh=new Set(list(model.newIds));const box=el('div','dkav');
-    total(root,box,model);box.append(personalBests(model,state),nextUp(model,state),weekCard(model,state),catalogue(model,state));
-    const old=archive(model,state);if(old)box.append(old);box.append(sources(model,state,actions));
-    root.replaceChildren(box);
+    if(!state){state={filter:'all',week:'',openCats:new Set(),openBadges:new Set(),openPbs:new Set(),misc:new Set(),
+      fold:new Set(),tool:'records',active:null,trigger:null};memory.set(root,state);}
+    const was=state.active?.node.id;
+    state.model=model;state.actions=actions;state.fresh=new Set(list(model.newIds));
+    total(root.closest('#view-achv'),model,state);renderWall(root,model,state);
+    if(was==='achvToolsModal')toolsDialog(state);
+    else if(was)state.active?.close();
   }
-  global.DKView={render};
-}(typeof window!=='undefined'?window:globalThis));
+  global.DKView=Object.freeze({render});
+})(typeof window!=='undefined'?window:globalThis);

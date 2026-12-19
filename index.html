@@ -1014,14 +1014,14 @@ body{overflow-x:hidden}
     <!-- ── 成就系統 ── -->
     <section class="view" id="view-achv">
       <div class="page-head">
-        <div><h1>🏅 成就</h1><div class="sub">按所屬班日和原始證據，回看每一次突破。</div></div>
+        <div><h1>🏅 成就</h1><div class="sub">你的外送生涯勳章。每一次突破都值得紀念。</div></div>
       </div>
-      <div class="card" style="margin-bottom:16px">
-        <h3>已驗證成就 <span class="en">TOTAL PROGRESS</span></h3>
+      <div class="card" style="margin-bottom:16px" data-achv-tools title="點擊總進度查看成就工具">
+        <h3>總進度 <span class="en">TOTAL PROGRESS</span></h3>
         <div class="achv-head">
           <div style="font-size:32px;font-family:var(--disp);font-weight:800;color:var(--sun)" id="achvCount">0 / 0</div>
           <div class="achv-progress">
-            <div class="bar" aria-hidden="true"><i id="achvBar"></i></div>
+            <div class="bar"><i id="achvBar"></i></div>
             <span class="mono" id="achvPct" style="font-size:14px;color:var(--dim)">0%</span>
           </div>
         </div>
@@ -1147,14 +1147,6 @@ body{overflow-x:hidden}
       <div><label>等單（分鐘）</label><input type="number" id="smWtM" min="0" value="0"></div>
       <div class="full"><label>里程 km</label><input type="number" id="smKm" step="0.1" min="0" value="0"></div>
       <div class="full"><label>備註</label><input id="smNote" placeholder="選填"></div>
-      <div class="full"><label id="smWeatherLabel">天氣標籤 <span class="tiny">選填 · 成就用</span></label>
-        <div id="smWeather" role="group" aria-labelledby="smWeatherLabel" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-          <button type="button" class="fchip" data-ach-weather="auto" aria-pressed="true">依備註</button>
-          <button type="button" class="fchip" data-ach-weather="rain" aria-pressed="false">雨天</button>
-          <button type="button" class="fchip" data-ach-weather="cold" aria-pressed="false">寒冷</button>
-          <button type="button" class="fchip" data-ach-weather="snow" aria-pressed="false">下雪</button>
-        </div>
-      </div>
     </div>
     <p class="tiny" style="margin-top:10px">＊ 時段明細僅供顯示，編輯以總時數為準。</p>
     <div class="modal-foot" style="justify-content:space-between">
@@ -1768,11 +1760,48 @@ function checkAchievements(){
   achievementCache=null;
   return getAchievementModel().badges.filter(b=>b.status==='unlocked').length;
 }
+const ACHV_WEATHER=['rain','cold','snow'];
+function uniqueWeatherShifts(){
+  const byId=new Map();
+  for(const shift of db.shifts){
+    if(typeof shift?.id!=='string'||!shift.id||!validDay(workDay(shift)))continue;
+    byId.set(shift.id,byId.has(shift.id)?null:shift);
+  }
+  return byId;
+}
+function getAchievementWeatherShifts(){
+  return Array.from(uniqueWeatherShifts().values()).filter(Boolean).map(shift=>{
+    const day=workDay(shift),time=Array.isArray(shift.segs)?shift.segs.find(seg=>/^([01]\d|2[0-3]):[0-5]\d$/.test(seg?.s))?.s:'';
+    const different=validDay(shift.date)&&shift.date!==day;
+    const label=day+(different?'（實際 '+shift.date+(time?' '+time:'')+'）':time?' · '+time:'');
+    const tags=Array.isArray(shift.weatherTags)?ACHV_WEATHER.filter(tag=>shift.weatherTags.includes(tag)):null;
+    return {id:shift.id,label,weatherTags:tags};
+  }).sort((a,b)=>b.label.localeCompare(a.label)||a.id.localeCompare(b.id));
+}
+function setAchievementWeatherTags(id,tags){
+  if(tags!==null&&(!Array.isArray(tags)||tags.some(tag=>!ACHV_WEATHER.includes(tag))))return false;
+  if(fbConnecting||fbPushing){toast('雲端正在同步，請稍後再改天氣標籤。','err');return false;}
+  const shift=uniqueWeatherShifts().get(id);
+  if(!shift){toast('找不到此班次或紀錄已更改。','err');return false;}
+  const next={...shift};
+  if(tags===null){
+    if(!Object.hasOwn(shift,'weatherTags'))return true;
+    delete next.weatherTags;
+  }else{
+    next.weatherTags=ACHV_WEATHER.filter(tag=>tags.includes(tag));
+    if(JSON.stringify(shift.weatherTags)===JSON.stringify(next.weatherTags))return true;
+  }
+  // Store just the explicit override. Source timing, income and old notes are unchanged.
+  db={...db,shifts:db.shifts.map(row=>row===shift?next:row)};
+  try{save();renderAll();toast('已儲存此班的天氣標籤。','ok');return true;}
+  catch(_){toast('天氣標籤未儲存，原有班次保留。','err');return false;}
+}
 function renderAchv(){
   const model=getAchievementModel(),flash=achievementFlash;
   const fresh=Boolean(flash&&flash.expires>Date.now());
   DKView.render($('#achvBody'),{...model,newIds:fresh?flash.ids:[],newRecords:fresh?flash.records:[]},{
-    onEvidenceFile:stageAchievementEvidence,onExportBackup:()=>$('#btnJson').click()});
+    onEvidenceFile:stageAchievementEvidence,onExportBackup:()=>$('#btnJson').click(),
+    getWeatherShifts:getAchievementWeatherShifts,onWeatherTags:setAchievementWeatherTags});
   achievementFlash=null;
 }
 // Re-importing an old source-only snapshot must not silently throw away attached tips / meal proof.
@@ -2121,21 +2150,6 @@ $('#btnFirst').addEventListener('click',()=>openDlModal(null));
 
 /* ═══════════════ 編輯班次 ═══════════════ */
 let smId=null,smInitial={},smDayTouched=false;
-let smWeatherTemp=null,smWeatherOriginal='null';
-function drawShiftWeather(){
-  for(const el of $$('#smWeather [data-ach-weather]')){
-    const v=el.dataset.achWeather,on=v==='auto'?smWeatherTemp===null:smWeatherTemp?.includes(v)===true;
-    el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on));
-  }
-}
-$('#smWeather').onclick=e=>{
-  const b=e.target.closest('[data-ach-weather]');if(!b)return;
-  const tag=b.dataset.achWeather;
-  if(tag==='auto')smWeatherTemp=null;
-  else{const selected=new Set(smWeatherTemp||[]);if(selected.has(tag))selected.delete(tag);else selected.add(tag);
-    smWeatherTemp=Array.from(selected).sort();}
-  drawShiftWeather();
-};
 function openShiftModal(id){
   const s=db.shifts.find(x=>x.id===id);if(!s)return;
   smId=id;smDayTouched=false;
@@ -2151,8 +2165,6 @@ function openShiftModal(id){
   $('#smWtM').value=num(s.waitMin)||0;
   $('#smKm').value=num(s.km)||0;
   $('#smNote').value=s.note||'';
-  smWeatherTemp=Array.isArray(s.weatherTags)?[...new Set(s.weatherTags)].sort():null;
-  smWeatherOriginal=JSON.stringify(smWeatherTemp);drawShiftWeather();
   smInitial=Object.fromEntries(['smOnH','smOnM','smBrM','smWtM','smKm','smNote'].map(k=>[k,$('#'+k).value]));
   $('#shiftModal').classList.add('open');
 }
@@ -2179,9 +2191,6 @@ $('#smSave').onclick=()=>{
   if(changed('smWtM'))s.waitMin=wtMin;
   if(changed('smKm'))s.km=km;
   if(changed('smNote'))s.note=note;
-  if(JSON.stringify(smWeatherTemp)!==smWeatherOriginal){
-    if(smWeatherTemp===null)delete s.weatherTags;else s.weatherTags=smWeatherTemp.slice();
-  }
   save();$('#shiftModal').classList.remove('open');smId=null;renderAll();
   toast('班次已更新 ✏️','ok');
 };

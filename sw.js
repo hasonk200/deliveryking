@@ -1,5 +1,5 @@
 // RUNLOG Service Worker - 離線優先策略
-const CACHE_NAME = 'runlog-achievements-v1-20261219';
+const CACHE_NAME = 'runlog-achievements-classic-v2-20261219';
 const CORE_ASSETS = [
   './',
   './manifest.json',

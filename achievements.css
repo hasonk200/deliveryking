@@ -1,6 +1,14 @@
-/* All rules are local to the achievement view. Typography/palette are the app's own tokens. */
-#view-achv .achv-head{margin-bottom:0}
-#view-achv .av-verified{margin-left:auto;letter-spacing:.07em;color:var(--dim);font:600 11px 'Noto Sans TC',sans-serif}
+/* The classic wall is styled entirely by the original index.html rules.
+   Detail rules below are confined to dialogs opened by the user. */
+#view-achv [data-achv-tools],#achvBody .achv-card,#achvBody .achv-cat{cursor:pointer}
+#view-achv [data-achv-tools]:focus-visible,#achvBody .achv-card:focus-visible,#achvBody .achv-cat:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#achvBody .achv-grid[hidden]{display:none}
+.achv-dialog{max-height:88vh;overflow:auto;overscroll-behavior:contain}
+.achv-dialog .achv-dialog-tools,.achv-dialog .achv-weather{display:grid;gap:12px}
+.achv-dialog .achv-dialog-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.achv-dialog .achv-detail-dialog .av-badge-detail{border-top:0;padding:0}
+.achv-dialog .achv-weather select{min-width:0;width:100%}
+@media(prefers-reduced-motion:reduce){#achvBody .achv-card.fresh{animation:none}#achvBody .achv-card{transition:none}#achvBody .achv-card:hover{transform:none}}
 .dkav{display:grid;gap:16px;min-width:0;color:var(--text);--av-panel:color-mix(in srgb,var(--ink) 54%,var(--panel));--av-accent:var(--sun)}
 .dkav *{min-width:0}
 .dkav .av-section,.dkav .av-sources{margin:0}

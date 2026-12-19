@@ -237,7 +237,20 @@ def exercise(pw,width,shots=None,fonts=None):
     sample=synthetic()
     import_file(sample);count_summary_notifications()
     check_raw(raw(),sample,'source is read-only')
-    go('achv'); page.wait_for_selector('#achvBody [data-av-filter=all]')
+    go('achv'); page.wait_for_selector('#achvBody .achv-card[data-av-badge]')
+    total_card=page.locator('#view-achv [data-achv-tools]')
+    tools_modal=page.locator('#achvToolsModal')
+    badge_modal=page.locator('#achvBadgeModal')
+    def open_tools(tab=None):
+        if not tools_modal.is_visible():
+            total_card.click()
+        assert tools_modal.is_visible(), 'original total progress card opens secondary tools'
+        if tab:tools_modal.locator('[data-av-tab="'+tab+'"]').click()
+        return tools_modal
+    def close_overlay(modal):
+        page.keyboard.press('Escape')
+        assert not modal.is_visible(), 'Escape should close the secondary panel'
+
     model=awards(); snapshot=raw()['achievementLedger']
     if width==390: compare_boundaries(page,sample)
     eq(badge(model,'ord1')['earnedDate'],'2030-09-02','first completion earned on historical work day')
@@ -253,6 +266,11 @@ def exercise(pw,width,shots=None,fonts=None):
     hdr=re.findall(r'\d+',page.locator('#achvCount').inner_text())
     eq([int(x) for x in hdr],[n_verified,len(model['badges'])],'verified total and denominator')
     assert int(re.search(r'\d+',page.locator('#achvPct').inner_text()).group())==int(n_verified/len(model['badges'])*100+0.5)
+    widget=page.locator('#achvBody')
+    eq(widget.locator('.achv-grid > .achv-card').count(),len(model['badges']),'all verified, pending and locked badges use original card grid')
+    eq(page.locator('#view-achv .page-head .sub').inner_text(),'你的外送生涯勳章。每一次突破都值得紀念。','original page intro')
+    assert not tools_modal.is_visible() and not badge_modal.is_visible()
+    assert not widget.locator('[data-av-week],[data-av-filter],[data-av-pb]').count(),'new tools never replace classic badge grid'
     if shots and width==390:
         shots.mkdir(parents=True,exist_ok=True)
         for theme in ('dark','light'):
@@ -260,23 +278,30 @@ def exercise(pw,width,shots=None,fonts=None):
             page.evaluate('window.scrollTo(0,0)');page.clock.run_for(750)
             page.evaluate('document.fonts.ready')
             page.screenshot(path=str(shots/f'RUNLOG-awards-{theme}-390.png'),animations='disabled')
-            week=page.locator('[data-av-week]').first;week.scroll_into_view_if_needed()
+            week=open_tools('weekly').locator('[data-av-week]').first
+            assert week.is_visible()
             week.screenshot(path=str(shots/f'RUNLOG-week-{theme}-390.png'),animations='disabled')
+            close_overlay(tools_modal)
         page.evaluate('window.scrollTo(0,0)')
     overflow=page.evaluate("()=>({width:innerWidth,content:document.documentElement.scrollWidth})")
     assert overflow['content']<=overflow['width']+1,overflow
+    total_card.focus();page.keyboard.press('Enter')
+    assert tools_modal.is_visible(),'keyboard opens the secondary tools'
+    assert page.evaluate("document.querySelector('#achvToolsModal').contains(document.activeElement)"),'keyboard focus enters the opened tools'
+    open_tools('filter')
     for v in ('unlocked','locked','pending','all'):
-        btn=page.locator(f'[data-av-filter="{v}"]');btn.click()
-        # The selected filter must be exposed to keyboard/screen reader users.
+        btn=tools_modal.locator(f'[data-av-filter="{v}"]');btn.click()
         assert btn.evaluate("e=>e.getAttribute('aria-pressed')==='true'||e.getAttribute('aria-selected')==='true'")
-    b=page.locator('[data-av-badge="ord1"]')
-    parent=page.locator('[data-av-category="累計配送"]').first
-    if not parent.evaluate("e=>e.open"):parent.locator(':scope > summary').click()
-    bs=b.locator(':scope > summary');bs.focus();page.keyboard.press('Enter')
-    assert b.evaluate('e=>e.open'),'keyboard opens badge evidence'
-    assert '2030' in b.inner_text(),b.inner_text()
-    page.keyboard.press('Enter')
-    assert not b.evaluate('e=>e.open')
+    close_overlay(tools_modal)
+    assert total_card.evaluate('e=>e===document.activeElement'),'tools returns focus to original card'
+    b=widget.locator('[data-av-badge="ord1"]')
+    eq(b.locator('.name').inner_text(),'菜鳥上路','old award name remains unchanged')
+    eq(b.locator('.meta .date').inner_text(),'2030/9/2','earned date uses original date typography')
+    b.focus();page.keyboard.press('Enter')
+    assert badge_modal.is_visible(),'keyboard opens badge evidence'
+    assert '2030' in badge_modal.inner_text(),badge_modal.inner_text()
+    close_overlay(badge_modal)
+    assert b.evaluate('e=>e===document.activeElement'),'badge modal restores focus'
     # Generic in-app backup/restore and JSON import are part of the user's real path.
     go('set');page.locator('#historyName').fill('示範還原點');page.locator('#historySave').click()
     snap_id=page.locator('#historyList [data-history-restore]').first.get_attribute('data-history-restore')
@@ -293,9 +318,10 @@ def exercise(pw,width,shots=None,fonts=None):
     # Add separate trip/time evidence using the on-screen selector and confirmation.
     source=report_fixture(sample)
     def evidence_upload(value):
-        inp=page.locator('[data-av-evidence-file]')
-        det=page.locator('details').filter(has=inp).last
-        if not det.evaluate('e=>e.open'):det.locator(':scope > summary').click()
+        proof=open_tools('sources')
+        inp=proof.locator('[data-av-evidence-file]')
+        det=proof.locator('details').filter(has=inp).last
+        if det.count() and not det.evaluate('e=>e.open'):det.locator(':scope > summary').click()
         inp.set_input_files({'name':'synthetic-trips.json','mimeType':'application/json',
                             'buffer':json.dumps(value,ensure_ascii=False).encode()})
     bad=deepcopy(source);bad['app_shift_map'][0]['app_date']='2030-09-01'
@@ -311,15 +337,21 @@ def exercise(pw,width,shots=None,fonts=None):
     evsnapshot=raw();evidence_upload(source)
     page.wait_for_function("document.querySelector('#toastWrap').innerText.includes('相同證據')")
     eq(raw(),evsnapshot,'idempotent repeated evidence attachment')
+    if tools_modal.is_visible():close_overlay(tools_modal)
     # Restore the exact pre-evidence ledger in this sandbox, no cloud account involved.
     go('set');page.locator('[data-history-restore="'+snap_id+'"]').click();page.locator('#cOk').click()
     page.wait_for_function("!JSON.parse(localStorage.getItem('runlog.v1')).achievementEvidence")
     eq(raw()['achievementLedger'],snapshot,'restore removes later evidence and recomputes valid thresholds')
-    # Explicit optional weather tags must not rewrite existing interval clocks or notes.
+    # Weather stays in optional achievements tools, not the unchanged shift editor.
     go('shifts');page.locator('[data-sedit="a"]').click()
-    weather=page.locator('#smWeather [data-ach-weather="rain"]')
+    assert not page.locator('#shiftModal [data-ach-weather]').count(),'shift editor still uses the original layout'
+    page.locator('#smCancel').click();go('achv')
+    weatherTools=open_tools('sources')
+    weatherTools.locator('summary').filter(has_text='成就天氣標籤').click()
+    weatherTools.locator('[data-av-weather-shift]').select_option('a')
+    weather=weatherTools.locator('[data-av-weather-tag="rain"]')
     weather.click();eq(weather.get_attribute('aria-pressed'),'true','accessible weather toggle')
-    page.locator('#smSave').click();updated=raw()
+    weatherTools.locator('[data-av-weather-save]').click();updated=raw()
     slocal=next(s for s in updated['shifts'] if s['id']=='a')
     eq(slocal.get('weatherTags'),['rain'],'weather persisted in selected shift')
     eq({k:v for k,v in slocal.items() if k!='weatherTags'},sample['shifts'][0],'weather does not alter original shift data')
