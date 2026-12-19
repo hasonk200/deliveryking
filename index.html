@@ -513,6 +513,20 @@ body{overflow-x:hidden}
 .scene-copy strong{font-size:23px}.scene-copy p{display:none}
 :root[data-theme="light"] .city-strip{background:linear-gradient(135deg,#c7e3ef,#deeee9 60%,#fae0bd)}
 @media(max-width:700px){.city-strip{height:205px}.city-strip .scene-copy{top:12px;left:15px}.scene-copy strong{font-size:18px}.scene-copy .scene-eyebrow{font-size:7px;margin-bottom:3px}}
+
+/* Only the new work-day control and its closed-by-default calendar are styled. */
+.dk-day-chip{padding:3px 9px;font-family:inherit;line-height:normal;white-space:nowrap;cursor:pointer;font-weight:400;letter-spacing:normal;text-transform:none}
+#dkDayTag{margin-inline-start:7px;vertical-align:middle;font-weight:400;letter-spacing:normal;line-height:1.2}
+#dkDayTag[hidden],#dkDayPicker:not([open]){display:none}
+#dkDayPicker{position:fixed;inset:auto;margin:0;padding:13px;width:min(280px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;border:1px solid var(--line2);border-radius:var(--r);color:var(--text);background:var(--panel);box-shadow:0 10px 28px #0003;font-family:inherit}
+#dkDayPicker::backdrop{background:transparent}
+#dkDayPicker header,#dkDayPicker footer{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#dkDayPicker header strong{font-size:14px}#dkDayPicker footer{margin-top:8px}
+#dkDayGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;margin-top:8px}
+#dkDayGrid span{font-size:11px;color:var(--dim);line-height:21px}
+#dkDayGrid button{width:100%;min-height:30px;padding:2px;justify-content:center}
+#dkDayGrid button[aria-pressed="true"]{border-color:var(--sun);color:var(--sun)}
+#dkDayPicker button:focus-visible,.dk-day-chip:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -590,7 +604,11 @@ body{overflow-x:hidden}
 <div class="city-strip" aria-hidden="true">
 <div class="scene-copy"><div class="scene-eyebrow">RUNLOG / CITY IN MOTION</div><strong>每一程，都算數。</strong><p>穿過城市，記下今天的努力。</p></div><span class="scene-tag">TORONTO · ON THE MOVE</span>
 <svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice">
-<defs><linearGradient id="motion-road" x2="0" y2="1"><stop stop-color="#20323e"/><stop offset="1" stop-color="#12232e"/></linearGradient><linearGradient id="motion-light"><stop stop-color="#ffe8ad" stop-opacity=".32"/><stop offset="1" stop-color="#ffe8ad" stop-opacity="0"/></linearGradient></defs>
+
+<defs>
+ <linearGradient id="journey-reflection" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d1a373" stop-opacity=".2"/><stop offset="1" stop-color="#7aa0a1" stop-opacity="0"/></linearGradient>
+ <g id="journey-tree-art"><path d="M-2 0v-31l2-8 2-2v20l9-11 1 2-10 14 1 16" fill="#354846"/><path d="M-2-15q-12 0-13-9-7-4-4-11-2-7 5-12 1-7 8-9 5-4 10-1 8-1 10 7 8 1 8 9 5 8-2 14-1 7-9 8z" fill="#344f4e"/><path d="M-15-38q-3-6 3-10 1-7 9-9 5-4 10 0 7 0 8 7 6 2 7 8-6-4-12-1-5-5-12-1-7-1-13 6z" fill="#48625a"/><path d="M0-13l1-18-5-9m5 9 9-10" fill="none" stroke="#3a4c48" stroke-width="1.5" stroke-linecap="round"/></g>
+</defs><defs><linearGradient id="motion-road" x2="0" y2="1"><stop stop-color="#20323e"/><stop offset="1" stop-color="#12232e"/></linearGradient><linearGradient id="motion-light"><stop stop-color="#ffe8ad" stop-opacity=".32"/><stop offset="1" stop-color="#ffe8ad" stop-opacity="0"/></linearGradient></defs>
 <circle cx="958" cy="65" r="35" fill="#f5d7a0" opacity=".13"/><circle cx="958" cy="65" r="24" fill="#f5d7a0" opacity=".72"/>
 <g fill="#dfebea"><circle class="scene-star" cx="430" cy="32" r="1.4"/><circle class="scene-star" cx="729" cy="23" r="1.1"/><circle class="scene-star" cx="1070" cy="38" r="1.5"/></g>
 <g class="motion-cloud" fill="#d8e8e8" opacity=".09"><rect x="350" y="55" width="155" height="15" rx="8"/><ellipse cx="420" cy="54" rx="39" ry="16"/></g><g class="motion-cloud second" fill="#d8e8e8" opacity=".12"><rect x="780" y="34" width="115" height="11" rx="6"/><ellipse cx="838" cy="33" rx="28" ry="11"/></g>
@@ -664,8 +682,9 @@ body{overflow-x:hidden}
 <path d="M1145 139h5 m8 0h5" stroke="#e5c189" stroke-width="3" opacity=".22"/>
 <path d="M1145 155h5 m8 0h5" stroke="#e5c189" stroke-width="3" opacity=".22"/>
 <g fill="#203b49"><path d="M873 176l4-115h5l5 115z"/><ellipse cx="880" cy="69" rx="15" ry="5"/><rect x="878.5" y="24" width="3" height="39"/><ellipse cx="880" cy="62" rx="10" ry="3"/></g>
-<path d="M0 180Q200 158 380 180T750 173T1200 178V205H0Z" fill="#192f3b"/>
+<path d="M878 73l-1.4 60m5-59 1.7 55m-18-60q12 2 26 0" fill="none" stroke="#99adad" opacity=".22" stroke-width="1"/><path d="M0 180Q200 158 380 180T750 173T1200 178V205H0Z" fill="#192f3b"/>
 <!-- Restaurant street: decorative SVG only. -->
+<path d="M-20 111q164 17 311-2t312 0 315-2 320 1" stroke="#273f4a" stroke-opacity=".32" stroke-width=".9" fill="none"/>
 <g class="shop-parallax"><g id="restaurant-street"><g transform="translate(48 130) scale(.8)">
 <rect x="-3" y="-4" width="226" height="87" rx="4" fill="#102630" opacity=".3"/>
 <rect width="220" height="80" rx="3" fill="#30434b" stroke="#627173" stroke-opacity=".4"/>
@@ -677,8 +696,8 @@ body{overflow-x:hidden}
 <rect x="162" y="38" width="40" height="29" fill="#e2ad69" opacity=".12"/>
 <path d="M196 57V64" stroke="#e8d6b2" stroke-width="1.5"/>
 <rect x="168" y="42" width="27" height="11" rx="2" fill="#344d48"/><text x="181.5" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" letter-spacing="1" fill="#b8e0b6">OPEN</text>
-<path d="M4 28H216L220 35H0Z" fill="#ae273a"/><path d="M5 29H215" stroke="#fff4de" stroke-width="1.5" opacity=".5"/>
-<rect x="54" y="49" width="14" height="17" rx="2" fill="#b4323e"/><path d="M53 49H69M56 56H66" stroke="#fff0d8" stroke-width="2"/><path class="shop-steam" d="M58 45q-3-4 0-7t0-7M65 44q-3-4 0-7" stroke="#ffe4c6" stroke-width="1.5" fill="none"/><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
+<path d="M9 76h132m17 2h46" fill="none" stroke="#b79d7a" stroke-width="1.3" opacity=".6"/><path d="M4 28H216L220 35H0Z" fill="#ae273a"/><path d="M5 29H215" stroke="#fff4de" stroke-width="1.5" opacity=".5"/>
+<rect x="54" y="49" width="14" height="17" rx="2" fill="#b4323e"/><path d="M53 49H69M56 56H66" stroke="#fff0d8" stroke-width="2"/><path class="shop-steam" d="M58 45q-3-4 0-7t0-7M65 44q-3-4 0-7" stroke="#ffe4c6" stroke-width="1.5" fill="none"/><g opacity=".83"><path d="M22 36v6m29-6v6m39-6v6" stroke="#989485" stroke-width=".8"/><path d="M17 46q1-6 5-6t6 6zm29 0q1-6 5-6t6 6zm39 0q1-6 5-6t6 6z" fill="#d3b88a"/><path d="M12 66h29m43 0h31" stroke="#927756" stroke-width="2"/><path d="M19 62h5v4h-5zm7 0h4v4h-4zm67 0h5v4h-5z" fill="#cfbd9e"/><rect x="119" y="42" width="16" height="16" rx="1" fill="#384b4c"/><path d="M122 45h10m-10 3h7m-7 4h10" stroke="#bdc6ab" stroke-width=".9"/></g><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
 </g><g transform="translate(278 130) scale(.8)">
 <rect x="-3" y="-4" width="226" height="87" rx="4" fill="#102630" opacity=".3"/>
 <rect width="220" height="80" rx="3" fill="#30434b" stroke="#627173" stroke-opacity=".4"/>
@@ -690,8 +709,8 @@ body{overflow-x:hidden}
 <rect x="162" y="38" width="40" height="29" fill="#e2ad69" opacity=".12"/>
 <path d="M196 57V64" stroke="#e8d6b2" stroke-width="1.5"/>
 <rect x="168" y="42" width="27" height="11" rx="2" fill="#344d48"/><text x="181.5" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" letter-spacing="1" fill="#b8e0b6">OPEN</text>
-<path d="M4 28H216L220 35H0Z" fill="#a5282e"/><path d="M5 29H215" stroke="#ffd05e" stroke-width="1.5" opacity=".5"/>
-<path d="M52 54q10-12 20 0Z" fill="#e6af65"/><path d="M52 58H72" stroke="#79a65e" stroke-width="3"/><path d="M52 61H72" stroke="#753f2a" stroke-width="4"/><path d="M52 65H72" stroke="#e6af65" stroke-width="4"/><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
+<path d="M9 76h132m17 2h46" fill="none" stroke="#b79d7a" stroke-width="1.3" opacity=".6"/><path d="M4 28H216L220 35H0Z" fill="#a5282e"/><path d="M5 29H215" stroke="#ffd05e" stroke-width="1.5" opacity=".5"/>
+<path d="M52 54q10-12 20 0Z" fill="#e6af65"/><path d="M52 58H72" stroke="#79a65e" stroke-width="3"/><path d="M52 61H72" stroke="#753f2a" stroke-width="4"/><path d="M52 65H72" stroke="#e6af65" stroke-width="4"/><g opacity=".84"><path d="M20 41h17v10H20zm1 .6h15v1H21zm72 0h17v10H93z" fill="#7f8576"/><path d="M22 44h12m-12 3h8m65-2h11" stroke="#dec395" stroke-width="1"/><path d="M17 67h29m35 0h22" stroke="#a68968" stroke-width="2"/><path d="M24 66v-6m13 6v-6m51 6v-6" stroke="#637376" stroke-width="1.3"/></g><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
 </g><g transform="translate(508 130) scale(.8)">
 <rect x="-3" y="-4" width="226" height="87" rx="4" fill="#102630" opacity=".3"/>
 <rect width="220" height="80" rx="3" fill="#30434b" stroke="#627173" stroke-opacity=".4"/>
@@ -703,8 +722,8 @@ body{overflow-x:hidden}
 <rect x="162" y="38" width="40" height="29" fill="#e2ad69" opacity=".12"/>
 <path d="M196 57V64" stroke="#e8d6b2" stroke-width="1.5"/>
 <rect x="168" y="42" width="27" height="11" rx="2" fill="#344d48"/><text x="181.5" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" letter-spacing="1" fill="#b8e0b6">OPEN</text>
-<path d="M4 28H216L220 35H0Z" fill="#aa302e"/><path d="M5 29H215" stroke="#fff5d6" stroke-width="1.5" opacity=".5"/>
-<path d="M61 41V69" stroke="#cad2d2" stroke-width="2"/><path class="shop-spit" d="M51 45H71L66 65H56Z" fill="#d09a57"/><path d="M55 49H67M56 54H65M58 59H64" stroke="#986134" stroke-width="2"/><path d="M48 69H74" stroke="#92a2a4" stroke-width="2"/><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
+<path d="M9 76h132m17 2h46" fill="none" stroke="#b79d7a" stroke-width="1.3" opacity=".6"/><path d="M4 28H216L220 35H0Z" fill="#aa302e"/><path d="M5 29H215" stroke="#fff5d6" stroke-width="1.5" opacity=".5"/>
+<path d="M61 41V69" stroke="#cad2d2" stroke-width="2"/><path class="shop-spit" d="M51 45H71L66 65H56Z" fill="#d09a57"/><path d="M55 49H67M56 54H65M58 59H64" stroke="#986134" stroke-width="2"/><path d="M48 69H74" stroke="#92a2a4" stroke-width="2"/><g opacity=".86"><path d="M15 43h15m-15 3h15m-15 3h15" stroke="#90a19a" stroke-width="1"/><path d="M83 66h28m-21-3q2-4 4 0zm9 0q2-5 5 0z" fill="#bd9c70" stroke="#bba07b" stroke-width="1.1"/><path d="M122 54h12v15h-12z" fill="#51605c"/><path d="M124 58h8m-8 3h7m-7 3h5" stroke="#acb8a1" stroke-width=".9"/></g><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
 </g><g transform="translate(738 130) scale(.8)">
 <rect x="-3" y="-4" width="226" height="87" rx="4" fill="#102630" opacity=".3"/>
 <rect width="220" height="80" rx="3" fill="#30434b" stroke="#627173" stroke-opacity=".4"/>
@@ -716,12 +735,14 @@ body{overflow-x:hidden}
 <rect x="162" y="38" width="40" height="29" fill="#e2ad69" opacity=".12"/>
 <path d="M196 57V64" stroke="#e8d6b2" stroke-width="1.5"/>
 <rect x="168" y="42" width="27" height="11" rx="2" fill="#344d48"/><text x="181.5" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" letter-spacing="1" fill="#b8e0b6">OPEN</text>
-<path d="M4 28H216L220 35H0Z" fill="#ef8d36"/><path d="M5 29H215" stroke="#fff9e7" stroke-width="1.5" opacity=".5"/>
-<path d="M53 49H74L70 68H57Z" fill="#f3eee0"/><path d="M54 54H73L72 60H55Z" fill="#ef8d36"/><path d="M55 47q0-7 6-4q2-8 7-2q7-3 6 7" fill="#d6a05a"/><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
+<path d="M9 76h132m17 2h46" fill="none" stroke="#b79d7a" stroke-width="1.3" opacity=".6"/><path d="M4 28H216L220 35H0Z" fill="#ef8d36"/><path d="M5 29H215" stroke="#fff9e7" stroke-width="1.5" opacity=".5"/>
+<path d="M53 49H74L70 68H57Z" fill="#f3eee0"/><path d="M54 54H73L72 60H55Z" fill="#ef8d36"/><path d="M55 47q0-7 6-4q2-8 7-2q7-3 6 7" fill="#d6a05a"/><g opacity=".86"><path d="M13 61h29v7H13zm73 0h35v7H86Z" fill="#a88261"/><path d="M14 62h27m46 0h32m-92 2v4m-6-6v6m75-6v6m10-6v6" stroke="#cba980" stroke-width=".7"/><path d="M96 42h15v9H96z" fill="#5b6560"/><path d="M98 45h11m-11 3h7" stroke="#c2bb9f" stroke-width=".9"/></g><rect x="-7" y="80" width="234" height="4" rx="1" fill="#687b7c"/>
 </g></g></g>
 <path d="M0 197H1200V240H0Z" fill="url(#motion-road)"/><path d="M0 197H1200" stroke="#648082" stroke-width="2" opacity=".4"/>
-<path class="scene-road" d="M-100 228H1300" stroke="#d3b579" stroke-width="2" stroke-dasharray="36 52" opacity=".45"/>
-<g class="passing-trees" opacity=".75"><path d="M60 194v-40M97 194v-31" stroke="#192c35" stroke-width="5"/><ellipse cx="60" cy="150" rx="18" ry="24" fill="#304b4b"/><ellipse cx="97" cy="162" rx="12" ry="18" fill="#3b5552"/></g>
+<path d="M0 201h1200" stroke="#9aafa6" stroke-width="1" opacity=".21"/><path d="M53 205h108m-67 2h34m157-4h90m171 2h63m149-2h106m174 2h61" stroke="#bfa382" stroke-width=".85" opacity=".24"/><path class="scene-road" d="M-100 228H1300" stroke="#d3b579" stroke-width="2" stroke-dasharray="36 52" opacity=".45"/>
+<g opacity=".88"><use href="#journey-tree-art" transform="translate(35 196) scale(.56)"/><use href="#journey-tree-art" transform="translate(251 196) scale(.65)"/><use href="#journey-tree-art" transform="translate(715 196) scale(.55)"/><use href="#journey-tree-art" transform="translate(1014 196) scale(.65)"/></g>
+<path d="M920 197l14 0 18 17h-48zm-628 0h29l10 9h-47zm239 0h24l12 11h-48z" fill="url(#journey-reflection)" opacity=".6"/>
+<path d="M249 200h9m450 .7h12m224 0h14m68 .2h13" fill="none" stroke="#9aaca0" opacity=".31"/>
 <g transform="translate(1050 119)">
 <rect x="-9" y="-4" width="133" height="80" rx="5" fill="#263d48" stroke="#6c8589" stroke-opacity=".45"/>
 <rect x="0" y="0" width="115" height="6" rx="3" fill="#d8bc89"/>
@@ -729,34 +750,65 @@ body{overflow-x:hidden}
 <rect x="68" y="17" width="34" height="59" rx="3" fill="#122b38"/><rect x="72" y="21" width="26" height="18" fill="#668b90" opacity=".4"/><circle cx="94" cy="53" r="1.8" fill="#e8c88b"/>
 <text x="84" y="12" text-anchor="middle" font-size="6" letter-spacing="1" fill="#d8c79f" font-family="Arial">HOME</text>
 </g>
-<g transform="translate(1090 207)">
-<ellipse cx="0" cy="6" rx="20" ry="3" fill="#0b202b" opacity=".4"/>
-<path d="M-6-29L-9 3M7-29L11 3" stroke="#324553" stroke-width="7" stroke-linecap="round"/>
-<path d="M-13 4H-5M8 4H17" stroke="#dce1d9" stroke-width="4" stroke-linecap="round"/>
-<path d="M0-51L0-27" stroke="#81b4aa" stroke-width="20" stroke-linecap="round"/>
-<path id="journey-customer-arm" d="M-7-49L-12-33L-11-22" fill="none" stroke="#b9cfb4" stroke-width="5" stroke-linecap="round"/>
-<path d="M9-48L13-32L10-25" fill="none" stroke="#81b4aa" stroke-width="5" stroke-linecap="round"/>
-<circle cx="0" cy="-64" r="9" fill="#dbaf8b"/><path d="M-9-65Q-10-77 1-76Q12-75 9-64L4-69L-5-68Z" fill="#273847"/>
-<circle cx="-4" cy="-64" r=".9" fill="#253a46"/><path d="M-5-59q3 2 5 0" fill="none" stroke="#935e4a" stroke-width="1"/>
+<defs><g id="journey-grip-drawing" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M-5.7-1.95C-4.3-2-3.55-2.5-2.3-3.1C-1.15-3.65.05-3.3.95-2.85L2.15-2.05C3.1-1.5 3.42-.85 3.42-.15L3.27 1.35C3.14 2.05 2.48 2.38 1.96 2.08L1.77 2.47C1.45 3.03.69 3.02.27 2.56L-.14 2.77C-.8 2.98-1.5 2.45-1.58 1.89L-2.04.92C-2.33 1.16-2.45 1.64-2.14 2.12L-1.65 2.78C-1.39 3.24-1.84 3.67-2.35 3.53C-3.35 3.21-3.68 2.34-4.2 1.91L-5.7 1.49Z" fill="var(--grip-skin)"/>
+ <path d="M-3.75.25C-3.14.33-2.55.13-2.03-.23L-.85-1.04C-.26-1.47.36-1.25.61-.8C.85-.41.64-.04.35.21L-1.22 1.48Q-2.11 2.21-3 1.99" fill="var(--grip-warm)"/>
+ <path d="M1.78-.46q.45.44.32 1.23l-.17.82m.95-1.93q.33.51.15 1.21" stroke="var(--grip-fold)" stroke-width=".43" fill="none"/>
+ <path d="M-2.53.82q1.01-.19 2.06-1.15" fill="none" stroke="var(--grip-light)" stroke-width=".54"/>
 </g>
-<g id="journey-thanks" opacity="0" transform="translate(1084 110)"><rect x="-38" y="-19" width="76" height="26" rx="13" fill="#e4f4e9"/><path d="M-3 5l6 9 4-9" fill="#e4f4e9"/><text text-anchor="middle" y="-2" font-family="Arial,sans-serif" font-size="10" fill="#2a6355">謝謝！ ✓</text></g>
-<g id="journey-rider" transform="translate(-80 207)"><g transform="scale(.64)"><ellipse cx="0" cy="10" rx="73" ry="5" fill="#09161d" opacity=".35"/>
-<g id="journey-body"><path d="M58-24L159-46V-5Z" fill="url(#motion-light)"/>
-<g transform="translate(-43 -10)"><g class="cycle-wheel"><circle r="23" fill="#132731" stroke="#92afb6" stroke-width="3"/><circle r="18" fill="none" stroke="#385661"/><path d="M-18 0H18M0-18V18M-13-13L13 13M13-13L-13 13" stroke="#70939d" stroke-width="1.2"/></g></g>
-<g transform="translate(47 -10)"><g class="cycle-wheel"><circle r="23" fill="#132731" stroke="#92afb6" stroke-width="3"/><circle r="18" fill="none" stroke="#385661"/><path d="M-18 0H18M0-18V18M-13-13L13 13M13-13L-13 13" stroke="#70939d" stroke-width="1.2"/></g></g>
-<path id="journey-leg-back" class="pedal-back" d="M-16-54L8-44L-7-13" fill="none" stroke="#253c4b" stroke-width="9" stroke-linecap="round"/>
-<path d="M-43-10L-23-47L25-47L-1-10Z M-23-47L-1-10M25-47L47-10M-23-47L-28-57M25-47L31-63H40" fill="none" stroke="#68c4c9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M-36-57H-19" stroke="#14242e" stroke-width="5" stroke-linecap="round"/><rect x="-5" y="-40" width="21" height="10" rx="3" fill="#294d59"/>
-<circle cx="-1" cy="-10" r="6" fill="#e3b66d"/>
-<path id="journey-leg-front" class="pedal-front" d="M-17-56L-3-37L12-18" fill="none" stroke="#496074" stroke-width="9" stroke-linecap="round"/><path id="journey-shoe" class="pedal-front" d="M9-17H20" stroke="#d9e1d8" stroke-width="5" stroke-linecap="round"/>
-<path d="M-18-58L-4-91" stroke="#efb953" stroke-width="18" stroke-linecap="round"/>
-<path id="journey-arm" d="M-2-86L16-66L33-62" fill="none" stroke="#f4c66b" stroke-width="7" stroke-linecap="round"/>
-<rect x="-54" y="-92" width="29" height="32" rx="5" fill="#e6a947"/><path d="M-48-84H-32M-40-87V-68" stroke="#ffe0a0" stroke-width="2"/><path d="M-26-89L-13-79" stroke="#263c47" stroke-width="3"/>
-<circle cx="3" cy="-107" r="10" fill="#dbac85"/><path d="M-8-110Q-6-125 6-121Q16-120 16-109Z" fill="#d5e8e6"/><path d="M8-109L16-108" stroke="#203743" stroke-width="3"/><path d="M-6-105L0-97L8-101" fill="none" stroke="#355260" stroke-width="1.5"/>
-<circle cx="43" cy="-47" r="3" fill="#ffe9ae"/>
-</g></g></g>
-<g id="journey-bag" opacity="0"><path d="M-7 0h14l1 17H-8Z" fill="#edc287" stroke="#bb884a" stroke-width=".8"/><path d="M-3 1v-3q3-5 6 0v3" fill="none" stroke="#ad7842" stroke-width="1.3"/><path d="M-3 8l3 3 5-5" fill="none" stroke="#9d6835" stroke-width="1.4"/></g>
-<g id="journey-label"><rect x="-39" y="-19" width="78" height="22" rx="11" fill="#132e3d" stroke="#a7c9c5" stroke-opacity=".3"/><text id="journey-status" text-anchor="middle" y="-4" font-size="10" font-family="Arial,sans-serif" fill="#e8eadb">出發取餐</text></g>
+<g id="journey-loose-drawing" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M-5.7-1.91Q-4.1-1.95-2.65-2.73Q-1.51-3.18-.35-2.7L2.67-1.65L4.73-1.39Q5.34-1.25 5.23-.74Q5.14-.32 4.72-.28L2.23-.24 1.5-.44 3.58.54Q4.12.84 3.86 1.3Q3.71 1.67 3.16 1.51L1.22.92 2.74 1.89Q3.11 2.22 2.83 2.52Q2.53 2.89 1.99 2.63L.47 1.99Q-.62 1.83-1.81.65L-.77 2.36Q-.54 2.99-1.06 3.2Q-1.5 3.41-2.05 2.86L-3.74 1.74-5.7 1.45Z" fill="var(--grip-skin)"/>
+ <path d="M-3.51-.08q1.02.13 1.81.69l.99.68" fill="none" stroke="var(--grip-fold)" stroke-width=".45"/>
+</g></defs>
+
+<g id="journey-beam" opacity=".62"><path d="M48-43l96-8v36z" fill="url(#motion-light)"/></g><g transform="translate(438 168)">
+ <path d="M-5-4q4-3 8-2l5 9 1 13H-7l-1-14z" fill="#6e918b"/><path d="M-4-1l3-3h4l2 3 1 15h-9z" fill="#526e6e"/><path d="M-.5-3v3" stroke="#cfb58b" stroke-width="1"/>
+ <path d="M-4-13q0-5 5-6 6 0 6 6l2 3-2 1-1 3-5 1-4-3z" fill="#d4aa83"/><path d="M-5-13q-1-7 5-8 6-1 8 5l3 1v1H1l-4 3z" fill="#7f4b49"/><path d="M5-12h1m-2 4q2 1 3-1" stroke="#795e51" stroke-width=".8" fill="none"/>
+ <path id="journey-server-arm" fill="#88a59d"/><path id="journey-server-fore" fill="#b8bba0"/><g id="journey-server-hand" transform="" style="--grip-skin:#d5aa85;--grip-warm:#c79470;--grip-fold:#936a53;--grip-light:#e6bf95"><use href="#journey-grip-drawing"/><use href="#journey-loose-drawing" opacity="0"/></g>
+ <path d="M-7 16h16" stroke="#344e55" stroke-width="2"/>
+ </g><g id="journey-customer" transform="translate(1099 213)">
+ <ellipse cx="0" cy="1" rx="18" ry="2.9" fill="#0b202b" opacity=".34"/>
+ <path d="M-8-33q4-4 9-2l-3 16-4 17-5 1 2-18z" fill="#3c515e"/><path d="M-1-34l10 1 1 15 3 15-5 2-6-15z" fill="#536673"/>
+ <path d="M-11-3l5-1 2 4-1 1h-13q-2-2 1-3z" fill="#d7d7c8"/><path d="M8-4h5l2 3 4 1v2H7z" fill="#dce0cf"/><path d="M-17 1h13M8 2h11" stroke="#869997" stroke-width="1"/>
+ <g id="journey-customer-torso">
+  <path d="M4-56q6 0 9 7l2 11 2 9-4 2-5-10-4-9z" fill="#75988e"/><path d="M13.06-28.2l3.55-.55.36 2.39-3.62 1.05z" fill="#70968b"/><path d="M13.58-26.3l3.17-.65.67 1.71q.72 1.76.44 3.03l-.6 2.41q-.23.71-.72.56-.49-.11-.4-.83l.35-1.88-.49 1.11-.62.94q-.39.57-.78.21-.28-.19-.04-.67l.46-1.2-.86.69q-.48.39-.78.02-.23-.28.18-.75l.78-1.16-.22-.94-.63.82q-.35.41-.64.15-.24-.17-.04-.62l.56-1.17q.39-.85-.15-1.97z" fill="#c99d79"/>
+  <path d="M-7-57l8-3 6 2q5 3 6 8l-1 13 2 7q-7 5-23 2l-3-4 2-12-2-6z" fill="#8db6a6"/>
+  <path d="M-8-51l1 12-1 10 4 2h-6l-2-4 2-12z" fill="#739b90"/><path d="M3-56l-2 25" fill="none" stroke="#668c82" stroke-width="1.2"/><path d="M-8-38l7 1 1 4-6 1z" fill="#7b9f91"/><path d="M1-46h1m-1 8h1" stroke="#d6d8be" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M-2-62v7l6 2 3-6-2-3z" fill="#b98165"/><path d="M-4-58l3 6 2-3 4 3 4-5-3-2-5 2z" fill="#b5c7ac"/>
+  <g id="journey-customer-head"><path d="M-8-73q0-8 9-8 9-1 11 7l-1 9-5 5-5 1-5-3-1-4-3-1 2-4z" fill="#dbae86"/>
+   <path d="M-9-73q0-10 9-11 12-2 15 9 1 7-4 11l-3 2 1-6-2-4-2 1-1-7-6 4-6 1z" fill="#354753"/>
+   <path d="M-7-71l4-.5" stroke="#5e5652" stroke-linecap="round" stroke-width="1.3"/><circle cx="-4.4" cy="-69" r=".85" fill="#293e48"/><path d="M-7-63q3 2 5-1" fill="none" stroke="#9f6c58" stroke-width="1.15" stroke-linecap="round"/>
+   <path d="M6-69q4-3 4 0t-3 4" fill="#cc9877"/><path d="M9-64q2 1 0 3" stroke="#e8c482" fill="none" stroke-width="1"/>
+  </g>
+  <path id="journey-customer-arm" fill="#7ea89a"/><path id="journey-receiver-forearm" fill="#a4c1ad"/><path id="journey-receiver-cuff" fill="#70978a"/><g id="journey-receiver-hand" transform="" style="--grip-skin:#d8a781;--grip-warm:#c3916c;--grip-fold:#966951;--grip-light:#f0c39e"><use href="#journey-grip-drawing"/><use href="#journey-loose-drawing" opacity="0"/></g>
+ </g></g><g id="journey-rider" transform="translate(-80 207)">
+ <ellipse cx="0" cy="9" rx="49" ry="3.3" fill="#091c27" opacity=".42"/>
+ <g id="journey-facing" transform="scale(.69)">
+  <g transform="translate(-43 -10)"><g class="cycle-wheel"><circle r="23" fill="#1c323d" stroke="#122934" stroke-width="3.1"/><circle r="20.7" fill="#233a45" stroke="#b1c0bc" stroke-width="1.7"/><circle r="18.6" fill="none" stroke="#597580" stroke-width=".85"/><path d="M-19 0h38M0-19v38m-13.3-32.3 26.6 26.6m0-26.6-26.6 26.6" fill="none" stroke="#82a3a9" stroke-width=".85"/><path d="M14-14.2l3.4 4" stroke="#edc38c" stroke-width="1.75" stroke-linecap="round"/><circle r="2.8" fill="#aabbb8"/></g></g><g transform="translate(47 -10)"><g class="cycle-wheel" id="journey-front-wheel"><circle r="23" fill="#1c323d" stroke="#122934" stroke-width="3.1"/><circle r="20.7" fill="#233a45" stroke="#b1c0bc" stroke-width="1.7"/><circle r="18.6" fill="none" stroke="#597580" stroke-width=".85"/><path d="M-19 0h38M0-19v38m-13.3-32.3 26.6 26.6m0-26.6-26.6 26.6" fill="none" stroke="#82a3a9" stroke-width=".85"/><path d="M14-14.2l3.4 4" stroke="#edc38c" stroke-width="1.75" stroke-linecap="round"/><circle r="2.8" fill="#aabbb8"/></g></g>
+  <path d="M-66-19q9-23 32-15m63 1q23-11 39 13" fill="none" stroke="#607e82" stroke-width="2.5" stroke-linecap="round"/><path d="M-67-35h28l4 3m-25-2 16 24 8-23" fill="none" stroke="#728b8e" stroke-width="1.7" stroke-linejoin="round"/>
+  <path id="journey-leg-back" d="M-16-56L-4-34-8-13" fill="none" stroke="#46606d" stroke-width="8.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="journey-back-shoe" transform="translate(-8 -13)"><path d="M-2-6l5 .5L2-2l-5 .5z" fill="#536a73"/><path d="M-4-4l5 1 4 2 5 1 1 2H-5z" fill="#9caeaa"/><path d="M-4 2H11" stroke="#435d67" stroke-width="1.2"/></g>
+  <path d="M-43-10l23-38 43 2-24 36zM-20-48l19 38m24-36 24 36m-67-38-4-10m47 12 7-18 11-1" fill="none" stroke="#75c5c5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-18-47l39 2m1 2L0-13" fill="none" stroke="#b3d9ce" stroke-width="1.2"/><path d="M1-36l9-3-9 17-7 1z" fill="#36535e"/><path d="M2-34l4-1" stroke="#c7ae78" stroke-width="1.3"/>
+  <path d="M-32-59q4-1 9 0h8q3 0 3 2-4 3-13 3l-7-1z" fill="#1e3440"/><path d="M-43-13l41-4q8-.3 9 7 0 5-8 7l-42-5z" fill="none" stroke="#84918b" stroke-width="1.4"/>
+  <circle cx="-1" cy="-10" r="6.3" fill="#263f4a" stroke="#c5ae80" stroke-width="1.4"/><path id="journey-crank" d="M-10-10H8" stroke="#b3bdaf" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M30-63l6-.7m2-1 4 1" stroke="#283f47" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M37-63q8 6 3 15l5 16" fill="none" stroke="#59787f" stroke-width="1"/><circle cx="48" cy="-43" r="2.8" fill="#ffe5a4"/><path d="M-65-33h4" stroke="#ed9a7c" stroke-width="2.2" stroke-linecap="round"/>
+  <path id="journey-leg-front" d="M-16-56L0-37 6-13" fill="none" stroke="#586e7b" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="journey-shin" d="M0-35L6-13" stroke="#465f70" stroke-width="7.2" fill="none" stroke-linecap="round"/><path id="journey-cuff" d="M3-17h5" stroke="#7d9198" stroke-width="2.8" stroke-linecap="round"/>
+  <g id="journey-shoe" transform="translate(6 -12)"><path d="M-4-5l4 1 3 2 7 1 2 2-2 2H-5v-4z" fill="#d6ddcf"/><path d="M-5 2h16" stroke="#6c8287" stroke-width="1.5" stroke-linecap="round"/><path d="M1-2l2-1m1 2 2-1" stroke="#859a99" stroke-width="1"/></g>
+  <g id="journey-torso"><g><path id="journey-far-sleeve" fill="#bd8548"/><path id="journey-far-fore" fill="#c18a50"/><g id="journey-far-hand" transform="" style="--grip-skin:#bd9270;--grip-warm:#b08262;--grip-fold:#886750;--grip-light:#ddab86"><use href="#journey-grip-drawing"/><use href="#journey-loose-drawing" opacity="0"/></g></g>
+   <path d="M-22-62q1-10 7-21l6-12 10 1 8 7-10 17-8 14-14-1z" fill="#edb358"/><path d="M-23-62l8-20 3 7-6 17-6-.5z" fill="#bc8449"/><path d="M-20-58l12 2 3-3-1 5-5 3-13-3z" fill="#3c5360"/>
+   <path d="M-10-88l5-6 7 2 4 5-2 3-4-4-4 1z" fill="#f7ce7c"/><path d="M-3-83l-10 20" stroke="#ce904b" stroke-width="1.35"/><path d="M-12-65l7 2" stroke="#f6d495" stroke-width="1.6" stroke-linecap="round"/>
+   <path d="M-11-92q-9 7-16 25" stroke="#45565b" stroke-width="3.9" fill="none"/><path d="M-13-78l3 5-4 9" stroke="#6b735e" stroke-width="1.5" fill="none"/>
+   <path d="M-51-92l19-4 11 7-2 30-25 1-7-5z" fill="#c99048" stroke="#927447" stroke-width="1.6"/><path d="M-50-90l17-2 1 30-17 2z" fill="#e9b353"/><path d="M-53-92l21-4 10 5-9 6-22 1z" fill="#f3c56e"/><path d="M-50-81l17-2m2-1 8-3" stroke="#865f43" stroke-width="1.6"/><path d="M-48-72l14-1.4" stroke="#ffe1a2" stroke-width="2.1"/><path d="M-34-86v4m-14 16h13" stroke="#ab844d" stroke-width="1.1"/>
+   <path d="M-24-89q9-6 14-2l3 2-3.8 6-4.3 13-5 5-3-1 5-6 3.5-14 2-4q-4-2-11 2z" fill="#4b6568"/><path d="M-18-72l4 1-1 4-3.8-1z" fill="#c9ad77"/><path d="M-25-62l7 1 7-4" fill="none" stroke="#516968" stroke-width="2"/><path d="M-1-102l-2 9 6 5 5-7 .5-6z" fill="#b98665"/>
+   <g id="journey-head"><path d="M-4-111q1-9 10-9 11 0 12 10l-.2 5 3 4-4 1-1 5-3 2-5 .3-5-3-4-8z" fill="#d8aa83"/><path d="M-5-110q4-7 10-5l-2 8-2 6-5-4z" fill="#534b43"/><path d="M-1-105q-2-4 1-6 4-1 4 4l-2 4" fill="#c58d6d"/><path d="M10-108l4 .3" stroke="#6d5a4d" stroke-width="1.4" stroke-linecap="round"/><circle cx="13.6" cy="-105.4" r="1" fill="#30404a"/><path d="M11-98q3 1.5 5-1" fill="none" stroke="#986952" stroke-width="1.3" stroke-linecap="round"/>
+   <path d="M-6-108q-3-8 2-14 5-7 14-6 11 1 13 14l-4 2-7-2-7 3z" fill="#dce7da" stroke="#9cb5b3" stroke-width="1.3"/><path d="M-5-109l11-4 14 .6 3 1.4-3 1.5-13-1-10 4z" fill="#57777b"/><path d="M0-118q2-5 6-7m4 0 2 7m4-5 3 5" stroke="#8fa8a8" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M0-105l5 9 5 1 4-4" stroke="#52666a" stroke-width="1.3" fill="none"/></g>
+   <path id="journey-arm" fill="#f2bc65"/><path id="journey-forearm" fill="#e5a45d"/><path id="journey-rider-cuff" fill="#846d50"/><g id="journey-hand" transform="" style="--grip-skin:#dfb18a;--grip-warm:#c89170;--grip-fold:#a5715c;--grip-light:#ecc8a1"><use href="#journey-grip-drawing"/><use href="#journey-loose-drawing" opacity="0"/></g>
+  </g></g></g><g id="journey-loops" opacity="0" fill="none" stroke-linecap="round"><path d="M-3.3 1.2C-3.7-4.8-3.1-6.2.2-6.25S4.4-4.05 4.25 1.1" stroke="#93683f" stroke-width=".95"/><path d="M-5.65 1.1L-5.06-2.3Q-4.57-5.85-1.38-6.21C.76-6.43 2.35-6.27 3.47-5.22Q4.79-4 5.05-1.55L5.24 1" stroke="#dcaf78" stroke-width="1.25"/><path opacity="0" d="M-5.65 1L-5.52-2.57Q-5.52-4.45-4.17-5.18C-2.21-6.3 2.38-6.36 4.15-5.18Q5.47-4.32 5.48-2.32L5.58 1" stroke="#dcaf78" stroke-width="1.25"/></g><g id="journey-bag" opacity="0"><path d="M-7 0h14l1 17H-8Z" fill="#edc287" stroke="#bb884a" stroke-width=".8"/><path d="M-3 8l3 3 5-5" fill="none" stroke="#9d6835" stroke-width="1.4"/><path d="M5 1l1 15M-6 3h10" fill="none" stroke="#f6d7a1" stroke-width="1"/><path d="M-7 15l4-1 8 1" fill="none" stroke="#bc955e" stroke-width=".75"/></g>
+<g id="journey-near-shop" opacity="0" transform="translate(438 168)"><use href="#journey-server-fore"/><use href="#journey-server-hand"/></g>
+<g id="journey-near-home" opacity="0"><use href="#journey-receiver-cuff"/><use href="#journey-receiver-hand"/></g>
+<g id="journey-near-glove" opacity="0"><use href="#journey-hand"/></g><g id="journey-label"><rect x="-39" y="-19" width="78" height="22" rx="11" fill="#132e3d" stroke="#a7c9c5" stroke-opacity=".3"/><text id="journey-status" text-anchor="middle" y="-4" font-size="10" font-family="Arial,sans-serif" fill="#e8eadb">出發取餐</text></g>
 </svg></div>
 
   <main>
@@ -773,9 +825,9 @@ body{overflow-x:hidden}
       <div class="dash-hero">
         <div class="card shift-card">
           <h3>目前班次 <span class="en">LIVE SHIFT</span>
-            <span class="right"><span class="pill" style="padding:3px 10px"><span class="dot" id="shiftDot"></span><span id="shiftBadge">未上線</span></span></span>
+            <span class="right"><input type="hidden" id="liveWorkDate"><button type="button" class="chip dk-day-chip" data-dk-day="liveWorkDate" aria-haspopup="dialog" aria-expanded="false" aria-controls="dkDayPicker" title="選擇所屬班日；只更改報表歸屬，不會更改實際時間">班日 ▾</button><span class="pill" style="padding:3px 10px"><span class="dot" id="shiftDot"></span><span id="shiftBadge">未上線</span></span></span>
           </h3>
-          <div class="live-clock" id="liveClock">00:00:00</div>
+          <div class="live-clock"><span id="liveClock">00:00:00</span><span class="chip" id="dkDayTag" hidden></span></div>
           <div class="shift-meta" id="shiftMeta">按下「開始跑單」計時上線</div>
           <div class="shift-btns">
             <button class="btn btn-primary" id="btnStart">▶ 開始跑單</button>
@@ -784,16 +836,16 @@ body{overflow-x:hidden}
             <button class="btn btn-danger" id="btnEnd" disabled>⏹ 收工</button>
           </div>
           <div class="shift-chips">
-            <span class="chip">今日上線 <b id="chipOnline">0m</b></span>
-            <span class="chip">今日活躍 <b id="chipActive">0m</b></span>
+            <span class="chip"><span id="chipOnlineTitle">今日上線</span> <b id="chipOnline">0m</b></span>
+            <span class="chip"><span id="chipActiveTitle">今日活躍</span> <b id="chipActive">0m</b></span>
             <span class="chip">☕ 休息 <b id="chipBreak">0m</b></span>
             <span class="chip">⏳ 等單 <b id="chipWait">0m</b></span>
           </div>
         </div>
 
         <div class="today-grid">
-          <div class="card tile accent"><span class="lab"><em>TODAY</em>今日收入</span><span class="val money" id="tIncome">$0.00</span></div>
-          <div class="card tile"><span class="lab"><em>ORDERS</em>今日單數</span><span class="val" id="tOrders">0</span></div>
+          <div class="card tile accent"><span class="lab"><em id="tScope">TODAY</em><span id="tIncomeTitle">今日收入</span></span><span class="val money" id="tIncome">$0.00</span></div>
+          <div class="card tile"><span class="lab"><em>ORDERS</em><span id="tOrdersTitle">今日單數</span></span><span class="val" id="tOrders">0</span></div>
           <div class="card tile"><span class="lab"><em>ONLINE $/HR</em>上線時薪</span><span class="val money" id="tHourlyOn">—</span></div>
           <div class="card tile"><span class="lab"><em>ACTIVE $/HR</em>活躍時薪</span><span class="val money" id="tHourlyAc">—</span></div>
         </div>
@@ -1005,6 +1057,8 @@ body{overflow-x:hidden}
             <button class="btn btn-ghost" id="btnCsv">⬇ 匯出外送表 (CSV)</button>
             <button class="btn btn-ghost" id="btnImport">⬆ 匯入備份</button>
             <input type="file" id="importFile" accept=".json" style="display:none">
+            <button class="btn btn-ghost" type="button" id="btnWorkMap" title="選擇最新版 Claude 對照 JSON；先預覽，不匯入財務數字。">⬆ 匯入班日對照</button>
+            <input type="file" id="workMapFile" accept=".json,application/json" hidden>
           </div>
           <p class="tiny" style="margin-top:12px">換手機／換電腦前記得匯出 JSON 備份，到新裝置匯入即可無縫接軌。</p>
         </div>
@@ -1060,7 +1114,7 @@ body{overflow-x:hidden}
   <div class="modal" style="max-width:560px">
     <h2>📅 當日快記</h2>
     <div class="m-grid">
-      <div><label>日期</label><input type="date" id="dDate"></div>
+      <div><label>所屬班日</label><input type="hidden" id="dDate"><button type="button" class="chip dk-day-chip" data-dk-day="dDate" aria-haspopup="dialog" aria-expanded="false" aria-controls="dkDayPicker" title="選擇所屬班日；只更改報表歸屬，不會更改實際時間">班日 ▾</button></div>
       <div><label>備註（選填）</label><input id="dNote" placeholder="例如：下雨單多、尖峰爽"></div>
       <div class="full">
         <label>各平台單數與收入（金額含小費）</label>
@@ -1085,7 +1139,7 @@ body{overflow-x:hidden}
   <div class="modal" style="max-width:480px">
     <h2>✏️ 編輯班次</h2>
     <div class="m-grid">
-      <div class="full"><label>日期</label><input type="date" id="smDate"></div>
+      <div class="full"><label>所屬班日</label><input type="hidden" id="smDate"><button type="button" class="chip dk-day-chip" data-dk-day="smDate" aria-haspopup="dialog" aria-expanded="false" aria-controls="dkDayPicker" title="選擇所屬班日；只更改報表歸屬，不會更改實際時間">班日 ▾</button></div><div class="full" id="smLink" hidden><label>一併歸入本班的舊紀錄（選填）</label><div id="smCandidates" style="max-height:130px;overflow:auto"></div></div>
       <div><label>上線（小時）</label><input type="number" id="smOnH" min="0" value="0"></div>
       <div><label>上線（分鐘）</label><input type="number" id="smOnM" min="0" max="59" value="0"></div>
       <div><label>休息（分鐘）</label><input type="number" id="smBrM" min="0" value="0"></div>
@@ -1128,7 +1182,7 @@ body{overflow-x:hidden}
 <!-- ── 新增／編輯外送 Modal ── -->
 <div class="overlay" id="dlModal">
   <div class="modal">
-    <h2 id="fTitle">記一單</h2>
+    <h2><span id="fTitle">記一單</span> <input type="hidden" id="fWorkDate"><button type="button" class="chip dk-day-chip" data-dk-day="fWorkDate" aria-haspopup="dialog" aria-expanded="false" aria-controls="dkDayPicker" title="選擇所屬班日；只更改報表歸屬，不會更改實際時間">班日 ▾</button><input type="hidden" id="fTime"></h2>
     <div class="m-grid">
       <div><label>日期</label><input type="date" id="fDate"></div>
       <div><label>平台</label><select id="fPlatform"></select></div>
@@ -1194,6 +1248,22 @@ body{overflow-x:hidden}
   </div>
 </div>
 
+<dialog id="dkDayPicker" aria-label="選擇所屬班日"><header><button class="icon-btn" type="button" id="dkPrev" aria-label="上個月">‹</button><strong id="dkMonth" aria-live="polite"></strong><button class="icon-btn" type="button" id="dkNext" aria-label="下個月">›</button></header><div id="dkDayGrid" role="group" aria-labelledby="dkMonth"></div><footer><button type="button" class="fchip" id="dkDefault">跟開工日</button><button type="button" class="fchip" id="dkClose">取消</button></footer></dialog>
+
+<!-- ── 只匯入班日：保留原始 RUNLOG 記錄 ── -->
+<div class="overlay" id="workMapModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="workMapHeading" style="max-width:510px">
+    <h2 id="workMapHeading">匯入班日對照</h2>
+    <p class="tiny">只替已有班次加上報表班日及來源日期備註。實際日期、工時、收入、單數同平台不變。</p>
+    <div class="stats-row" style="margin-top:12px" id="workMapStats" aria-live="polite"></div>
+    <p class="tiny" id="workMapDateNote" hidden></p>
+    <details id="workMapReview" hidden style="margin-top:8px"><summary>查看略過／待核原因</summary><ul id="workMapReasons" style="max-height:170px;overflow:auto;margin:8px 0 0 20px;font-size:12px"></ul></details>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="workMapCancel">返回</button>
+      <button type="button" class="btn btn-primary" id="workMapApply" disabled>套用班日</button>
+    </div>
+  </div>
+</div>
 <div id="toastWrap"></div>
 
 <script>
@@ -1293,15 +1363,62 @@ const plat=id=>db.platforms.find(p=>p.id===id)||{name:'(已刪平台)',color:'#7
 
 /* ═══════════════ 計算 ═══════════════ */
 const mondayOf=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x};
-const weekDays=(off=0)=>{const m=mondayOf(new Date());m.setDate(m.getDate()+off*7);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})};
-const shiftRec=date=>db.shifts.find(s=>s.date===date);
-const incomeOn=k=>db.deliveries.filter(d=>d.date===k).reduce((a,d)=>a+num(d.pay)+num(d.tip),0);
-const ordersOn=k=>db.deliveries.filter(d=>d.date===k).reduce((a,d)=>a+ordOf(d),0);
+const weekDays=(off=0,anchor=new Date())=>{const m=mondayOf(anchor);m.setDate(m.getDate()+off*7);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})};
+// Keep source-local dates immutable when a work day is relabelled. Old backups have only date.
+const validDay=k=>typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&dk(parseKey(k))===k;
+const workDay=r=>validDay(r?.workDate)?r.workDate:r?.date;
+const dayAfter=k=>{const d=parseKey(k);d.setDate(d.getDate()+1);return dk(d)};
+const REST_WINDOW=12*60*60*1000,WORKDAY_CUTOFF_HOUR=5;
+function defaultWorkDay(ts=Date.now()){
+  const day=new Date(ts);if(day.getHours()<WORKDAY_CUTOFF_HOUR)day.setDate(day.getDate()-1);
+  return dk(day);
+}
+function lastClosedWithin(now=Date.now()){
+  let last;
+  for(const shift of db.shifts){
+    const t=shift.closedAt;
+    if(Number.isFinite(t)&&t<=now&&now-t<REST_WINDOW&&validDay(workDay(shift))&&(!last||t>=last.closedAt))last=shift;
+  }
+  return last;
+}
+function cockpitDay(now=Date.now()){
+  if(db.live)return liveDay();
+  const previous=lastClosedWithin(now);return previous?workDay(previous):dk(new Date(now));
+}
+const shiftRows=k=>db.shifts.filter(s=>workDay(s)===k);
+const shiftRec=k=>shiftRows(k)[0];
+const liveDay=()=>db.live?(validDay(db.live.workDate)?db.live.workDate:defaultWorkDay(db.live.startTs)):todayKey();
+const sessionSeg=(a,b)=>({s:fmtTime(a),e:fmtTime(b),startDate:dk(new Date(a)),endDate:dk(new Date(b)),startTs:a,endTs:b});
+function localRange(date,s,e,endDate){
+  if(!validDay(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(e))return null;
+  const end=endDate||(e<=s?dayAfter(date):date);
+  if(!validDay(end))return null;
+  const startTs=new Date(date+'T'+s).getTime(),endTs=new Date(end+'T'+e).getTime();
+  if(!Number.isFinite(startTs)||!Number.isFinite(endTs)||endTs<=startTs||fmtTime(startTs)!==s||fmtTime(endTs)!==e)return null;
+  return {s,e,startDate:date,endDate:end,startTs,endTs};
+}
+const actualSpan=g=>g&&g.startDate&&g.endDate?g.startDate+' '+g.s+' → '+g.endDate+' '+g.e:g?.e?g.s+'–'+g.e+(g.e<g.s?'（跨午夜）':''):g?.s||'未記錄';
+const segText=s=>(s?.segs||[]).filter(g=>g?.s).map(g=>g.e?esc(g.s)+'–'+esc(g.e):esc(g.s)).join('、');
+const combinedShift=k=>{const a=shiftRows(k);if(a.length<2)return a[0];return {date:k,onlineMin:a.reduce((t,s)=>t+num(s.onlineMin),0),breakMin:a.reduce((t,s)=>t+num(s.breakMin),0),waitMin:a.reduce((t,s)=>t+num(s.waitMin),0),km:a.reduce((t,s)=>t+num(s.km),0),segs:a.flatMap(s=>s.segs||[]),breakSegs:a.flatMap(s=>s.breakSegs||[]),waitSegs:a.flatMap(s=>s.waitSegs||[]),note:a.map(s=>s.note).filter(Boolean).join(' / ')}};
+const freshShift=(date,workDate,id)=>({id:id||uid(),date,workDate,segs:[],onlineMin:0,breakMin:0,waitMin:0,km:0,breakSegs:[],waitSegs:[]});
+const labelLinked=(id,day)=>{if(id)for(const d of db.deliveries)if(d.shiftId===id&&!d.workDayManual)d.workDate=day;};
+function suggestedDate(actual,time){
+  const l=db.live;
+  const stamp=validDay(actual)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?new Date(actual+'T'+time).getTime():NaN;
+  if(Number.isFinite(stamp)&&fmtTime(stamp)===time){
+    if(l&&stamp>=Math.floor(l.startTs/60000)*60000&&stamp<=Date.now())return {day:liveDay(),id:l.shiftId};
+    const matches=db.shifts.filter(s=>(s.segs||[]).some(g=>Number.isFinite(g.startTs)&&Number.isFinite(g.endTs)&&stamp>=Math.floor(g.startTs/60000)*60000&&stamp<=g.endTs));
+    if(matches.length===1)return {day:workDay(matches[0]),id:matches[0].id};
+  }
+  return {day:actual,id:null};
+}
+const incomeOn=k=>db.deliveries.filter(d=>workDay(d)===k).reduce((a,d)=>a+num(d.pay)+num(d.tip),0);
+const ordersOn=k=>db.deliveries.filter(d=>workDay(d)===k).reduce((a,d)=>a+ordOf(d),0);
 const payoutsOn=k=>(db.payouts||[]).filter(p=>p.date===k);
 const activeMinOf=s=>Math.max(0,num(s.onlineMin)-num(s.breakMin)-num(s.waitMin));
-const sumActive=days=>days.reduce((a,d)=>{const s=shiftRec(dk(d));return a+(s?activeMinOf(s):0)},0);
-const sumOnline=days=>days.reduce((a,d)=>{const s=shiftRec(dk(d));return a+(s?num(s.onlineMin):0)},0);
-const sumShiftKm=days=>days.reduce((a,d)=>{const s=shiftRec(dk(d));return a+(s?num(s.km):0)},0);
+const sumActive=days=>days.reduce((a,d)=>{const s=combinedShift(dk(d));return a+(s?activeMinOf(s):0)},0);
+const sumOnline=days=>days.reduce((a,d)=>{const s=combinedShift(dk(d));return a+(s?num(s.onlineMin):0)},0);
+const sumShiftKm=days=>days.reduce((a,d)=>{const s=combinedShift(dk(d));return a+(s?num(s.km):0)},0);
 function liveParts(){
   const l=db.live;if(!l)return{on:0,br:0,wt:0,live:false};
   const on=Date.now()-l.startTs,
@@ -1309,23 +1426,25 @@ function liveParts(){
         wt=num(l.waitMs)+(l.waitStart?Date.now()-l.waitStart:0);
   return{on,br,wt,live:true,startTs:l.startTs,breakStart:l.breakStart,waitStart:l.waitStart};
 }
-function streak(){let n=0;const d=new Date();const has=k=>db.deliveries.some(x=>x.date===k)||db.shifts.some(s=>s.date===k);
+function streak(){let n=0;const d=new Date();const has=k=>db.deliveries.some(x=>workDay(x)===k)||db.shifts.some(s=>workDay(s)===k);
   if(!has(dk(d)))d.setDate(d.getDate()-1);while(has(dk(d))&&n<3650){n++;d.setDate(d.getDate()-1)}return n}
 
 /* # 等單/休息詳細時間段記錄 version (支援區間紀錄) */
-function addShiftSeg(date,s,e,onMin,brMin,wtMin=0,breakSegs=[],waitSegs=[]){
-  let r=shiftRec(date);
-  if(!r){r={id:uid(),date,segs:[],onlineMin:0,breakMin:0,waitMin:0,km:0,breakSegs:[],waitSegs:[]};db.shifts.push(r)}
+function addShiftSeg(date,s,e,onMin,brMin,wtMin=0,breakSegs=[],waitSegs=[],info={}){
+  const day=info.workDate||date;
+  let r=info.id?db.shifts.find(x=>x.id===info.id):db.shifts.find(x=>workDay(x)===day&&x.date===date&&!x.q);
+  if(!r){r=freshShift(date,day,info.id);if(typeof info.manual==='boolean')r.workDayManual=info.manual;db.shifts.push(r)}
+  if(Number.isFinite(info.closedAt))r.closedAt=info.closedAt;
   if(!r.segs)r.segs=[];
   if(!r.breakSegs)r.breakSegs=[];
   if(!r.waitSegs)r.waitSegs=[];
-  r.segs.push({s,e});
+  r.segs.push(info.seg||{s,e});
   r.onlineMin=num(r.onlineMin)+onMin;
   r.breakMin=num(r.breakMin)+brMin;
   r.waitMin=num(r.waitMin)+wtMin;
   if(breakSegs&&breakSegs.length)r.breakSegs.push(...breakSegs);
   if(waitSegs&&waitSegs.length)r.waitSegs.push(...waitSegs);
-  save();return r;
+  if(info.persist!==false)save();return r;
 }
 
 /* ═══════════════ UI 小工具 ═══════════════ */
@@ -1338,10 +1457,13 @@ $('#cCancel').onclick=()=>{
   $('#cModal').classList.remove('open');
   if(fbCancelCb){const c=fbCancelCb;fbCancelCb=null;setTimeout(c,50)}
 };
-function countUp(el,target,fmt){target=num(target);const from=parseFloat(el.dataset.v||0),t0=performance.now(),dur=650;
+const counters=new WeakMap();
+function cancelCountUp(el){const id=counters.get(el);if(id!==undefined){cancelAnimationFrame(id);counters.delete(el);}}
+function countUp(el,target,fmt){cancelCountUp(el);target=num(target);const from=parseFloat(el.dataset.v||0),t0=performance.now(),dur=650;
   function step(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3),v=from+(target-from)*e;
-    el.textContent=fmt(v);if(p<1)requestAnimationFrame(step);else{el.textContent=fmt(target);el.dataset.v=target}}
-  requestAnimationFrame(step)}
+    el.textContent=fmt(v);if(p<1)counters.set(el,requestAnimationFrame(step));else{counters.delete(el);el.textContent=fmt(target);el.dataset.v=target}}
+  counters.set(el,requestAnimationFrame(step))}
+
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();URL.revokeObjectURL(a.href)}
 
 /* ═══════════════ 導覽 ═══════════════ */
@@ -1361,7 +1483,9 @@ function renderCurrent(){
 /* ═══════════════ 班次計時（含等單與詳細時間段收集）═══════════════ */
 $('#btnStart').onclick=()=>{
   if(db.live)return;
-  db.live={startTs:Date.now(),breakMs:0,breakStart:null,waitMs:0,waitStart:null,breakSegs:[],waitSegs:[]};
+  const startTs=Date.now(),manual=validDay(draftLiveDay);
+  db.live={startTs,shiftId:uid(),workDate:manual?draftLiveDay:defaultWorkDay(startTs),workDayManual:manual,breakMs:0,breakStart:null,waitMs:0,waitStart:null,breakSegs:[],waitSegs:[]};
+  draftLiveDay=null;
   save();toast('上線！開始接單吧 🛵','ok');syncShiftUI();renderCurrent();
 };
 
@@ -1372,13 +1496,13 @@ $('#btnBreak').onclick=()=>{
   if(!l.waitSegs)l.waitSegs=[];
   if(l.breakStart){
     l.breakMs+=now-l.breakStart;
-    l.breakSegs.push({s:fmtTime(l.breakStart),e:fmtTime(now)});
+    l.breakSegs.push(sessionSeg(l.breakStart,now));
     l.breakStart=null;
     toast('繼續跑單 💨','ok');
   }else{
     if(l.waitStart){
       l.waitMs+=now-l.waitStart;
-      l.waitSegs.push({s:fmtTime(l.waitStart),e:fmtTime(now)});
+      l.waitSegs.push(sessionSeg(l.waitStart,now));
       l.waitStart=null;
     }
     l.breakStart=now;
@@ -1394,13 +1518,13 @@ $('#btnWait').onclick=()=>{
   if(!l.waitSegs)l.waitSegs=[];
   if(l.waitStart){
     l.waitMs+=now-l.waitStart;
-    l.waitSegs.push({s:fmtTime(l.waitStart),e:fmtTime(now)});
+    l.waitSegs.push(sessionSeg(l.waitStart,now));
     l.waitStart=null;
     toast('繼續跑單 💨','ok');
   }else{
     if(l.breakStart){
       l.breakMs+=now-l.breakStart;
-      l.breakSegs.push({s:fmtTime(l.breakStart),e:fmtTime(now)});
+      l.breakSegs.push(sessionSeg(l.breakStart,now));
       l.breakStart=null;
     }
     l.waitStart=now;
@@ -1415,26 +1539,83 @@ $('#btnEnd').onclick=()=>{
   const breakSegs=[...(l.breakSegs||[])], waitSegs=[...(l.waitSegs||[])];
   if(l.breakStart){
     l.breakMs+=now-l.breakStart;
-    breakSegs.push({s:fmtTime(l.breakStart),e:fmtTime(now)});
+    breakSegs.push(sessionSeg(l.breakStart,now));
     l.breakStart=null;
   }
   if(l.waitStart){
     l.waitMs+=now-l.waitStart;
-    waitSegs.push({s:fmtTime(l.waitStart),e:fmtTime(now)});
+    waitSegs.push(sessionSeg(l.waitStart,now));
     l.waitStart=null;
   }
   const onMin=Math.round((now-l.startTs)/60000),
         brMin=Math.round(l.breakMs/60000),
         wtMin=Math.round(l.waitMs/60000);
-  addShiftSeg(dk(new Date(l.startTs)),fmtTime(l.startTs),fmtTime(now),onMin,brMin,wtMin,breakSegs,waitSegs);
-  db.live=null;save();
+  addShiftSeg(dk(new Date(l.startTs)),fmtTime(l.startTs),fmtTime(now),onMin,brMin,wtMin,breakSegs,waitSegs,
+    {id:l.shiftId,workDate:liveDay(),manual:l.workDayManual??validDay(l.workDate),seg:sessionSeg(l.startTs,now),closedAt:now,persist:false});
+  db.live=null;draftLiveDay=null;save();
   toast(`收工！上線 ${fmtDur(onMin)}、活躍 ${fmtDur(onMin-brMin-wtMin)} 🏁`,'ok');
   syncShiftUI();renderAll();
 };
 
+// Work-day selection is metadata. The original local start/date never moves.
+const dayShort=k=>validDay(k)?Number(k.slice(5,7))+'/'+Number(k.slice(8,10)):'';
+function drawDayPill(field){const b=document.querySelector('[data-dk-day="'+field.id+'"]');if(!b)return;const value=field.value||b.dataset.fallback||todayKey();b.textContent='班日 '+dayShort(value)+' ▾';b.setAttribute('aria-label','所屬班日 '+value+'，選擇日期');}
+const dayPicker=$('#dkDayPicker'),dayGrid=$('#dkDayGrid');
+let dayAnchor=null,gridDay='';
+function dayFocus(k){if(!validDay(k))return;gridDay=k;dayRender(true)}
+function dayRender(focus){
+  const v=parseKey(gridDay),year=v.getFullYear(),month=v.getMonth(),first=new Date(year,month,1),count=new Date(year,month+1,0).getDate();
+  $('#dkMonth').textContent=year+' 年 '+(month+1)+' 月';dayGrid.replaceChildren();
+  for(const title of ['一','二','三','四','五','六','日']){const n=document.createElement('span');n.textContent=title;dayGrid.append(n)}
+  for(let i=0;i<(first.getDay()+6)%7;i++){const n=document.createElement('span');n.setAttribute('aria-hidden','true');dayGrid.append(n)}
+  for(let n=1;n<=count;n++){const k=dk(new Date(year,month,n)),b=document.createElement('button');b.type='button';b.className='fchip';b.dataset.day=k;b.textContent=n;b.tabIndex=k===gridDay?0:-1;b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',String(k===($( '#'+dayAnchor.dataset.dkDay).value||dayAnchor.dataset.fallback||todayKey())));if(k===todayKey())b.setAttribute('aria-current','date');dayGrid.append(b)}
+  if(focus)dayGrid.querySelector('[data-day="'+gridDay+'"]')?.focus({preventScroll:true});
+}
+function closeDay(){if(dayPicker.open)dayPicker.close();const b=dayAnchor;dayAnchor=null;b?.setAttribute('aria-expanded','false');b?.focus({preventScroll:true})}
+function chooseDay(k,reset=false){if(!dayAnchor||!validDay(k))return;const f=$('#'+dayAnchor.dataset.dkDay);
+  f.dataset.automatic=reset?'yes':'';f.value=reset&&(f.id==='fWorkDate'||f.id==='liveWorkDate')?'':k;f.dispatchEvent(new Event('change',{bubbles:true}));drawDayPill(f);closeDay();}
+function moveDayMonth(n){const v=parseKey(gridDay),d=new Date(v.getFullYear(),v.getMonth()+n,1);
+  d.setDate(Math.min(v.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));dayFocus(dk(d))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dk-day]');if(!b)return;
+  const f=$('#'+b.dataset.dkDay);dayAnchor=b;gridDay=validDay(f.value)?f.value:b.dataset.fallback||todayKey();
+  $('#dkDefault').textContent=f.id==='liveWorkDate'?'恢復自動班日':f.id==='fWorkDate'?'自動歸班':'跟開工日';
+  b.setAttribute('aria-expanded','true');dayRender(false);dayPicker.showModal();const r=b.getBoundingClientRect(),s=dayPicker.getBoundingClientRect(),top=r.bottom+5+s.height<=innerHeight?r.bottom+5:r.top-5-s.height;
+  dayPicker.style.left=Math.max(6,Math.min(r.left,innerWidth-s.width-6))+'px';dayPicker.style.top=Math.max(6,Math.min(top,innerHeight-s.height-6))+'px';dayGrid.querySelector('[data-day="'+gridDay+'"]')?.focus({preventScroll:true})});
+dayGrid.onclick=e=>{const b=e.target.closest('[data-day]');if(b)chooseDay(b.dataset.day)};
+$('#dkPrev').onclick=()=>moveDayMonth(-1);$('#dkNext').onclick=()=>moveDayMonth(1);$('#dkClose').onclick=closeDay;
+$('#dkDefault').onclick=()=>chooseDay(dayAnchor?.dataset.fallback||todayKey(),true);
+dayPicker.addEventListener('cancel',e=>{e.preventDefault();closeDay()});
+dayPicker.addEventListener('click',e=>{if(e.target!==dayPicker)return;const r=dayPicker.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)closeDay()});
+document.addEventListener('keydown',e=>{if(!dayPicker.open)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeDay();return}
+ const b=e.target.closest('[data-day]');if(!b)return;const d=parseKey(b.dataset.day),w=(d.getDay()+6)%7,keys={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-w,End:6-w};if(e.key in keys){e.preventDefault();d.setDate(d.getDate()+keys[e.key]);dayFocus(dk(d))}else if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();moveDayMonth(e.key==='PageDown'?1:-1)}},true);
+window.addEventListener('resize',()=>{if(dayPicker.open)closeDay()},{passive:true});
+
+let draftLiveDay=null;
+const liveDayField=$('#liveWorkDate'),liveDayPill=document.querySelector('[data-dk-day=liveWorkDate]');
+liveDayPill.title='凌晨 05:00 前開工預設計前一日；可手動改班日。實際日期時間不變。';
+liveDayField.onchange=()=>{
+  const day=liveDayField.value,manual=validDay(day)&&liveDayField.dataset.automatic!=='yes';
+  liveDayField.dataset.automatic='';
+  if(db.live){
+    db.live.shiftId||=uid();
+    db.live.workDate=manual?day:defaultWorkDay(db.live.startTs);db.live.workDayManual=manual;
+    labelLinked(db.live.shiftId,db.live.workDate);save();renderAll();
+  }else{draftLiveDay=manual?day:null;syncShiftUI()}
+};
+function updateLiveDayPill(now=Date.now()){
+  const l=db.live,physical=dk(new Date(l?l.startTs:now)),fallback=defaultWorkDay(l?l.startTs:now);
+  const day=l?liveDay():(draftLiveDay||fallback);
+  if(liveDayField.value!==day||liveDayPill.dataset.fallback!==fallback){
+    liveDayField.value=day;liveDayPill.dataset.fallback=fallback;drawDayPill(liveDayField);
+  }
+  const tag=$('#dkDayTag'),show=!!l&&day!==physical,title=show?'算 '+dayShort(day)+' 班':'';
+  if(tag.hidden===show)tag.hidden=!show;
+  if(tag.textContent!==title)tag.textContent=title;
+}
 function syncShiftUI(){
   const l=db.live,on=!!l;
   const inBreak=l&&!!l.breakStart, inWait=l&&!!l.waitStart;
+  updateLiveDayPill();
   $('#btnStart').disabled=on;
   $('#btnEnd').disabled=!on;
   $('#btnBreak').disabled=!on;
@@ -1448,15 +1629,13 @@ function syncShiftUI(){
 
 setInterval(tick,1000);
 function tick(){
-  const now=new Date(),p=liveParts(),isToday=!p.live||dk(new Date(p.startTs))===todayKey();
+  const ts=Date.now(),now=new Date(ts),p=liveParts(),day=cockpitDay(ts),isToday=day===dk(now),rec=combinedShift(day);
+  updateLiveDayPill(ts);
   $('#topDate').textContent=dk(now)+' 週'+WEEK_TW[now.getDay()];
-  const rec=shiftRec(todayKey());
-  const baseOn=(rec?num(rec.onlineMin):0)*60000;
-  const baseBr=(rec?num(rec.breakMin):0)*60000;
-  const baseWt=(rec?num(rec.waitMin):0)*60000;
-  const onMs=baseOn+(isToday?p.on:0);
-  const brMs=baseBr+(isToday?p.br:0);
-  const wtMs=baseWt+(isToday?p.wt:0);
+  const onMs=num(rec?.onlineMin)*60000+p.on,brMs=num(rec?.breakMin)*60000+p.br,wtMs=num(rec?.waitMin)*60000+p.wt;
+  setText('#chipOnlineTitle',isToday?'今日上線':'班次上線');
+  setText('#chipActiveTitle',isToday?'今日活躍':'班次活躍');
+  if(curView==='dash')renderDashCards(day,now,{onMs,brMs,wtMs});
   $('#liveClock').textContent=p.live?fmtHMS(p.on):'00:00:00';
   $('#liveClock').style.color=p.live?'var(--sun)':'var(--faint)';
   const stateText=p.breakStart?'☕ 休息中':p.waitStart?'⏳ 等單中':p.live?'執勤中':'未上線';
@@ -1515,9 +1694,9 @@ function computeAchievementStats(){
 
     if(tp > maxTip) maxTip = tp;
 
-    if(d.date){
-      dayInc[d.date] = (dayInc[d.date] || 0) + inc;
-      const day = parseKey(d.date).getDay();
+    if(workDay(d)){
+      const k=workDay(d);dayInc[k] = (dayInc[k] || 0) + inc;
+      const day = parseKey(k).getDay();
       if(day === 0 || day === 6) weekendOrd += ord;
     }
 
@@ -1539,7 +1718,7 @@ function computeAchievementStats(){
   for(let i=0; i<db.shifts.length; i++){
     const s = db.shifts[i];
     shiftKm += num(s.km);
-    if(s.date) shiftMap[s.date] = s;
+    if(workDay(s)){const k=workDay(s),r=shiftMap[k]||(shiftMap[k]={onlineMin:0,breakMin:0,waitMin:0});for(const t of ['onlineMin','breakMin','waitMin'])r[t]+=num(s[t]);}
 
     if(s.note){
       if(/雨|rain/i.test(s.note)) rainCount++;
@@ -1794,6 +1973,24 @@ function renderPending(){
 }
 
 /* ═══════════════ 總覽 ═══════════════ */
+function setText(id,text){const el=$(id),v=String(text);if(el.textContent!==v)el.textContent=v;}
+let drawnCockpitIncome=null;
+function renderDashCards(day,now,durations,animate=false){
+  const amount=incomeOn(day),scope=day===dk(now)?'今日':dayShort(day)+' 班';
+  const onH=durations.onMs/3600000,acH=(durations.onMs-durations.brMs-durations.wtMs)/3600000;
+  setText('#tScope',scope==='今日'?'TODAY':'SHIFT DAY');
+  setText('#tIncomeTitle',scope+'收入');setText('#tOrdersTitle',scope+'單數');
+  setText('#tOrders',ordersOn(day));
+  const signature=day+'|'+amount;
+  if(signature!==drawnCockpitIncome){
+    drawnCockpitIncome=signature;
+    if(animate)countUp($('#tIncome'),amount,fmtM);
+    else{cancelCountUp($('#tIncome'));setText('#tIncome',fmtM(amount));$('#tIncome').dataset.v=amount;}
+  }
+  setText('#tHourlyOn',onH>0.01?fmtM(amount/onH):'—');
+  setText('#tHourlyAc',acH>0.01?fmtM(amount/acH):'—');
+  for(const k of ['#tHourlyOn','#tHourlyAc'])$(k).title='班日：'+day;
+}
 function renderDash(){
   const now=new Date(),h=now.getHours();
   $('#greet').textContent=(h<11?'早安，':h<18?'午安，':'晚安，')+esc(db.profile.name)+' 🛵';
@@ -1801,18 +1998,11 @@ function renderDash(){
   $('#chipStreak').textContent=streak();
   $('#chipAllOrders').textContent=db.deliveries.reduce((a,d)=>a+ordOf(d),0);
   
-  const k=todayKey(),td=db.deliveries.filter(d=>d.date===k),tInc=td.reduce((a,d)=>a+num(d.pay)+num(d.tip),0);
-  countUp($('#tIncome'),tInc,fmtM);
-  $('#tOrders').textContent=ordersOn(k);
+  const day=cockpitDay(now.getTime()),rec=combinedShift(day),p=liveParts();
+  renderDashCards(day,now,{onMs:num(rec?.onlineMin)*60000+p.on,brMs:num(rec?.breakMin)*60000+p.br,wtMs:num(rec?.waitMin)*60000+p.wt},true);
 
-  const rec=shiftRec(k),p=liveParts(),isToday=p.live&&dk(new Date(p.startTs))===k;
-  const todayOnMs=((rec?num(rec.onlineMin):0)*60000)+(isToday?p.on:0);
-  const todayAcMs=todayOnMs-((rec?num(rec.breakMin):0)*60000+(isToday?p.br:0))-((rec?num(rec.waitMin):0)*60000+(isToday?p.wt:0));
-  const onH=todayOnMs/3600000, acH=todayAcMs/3600000;
-  $('#tHourlyOn').textContent=onH>0.01?fmtM(tInc/onH):'—';
-  $('#tHourlyAc').textContent=acH>0.01?fmtM(tInc/acH):'—';
-
-  const days=weekDays(0),keys=days.map(dk),wInc=keys.reduce((a,k2)=>a+incomeOn(k2),0);
+  // The 12-hour carry-over applies only to the daily cockpit; weekly reports are unchanged.
+  const days=weekDays(0,parseKey(liveDay())),keys=days.map(dk),wInc=keys.reduce((a,k2)=>a+incomeOn(k2),0);
   const wOn=sumOnline(days),wAct=sumActive(days);
   countUp($('#wIncome'),wInc,fmtM);
   $('#wOnline').textContent=fmtDur(wOn);
@@ -1853,7 +2043,7 @@ function renderDonut(keys){
   const tot=keys.reduce((a,k)=>a+incomeOn(k),0);
   const segs=db.platforms.map(p=>({
     p,
-    v:db.deliveries.filter(d=>d.date&&keys.includes(d.date)&&d.platform===p.id).reduce((a,d)=>a+num(d.pay)+num(d.tip),0)
+    v:db.deliveries.filter(d=>workDay(d)&&keys.includes(workDay(d))&&d.platform===p.id).reduce((a,d)=>a+num(d.pay)+num(d.tip),0)
   })).filter(s=>s.v>0).sort((a,b)=>b.v-a.v);
 
   $('#donutCenter').textContent=fmt0(tot);
@@ -1895,6 +2085,7 @@ function renderDonut(keys){
     </div>`).join('');
 }
 
+function orderDateText(d){return fmtDateTw(workDay(d))}
 function ordBadge(d){return (d.orders&&d.orders>1)?`<span class="chip" style="padding:1px 8px;font-size:10px">×${d.orders}</span>`:''}
 function renderRecent(){
   const box=$('#recentList'),list=[...db.deliveries].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,6);
@@ -1903,7 +2094,7 @@ function renderRecent(){
     <div class="recent-item hoverable">
       <span class="pbadge" style="--c:${safeColor(p.color)}">${esc(p.name)}</span>${ordBadge(d)}
       <span style="font-weight:600">${esc(d.store)||'<span class=faint>—</span>'}</span>
-      <span class="dim mono" style="font-size:11.5px">${fmtDateTw(d.date)}${d.miles?` · ${d.miles}km`:''}</span>
+      <span class="dim mono" style="font-size:11.5px">${orderDateText(d)}${d.miles?` · ${d.miles}km`:''}</span>
       <span class="money" style="margin-left:auto">${fmtM(num(d.pay)+num(d.tip))}</span>
       ${d.tip?`<span class="dim" style="font-size:12px">含小費 ${fmtM(d.tip)}</span>`:''}
     </div>`}).join('');
@@ -1918,9 +2109,10 @@ function renderDels(){
   chips.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{delPlatFilter=b.dataset.p;renderDels()});
   let list=[...db.deliveries];
   if(delPlatFilter!=='all')list=list.filter(d=>d.platform===delPlatFilter);
-  if(delRange==='today')list=list.filter(d=>d.date===todayKey());
-  if(delRange==='week'){const keys=new Set(weekDays(0).map(dk));list=list.filter(d=>keys.has(d.date))}
-  list.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  const basis=workDay;
+  if(delRange==='today')list=list.filter(d=>basis(d)===todayKey());
+  if(delRange==='week'){const keys=new Set(weekDays(0).map(dk));list=list.filter(d=>keys.has(basis(d)))}
+  list.sort((a,b)=>basis(b).localeCompare(basis(a))||b.date.localeCompare(a.date)||String(b.time||'').localeCompare(String(a.time||''))||b.id.localeCompare(a.id));
   const tot=list.reduce((a,d)=>a+num(d.pay)+num(d.tip),0),tip=list.reduce((a,d)=>a+num(d.tip),0),
         mi=list.reduce((a,d)=>a+num(d.miles),0),ord=list.reduce((a,d)=>a+ordOf(d),0);
   $('#delStats').innerHTML=`<span class="chip">📦 <b class="mono">${ord}</b> 單</span>
@@ -1931,7 +2123,7 @@ function renderDels(){
   $('#delEmpty').style.display=list.length?'none':'block';
   $('#delBody').innerHTML=list.map(d=>{const p=plat(d.platform);return `
     <tr>
-      <td class="mono dim" style="white-space:nowrap">${fmtDateTw(d.date)}</td>
+      <td class="mono dim" style="white-space:nowrap"><span title="實際日期：${esc(d.date)} ${esc(d.time||'')}">${fmtDateTw(workDay(d))}</span></td>
       <td class="plat" style="--c:${safeColor(p.color)}"><span class="pbadge" style="--c:${safeColor(p.color)}">${esc(p.name)}</span> ${ordBadge(d)}</td>
       <td>${esc(d.store)||'<span class=faint>—</span>'}${d.note?`<div class="tiny">${esc(d.note)}</div>`:''}</td>
       <td class="mono dim">${d.miles?d.miles+' km':'—'}</td>
@@ -1954,9 +2146,27 @@ $('#delRange').onchange=e=>{delRange=e.target.value;renderDels()};
 /* ── 外送 Modal ── */
 let editId=null;
 function buildPlatSelect(){const sel=$('#fPlatform');sel.innerHTML=db.platforms.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
-function openDlModal(d){editId=d?d.id:null;buildPlatSelect();
+let dlFollow=true,dlTouched=false,dlInitial={};
+function updateDlDay(){const day=$('#fDate').value,time=$('#fTime').value;
+  const suggested=suggestedDate(day,time);
+  if(dlFollow)$('#fWorkDate').value=suggested.day||'';
+  document.querySelector('[data-dk-day=fWorkDate]').dataset.fallback=suggested.day||day;drawDayPill($('#fWorkDate'));
+}
+$('#fWorkDate').onchange=()=>{dlTouched=true;dlFollow=!$('#fWorkDate').value;updateDlDay()};
+let dlActualDate='';
+$('#fDate').onchange=()=>{
+  if($('#fDate').value!==dlActualDate){dlActualDate=$('#fDate').value;const original=db.deliveries.find(d=>d.id===editId);$('#fTime').value=original?.date===dlActualDate?(original.time||''):'';}
+  if(editId&&!dlTouched){const old=db.deliveries.find(d=>d.id===editId);if(old&&!old.workDayManual)dlFollow=true;}
+  updateDlDay();
+};
+$('#fTime').onchange=updateDlDay;
+function openDlModal(d,contextDay=null){editId=d?d.id:null;buildPlatSelect();
   $('#fTitle').textContent=d?'編輯外送':'記一單';
-  $('#fDate').value=d?d.date:todayKey();
+  $('#fDate').value=dlActualDate=d?d.date:(contextDay||todayKey());
+  $('#fTime').value=d?(d.time||''):(!contextDay||contextDay===todayKey()?fmtTime(Date.now()):'');
+  dlTouched=false;dlFollow=d?!(d.workDayManual||d.workDate):true;
+  updateDlDay();
+  if(d){$('#fWorkDate').value=workDay(d);document.querySelector('[data-dk-day=fWorkDate]').dataset.fallback=suggestedDate(d.date,d.time||'').day||d.date;drawDayPill($('#fWorkDate'));}
   $('#fPlatform').value=d?d.platform:(db.platforms[0]?db.platforms[0].id:'');
   $('#fStore').value=(d&&d.store)||'';
   $('#fPay').value=(d&&d.pay!==undefined&&d.pay!==null)?d.pay:'';
@@ -1964,13 +2174,22 @@ function openDlModal(d){editId=d?d.id:null;buildPlatSelect();
   $('#fMiles').value=(d&&d.miles)?d.miles:'';
   $('#fMin').value=(d&&d.minutes)?d.minutes:'';
   $('#fNote').value=(d&&d.note)||'';
+  dlInitial=Object.fromEntries(['fTime','fPlatform','fStore','fPay','fTip','fMiles','fMin','fNote'].map(k=>[k,$('#'+k).value]));
   $('#dlModal').classList.add('open');setTimeout(()=>$('#fPay').focus(),60)}
 $('#fSave').onclick=()=>{const date=$('#fDate').value||todayKey();
-  const rec={id:editId||uid(),date,platform:$('#fPlatform').value,store:$('#fStore').value.trim(),
+  if(db.live&&!db.live.shiftId)db.live.shiftId=uid();
+  const old=editId?db.deliveries.find(x=>x.id===editId):null,time=$('#fTime').value;
+  const suggested=suggestedDate(date,time),day=$('#fWorkDate').value||suggested.day;
+  if(!validDay(date)||!validDay(day)){toast('請填有效的實際日期和所屬班日','err');return}
+  const unchanged=old&&old.date===date&&(old.time||'')===time&&day===workDay(old);
+  const rec={...(old||{}),id:editId||uid(),date,time,workDate:day,workDayManual:unchanged&&!dlTouched?!!old.workDayManual:!dlFollow,
+    shiftId:unchanged&&!dlTouched?(old.shiftId||null):dlFollow?suggested.id:null,platform:$('#fPlatform').value,store:$('#fStore').value.trim(),
     pay:num($('#fPay').value),tip:num($('#fTip').value),miles:num($('#fMiles').value),
     minutes:Math.round(num($('#fMin').value)),note:$('#fNote').value.trim()};
   if(editId){const i=db.deliveries.findIndex(x=>x.id===editId);
-    if(i>-1){const old=db.deliveries[i];rec.orders=old.orders;rec.summary=old.summary;db.deliveries[i]=rec}}
+    if(i>-1){for(const [field,input] of Object.entries({time:'fTime',platform:'fPlatform',store:'fStore',pay:'fPay',tip:'fTip',miles:'fMiles',minutes:'fMin',note:'fNote'})){
+      if($('#'+input).value===dlInitial[input]){if(Object.hasOwn(old,field))rec[field]=old[field];else delete rec[field];}
+    }db.deliveries[i]=rec}}
   else db.deliveries.push(rec);
   save();$('#dlModal').classList.remove('open');editId=null;renderAll();toast('已記錄一單 💰','ok')};
 $('#fCancel').onclick=()=>{$('#dlModal').classList.remove('open');editId=null};
@@ -1979,45 +2198,48 @@ $('#btnQuickAdd').onclick=()=>openDlModal(null);
 $('#btnFirst').addEventListener('click',()=>openDlModal(null));
 
 /* ═══════════════ 編輯班次 ═══════════════ */
-let smId=null;
+let smId=null,smInitial={},smDayTouched=false;
 function openShiftModal(id){
   const s=db.shifts.find(x=>x.id===id);if(!s)return;
-  smId=id;
-  $('#smDate').value=s.date;
+  smId=id;smDayTouched=false;
+  $('#smDate').value=workDay(s);
+  const candidates=db.deliveries.filter(d=>workDay(d)===workDay(s)&&!d.shiftId&&!d.workDayManual);
+  $('#smCandidates').innerHTML=candidates.map((d,i)=>`<label style="display:block"><input style="width:auto" type="checkbox" data-link="${esc(d.id)}"> ${esc(plat(d.platform).name)} · ${esc(d.date)} ${esc(d.time||'')} · ${d.summary?'快記 ':''}${ordOf(d)} 單 · ${fmtM(num(d.pay)+num(d.tip))}</label>`).join('');
+  const toggle=()=>{$('#smLink').hidden=$('#smDate').value===workDay(s)||!candidates.length;};
+  $('#smDate').onchange=()=>{smDayTouched=true;toggle()};toggle();
+  const sb=document.querySelector('[data-dk-day=smDate]');sb.dataset.fallback=s.date;const src=s.workDateEvidence;sb.title='原記錄日期：'+s.date+'。改班日不會改實際時間。'+(src?' Claude 全班來源（只供核對）：'+src.startDate+' '+src.start+' 至 '+src.endDate+' '+src.end+'。':'');drawDayPill($('#smDate'));
   $('#smOnH').value=Math.floor((num(s.onlineMin)||0)/60);
   $('#smOnM').value=(num(s.onlineMin)||0)%60;
   $('#smBrM').value=num(s.breakMin)||0;
   $('#smWtM').value=num(s.waitMin)||0;
   $('#smKm').value=num(s.km)||0;
   $('#smNote').value=s.note||'';
+  smInitial=Object.fromEntries(['smOnH','smOnM','smBrM','smWtM','smKm','smNote'].map(k=>[k,$('#'+k).value]));
   $('#shiftModal').classList.add('open');
 }
 $('#smCancel').onclick=()=>{$('#shiftModal').classList.remove('open');smId=null};
 $('#smSave').onclick=()=>{
   const s=db.shifts.find(x=>x.id===smId);if(!s)return;
-  const newDate=$('#smDate').value||s.date;
+  const newDate=$('#smDate').value;
+  if(!validDay(newDate)){toast('請填有效班日','err');return}
   const onMin=Math.max(0,Math.round(num($('#smOnH').value))*60+Math.round(num($('#smOnM').value)));
   const brMin=Math.max(0,Math.round(num($('#smBrM').value)));
   const wtMin=Math.max(0,Math.round(num($('#smWtM').value)));
   const km=Math.max(0,num($('#smKm').value));
   const note=$('#smNote').value.trim();
-  if(newDate!==s.date){
-    const exist=db.shifts.find(x=>x.date===newDate&&x.id!==s.id);
-    if(exist){
-      exist.onlineMin=num(exist.onlineMin)+onMin;
-      exist.breakMin=num(exist.breakMin)+brMin;
-      exist.waitMin=num(exist.waitMin)+wtMin;
-      exist.km=num(exist.km)+km;
-      if(note)exist.note=(exist.note?exist.note+' / ':'')+note;
-      if(s.segs)exist.segs=[...(exist.segs||[]),...(s.segs||[])];
-      if(s.breakSegs)exist.breakSegs=[...(exist.breakSegs||[]),...(s.breakSegs||[])];
-      if(s.waitSegs)exist.waitSegs=[...(exist.waitSegs||[]),...(s.waitSegs||[])];
-      db.shifts=db.shifts.filter(x=>x.id!==s.id);
-    } else {
-      s.date=newDate;
-    }
+  if(newDate!==workDay(s)){
+    // Group by label at read time: two shifts may share a work day, never merge their raw records.
+    const chosen=new Set($$('#smCandidates input:checked').map(el=>el.dataset.link));
+    for(const d of db.deliveries)if(chosen.has(d.id)&&!d.shiftId&&!d.workDayManual&&workDay(d)===workDay(s)){d.shiftId=s.id;d.workDayManual=false;}
+    s.workDate=newDate;labelLinked(s.id,newDate);
   }
-  s.onlineMin=onMin;s.breakMin=brMin;s.waitMin=wtMin;s.km=km;s.note=note;
+  if(smDayTouched){s.workDayManual=true;delete s.workDateSource;}
+  const changed=k=>$('#'+k).value!==smInitial[k];
+  if(changed('smOnH')||changed('smOnM'))s.onlineMin=onMin;
+  if(changed('smBrM'))s.breakMin=brMin;
+  if(changed('smWtM'))s.waitMin=wtMin;
+  if(changed('smKm'))s.km=km;
+  if(changed('smNote'))s.note=note;
   save();$('#shiftModal').classList.remove('open');smId=null;renderAll();
   toast('班次已更新 ✏️','ok');
 };
@@ -2067,10 +2289,10 @@ function renderShifts(){
   const rows=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()-i);rows.push(d)}
   const wk=new Set(weekDays(0).map(dk));
   $('#shiftList').innerHTML=rows.map(d=>{
-    const k=dk(d),s=shiftRec(k),inc=incomeOn(k),od=ordersOn(k);
+    const k=dk(d),s=combinedShift(k),members=shiftRows(k),inc=incomeOn(k),od=ordersOn(k);
     const onMin=s?num(s.onlineMin):0, brMin=s?num(s.breakMin):0, wtMin=s?num(s.waitMin):0;
     const actMin=s?activeMinOf(s):0;
-    const segTxt=s&&s.segs&&s.segs.length?s.segs.map(g=>g.e?g.s+'–'+g.e:g.s).join('、'):'<span class="faint">—</span>';
+    const segTxt=segText(s)||'<span class="faint">—</span>';
     const extra=(s&&s.km?` · ${s.km}km`:'');
     const onH=onMin/60, acH=actMin/60;
     const pauseTxt=(brMin||wtMin)?`${brMin?fmtDur(brMin):'—'} / ${wtMin?fmtDur(wtMin):'—'}`:'<span class="faint">—</span>';
@@ -2084,7 +2306,7 @@ function renderShifts(){
       <td class="money">${inc?fmtM(inc):'<span class=faint>—</span>'}</td>
       <td class="money" style="color:var(--dim)">${onH>0.01?fmtM(inc/onH):'—'}</td>
       <td class="money" style="color:var(--sun)">${acH>0.01?fmtM(inc/acH):'—'}</td>
-      <td style="white-space:nowrap">${s?`<button class="icon-btn" data-sedit="${s.id}" title="編輯班次">✎</button>`:''}</td>
+      <td style="white-space:nowrap">${members.map((m,i)=>`<button class="icon-btn" data-sedit="${esc(m.id)}" title="編輯第 ${i+1} 班">✎${members.length>1?i+1:''}</button>`).join('')}</td>
     </tr>`;
   }).join('');
 }
@@ -2092,12 +2314,13 @@ function renderShifts(){
 $('#sAdd').onclick=()=>{
   const date=$('#sDate').value,st=$('#sStart').value,en=$('#sEnd').value;
   if(!date||!st||!en){toast('請填齊日期與時間','err');return}
-  const[s1,s2]=st.split(':').map(Number),[e1,e2]=en.split(':').map(Number);
-  let mins=(e1*60+e2)-(s1*60+s2);if(mins<=0)mins+=1440;
+  const seg=localRange(date,st,en),day=seg&&defaultWorkDay(seg.startTs);
+  if(!seg||!validDay(day)){toast('日期或時段無效：收工必須晚於開工。','err');return;}
+  const mins=Math.round((seg.endTs-seg.startTs)/60000);
   const br=Math.min(Math.round(num($('#sBreak').value)),mins);
   const wt=Math.min(Math.round(num($('#sWait')?$('#sWait').value:0)),mins-br);
-  addShiftSeg(date,st,en,mins,br,wt);renderAll();
-  toast(`已補登 ${fmtDateTw(date)}：上線 ${fmtDur(mins)}`,'ok');
+  addShiftSeg(date,st,en,mins,br,wt,[],[],{workDate:day,manual:false,seg});renderAll();
+  toast(`已補登班日 ${fmtDateTw(day)}：上線 ${fmtDur(mins)}`,'ok');
 };
 
 /* ═══════════════ 日曆 ═══════════════ */
@@ -2114,7 +2337,7 @@ function renderCal(){
     mOrd+=ordersOn(k);
     maxDay=Math.max(maxDay,inc);
     mPay+=payoutsOn(k).reduce((a,p)=>a+num(p.amount),0);
-    const s=shiftRec(k);
+    const s=combinedShift(k);
     if(s){mOn+=num(s.onlineMin);mAct+=activeMinOf(s)}
   }
   const mOnH=mOn/60,mAcH=mAct/60;
@@ -2130,9 +2353,9 @@ function renderCal(){
   let html='';
   for(let i=0;i<42;i++){
     const d=new Date(gridStart);d.setDate(gridStart.getDate()+i);const k=dk(d);
-    const inMonth=d.getMonth()===m,inc=incomeOn(k),ord=ordersOn(k),s=shiftRec(k);
+    const inMonth=d.getMonth()===m,inc=incomeOn(k),ord=ordersOn(k),s=combinedShift(k);
     const pays=payoutsOn(k);
-    const plats=[...new Set(db.deliveries.filter(x=>x.date===k).map(x=>x.platform))];
+    const plats=[...new Set(db.deliveries.filter(x=>workDay(x)===k).map(x=>x.platform))];
     const heat=inc>0?`background-color:rgba(255,210,74,${(0.06+0.22*(inc/maxDay)).toFixed(2)})`:'';
     const payTip=pays.length?` title="🏦 ${pays.map(p=>`${plat(p.platform).name} 已入帳 ${fmtM(p.amount)}`).join('；')}"`:'';
 
@@ -2154,7 +2377,7 @@ function renderCal(){
 function renderCalDay(){
   const k=calSel,d=parseKey(k);
   $('#calDayTitle').textContent=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 週${WEEK_TW[d.getDay()]}`;
-  const s=shiftRec(k),dels=db.deliveries.filter(x=>x.date===k).sort((a,b)=>b.id.localeCompare(a.id));
+  const s=combinedShift(k),dels=db.deliveries.filter(x=>workDay(x)===k).sort((a,b)=>b.id.localeCompare(a.id));
   const pays=payoutsOn(k);
   const inc=dels.reduce((a,x)=>a+num(x.pay)+num(x.tip),0),on=s?num(s.onlineMin):0,act=s?activeMinOf(s):0;
   const paySum=pays.reduce((a,p)=>a+num(p.amount),0);
@@ -2171,21 +2394,23 @@ function renderCalDay(){
   const pauseMeta = s ? `（休息 ${fmtDur(s.breakMin)}${s.waitMin ? ' / 等單 ' + fmtDur(s.waitMin) : ''}${s.km ? ' · ' + s.km + 'km' : ''}）` : '';
   
   if(s){
-    let txt=`班次時段：${s.segs&&s.segs.length?s.segs.map(g=>g.e?g.s+'–'+g.e:g.s).join('、'):'紀錄'} ${pauseMeta}${s.note?`｜${s.note}`:''}`;
+    let txt=`班次時段：${segText(s)||'紀錄'} ${pauseMeta}${s.note?`｜${esc(s.note)}`:''}`;
     const hasBreakSegs=s.breakSegs&&s.breakSegs.length;
     const hasWaitSegs=s.waitSegs&&s.waitSegs.length;
     if(hasBreakSegs||hasWaitSegs){
       txt+=`<div class="shift-timeline">`;
       if(hasBreakSegs){
         txt+=`<span style="color:#f0b429;font-weight:600">☕ 休息：</span>`;
-        txt+=s.breakSegs.map(seg=>`<span class="seg br">${seg.s}–${seg.e}</span>`).join('');
+        txt+=s.breakSegs.map(seg=>`<span class="seg br">${esc(seg.s)}–${esc(seg.e)}</span>`).join('');
       }
       if(hasWaitSegs){
         txt+=`${hasBreakSegs?'&nbsp;&nbsp;':''}<span style="color:#4cc9ec;font-weight:600">⏳ 等單：</span>`;
-        txt+=s.waitSegs.map(seg=>`<span class="seg wt">${seg.s}–${seg.e}</span>`).join('');
+        txt+=s.waitSegs.map(seg=>`<span class="seg wt">${esc(seg.s)}–${esc(seg.e)}</span>`).join('');
       }
       txt+=`</div>`;
     }
+    const group=shiftRows(k);
+    if(group.length>1)txt+='<div>'+group.map((m,i)=>`<button class="btn btn-ghost btn-sm" data-ceditshift="${esc(m.id)}">✎ ${group.length>1?i+1+' · ':''}編輯班日</button> <button class="btn btn-ghost btn-sm" data-ctimeline="${esc(m.id)}">時段${group.length>1?' '+(i+1):''}</button>`).join(' ')+'</div>';
     $('#calDayShift').innerHTML=txt;
   } else {
     $('#calDayShift').textContent='當天沒有班次紀錄';
@@ -2205,12 +2430,13 @@ function renderCalDay(){
 }
 
 $('#calGrid').addEventListener('click',e=>{const c=e.target.closest('.cal-cell');if(!c)return;calSel=c.dataset.k;renderCal()});
+$('#calDayShift').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.ceditshift)openShiftModal(b.dataset.ceditshift);if(b?.dataset.ctimeline)openTlModal(b.dataset.ctimeline)};
 $('#calDayList').addEventListener('click',e=>{const b=e.target.closest('[data-cedit]');if(!b)return;
   const d=db.deliveries.find(x=>x.id===b.dataset.cedit);if(d)openDlModal(d)});
 $('#calPrev').onclick=()=>{const y=calCursor.getFullYear(),m=calCursor.getMonth();calCursor=new Date(y,m-1,1);renderCal()};
 $('#calNext').onclick=()=>{const y=calCursor.getFullYear(),m=calCursor.getMonth();calCursor=new Date(y,m+1,1);renderCal()};
 $('#calToday').onclick=()=>{calCursor=new Date();calSel=todayKey();renderCal()};
-$('#calAdd').onclick=()=>{openDlModal(null);$('#fDate').value=calSel};
+$('#calAdd').onclick=()=>openDlModal(null,calSel);
 
 /* ═══════════════ 時間軸編輯（審計用：補忘記按的切換）═══════════════ */
 const tlMin=v=>{if(!v)return 0;const p=String(v).split(':').map(Number);return (p[0]*60+p[1])||0};
@@ -2218,66 +2444,59 @@ const tlOk=v=>/^\d{1,2}:\d{2}$/.test(String(v||''));
 const tlDur=(s,e)=>{let d=tlMin(e)-tlMin(s);if(d<0)d+=1440;return d}; /* 跨日（19:30→04:00）自動 +24h */
 const tlSegs=a=>Array.isArray(a)?a.filter(g=>tlOk(g.s)&&tlOk(g.e)):[];
 
+let tlId=null;
+const tlTarget=k=>tlId?db.shifts.find(s=>s.id===tlId):shiftRec(k);
+const segM=g=>Number.isFinite(g.startTs)&&Number.isFinite(g.endTs)?(g.endTs-g.startTs)/60000:tlDur(g.s,g.e);
 function tlRead(k){
   const on=[],pause=[];let err=null;
-  $$('#tlOnRows .tlrow').forEach(row=>{
-    const s=row.querySelector('.tl-s').value,e=row.querySelector('.tl-e').value;
-    if(!s||!e)return;
-    if(tlMin(e)===tlMin(s)){err='上線時段：結束不能等於開始（'+s+'–'+e+'）';return}
-    on.push({s,e});
-  });
-  $$('#tlPauseRows .tlrow').forEach(row=>{
-    const s=row.querySelector('.tl-s').value,e=row.querySelector('.tl-e').value,t=row.querySelector('.tl-type').value;
-    if(!s||!e)return;
-    if(tlMin(e)===tlMin(s)){err='休息／等單：結束不能等於開始（'+s+'–'+e+'）';return}
-    pause.push({s,e,t});
-  });
-  if(!err){
-    const sorted=[...pause].sort((a,b)=>tlMin(a.s)-tlMin(b.s));
-    for(let i=1;i<sorted.length;i++){
-      if(tlMin(sorted[i].s)<tlMin(sorted[i-1].e)){
-        err='時段重疊：'+sorted[i-1].s+'–'+sorted[i-1].e+' 和 '+sorted[i].s+'–'+sorted[i].e;break}
-    }
+  for(const row of $$('#tlOnRows .tlrow,#tlPauseRows .tlrow')){
+    const val=s=>row.querySelector(s).value,s=val('.tl-s'),e=val('.tl-e'),a=val('.tl-a'),b=val('.tl-b');
+    if(!s&&!e)continue;
+    if(!s||!e||!a){err='請填實際日期、開始及結束時間。';break;}
+    const old=row.original,g=old&&s===old.s&&e===old.e&&a===row.baseDay&&b===(old.endDate||'')?{...old}:localRange(a,s,e,b);
+    if(!g){err='時段無效，請檢查日期及鐘點。';break;}
+    if(row.classList.contains('p'))pause.push({...g,t:val('.tl-type')});else on.push(g);
   }
-  const r=shiftRec(k);
-  const onM=on.reduce((a,g)=>a+tlDur(g.s,g.e),0);
-  const brRows=pause.filter(p=>p.t==='br'),wtRows=pause.filter(p=>p.t==='wt');
-  const brM=brRows.reduce((a,g)=>a+tlDur(g.s,g.e),0);
-  const wtM=wtRows.reduce((a,g)=>a+tlDur(g.s,g.e),0);
-  const hasOn=on.length>0;
-  /* 沒填時間段就維持原本存的值（每日快記填的時數不會被清掉） */
-  return{on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,
+  const starts=g=>Number.isFinite(g.startTs)?g.startTs:new Date((tlTarget(k)?.date||k)+'T'+g.s).getTime();
+  const sorted=[...pause].sort((a,b)=>starts(a)-starts(b));
+  for(let i=1;i<sorted.length;i++)if(starts(sorted[i])<starts(sorted[i-1])+segM(sorted[i-1])*60000)err='休息或等單時段重疊，請檢查實際日期。';
+  const r=tlTarget(k),sum=gs=>Math.round(gs.reduce((a,g)=>a+segM(g),0));
+  const onM=sum(on),brRows=pause.filter(p=>p.t==='br'),wtRows=pause.filter(p=>p.t==='wt');
+  const brM=sum(brRows),wtM=sum(wtRows),hasOn=on.length>0;
+  return {on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,
     onT:hasOn?onM:num(r&&r.onlineMin),
     brT:hasOn?brM:(brRows.length?brM:num(r&&r.breakMin)),
     wtT:hasOn?wtM:(wtRows.length?wtM:num(r&&r.waitMin))};
 }
-function openTlModal(){
-  const k=calSel,r=shiftRec(k);
-  $('#tlDate').textContent=fmtDateTw(k);
+function openTlModal(id=null){
+  const k=calSel,records=shiftRows(k);
+  if(!id&&records.length>1){toast('此班日有多個班次，請按每班旁邊的「時段」。');return;}
+  tlId=id||(records[0]?.id)||null;
+  const r=tlTarget(k);$('#tlDate').textContent='班日 '+fmtDateTw(k);
   $('#tlOnRows').innerHTML='';$('#tlPauseRows').innerHTML='';
   const segs=tlSegs(r&&r.segs);
-  segs.forEach(g=>addTlOn(g.s,g.e));
+  segs.forEach(g=>addTlOn(g.s,g.e,g));
   if(!segs.length)addTlOn('','');
   const br=tlSegs(r&&r.breakSegs),wt=tlSegs(r&&r.waitSegs);
-  [...br.map(g=>({g,t:'br'})),...wt.map(g=>({g,t:'wt'}))]
-    .sort((a,b)=>tlMin(a.g.s)-tlMin(b.g.s))
-    .forEach(x=>addTlPause(x.g.s,x.g.e,x.t));
-  $('#tlHint').textContent=segs.length?''
-    :(r?'這天沒有實際時間段（時數來自「每日快記」）。直接填時間＝以時間為準；只想補休息／等單就不用填。'
-       :'這天還沒有班次紀錄，填上線時間即可建立。');
-  updateTlSummary();
-  $('#tlModal').classList.add('open');
+  [...br.map(g=>({g,t:'br'})),...wt.map(g=>({g,t:'wt'}))].forEach(x=>addTlPause(x.g.s,x.g.e,x.t,x.g));
+  $('#tlHint').textContent='每段按實際日期填寫；結束日期留空時，較早的收工鐘點代表翌日。無實際日期的舊記錄會保留原鐘點。';
+  updateTlSummary();$('#tlModal').classList.add('open');
 }
-function addTlOn(s,e){
-  const d=document.createElement('div');d.className='tlrow';
-  d.innerHTML=`<input type="time" class="tl-s" value="${s||''}"><input type="time" class="tl-e" value="${e||''}"><button class="icon-btn del tl-del" title="移除">🗑</button>`;
-  $('#tlOnRows').append(d);
+function tlRow(container,s,e,t,old){
+  const d=document.createElement('div');d.className='tlrow'+(t?' p':'');d.original=old||null;
+  d.baseDay=old?.startDate||tlTarget(calSel)?.date||calSel;
+  const start=document.createElement('div'),end=document.createElement('div');
+  function when(box,cls,date,clock,title){
+    box.className='tl-when';
+    const dd=document.createElement('input');dd.type='hidden';dd.className=cls==='s'?'tl-a':'tl-b';dd.value=date;dd.setAttribute('aria-label',title+'日期');box.append(dd);
+    const h=document.createElement('input');h.type='time';h.className='tl-'+cls;h.value=clock;h.setAttribute('aria-label',title+'時間');box.append(h);
+  }
+  when(start,'s',d.baseDay,s||'','實際開始');when(end,'e',old?.endDate||'',e||'','實際結束');d.append(start,end);
+  if(t){const select=document.createElement('select');select.className='tl-type';select.setAttribute('aria-label','類型');select.add(new Option('☕ 休息','br'));select.add(new Option('⏳ 等單','wt'));select.value=t;d.append(select);}
+  const del=document.createElement('button');del.className='icon-btn del tl-del';del.title='移除時段';del.textContent='🗑';d.append(del);$(container).append(d);
 }
-function addTlPause(s,e,t){
-  const d=document.createElement('div');d.className='tlrow p';
-  d.innerHTML=`<input type="time" class="tl-s" value="${s||''}"><input type="time" class="tl-e" value="${e||''}"><select class="tl-type"><option value="br"${t==='br'?' selected':''}>☕ 休息</option><option value="wt"${t==='wt'?' selected':''}>⏳ 等單</option></select><button class="icon-btn del tl-del" title="刪除＝變回跑單">🗑</button>`;
-  $('#tlPauseRows').append(d);
-}
+function addTlOn(s,e,old){tlRow('#tlOnRows',s,e,null,old)}
+function addTlPause(s,e,t,old){tlRow('#tlPauseRows',s,e,t,old)}
 function updateTlSummary(){
   const t=tlRead(calSel);
   $('#tlSummary').innerHTML=`<span class="chip">⏱ 上線 <b class="mono">${fmtDur(t.onT)}</b></span>
@@ -2302,7 +2521,7 @@ $('#tlCancel').onclick=()=>$('#tlModal').classList.remove('open');
 $('#tlSave').onclick=()=>{
   const k=calSel,t=tlRead(k);
   if(t.err){toast(t.err,'err');return}
-  const r0=shiftRec(k);
+  const r0=tlTarget(k);
   if(!t.hasOn&&!t.pause.length){
     if(r0){askConfirm('時間軸全空了，要刪除 '+fmtDateTw(k)+' 的班次紀錄嗎？',()=>{
       db.shifts=db.shifts.filter(s=>s.id!==r0.id);save();
@@ -2312,8 +2531,8 @@ $('#tlSave').onclick=()=>{
   }
   let r=r0;
   if(!r){r={id:uid(),date:k,segs:[],onlineMin:0,breakMin:0,waitMin:0,km:0,breakSegs:[],waitSegs:[]};db.shifts.push(r)}
-  r.breakSegs=t.brRows.map(p=>({s:p.s,e:p.e}));
-  r.waitSegs=t.wtRows.map(p=>({s:p.s,e:p.e}));
+  r.breakSegs=t.brRows.map(({t,...p})=>p);
+  r.waitSegs=t.wtRows.map(({t,...p})=>p);
   r.breakMin=t.brT;r.waitMin=t.wtT;
   const q0=r.q||null, kmQ=(q0&&q0.km!=null)?q0.km:num(r.km), noteQ=(q0&&q0.note)||r.note||'';
   if(t.hasOn){
@@ -2326,7 +2545,7 @@ $('#tlSave').onclick=()=>{
   save();$('#tlModal').classList.remove('open');renderAll();renderCal();
   toast('時間軸已更新 ✂️ 跑單 '+fmtDur(Math.max(0,t.onT-t.brT-t.wtT)),'ok');
 };
-$('#calTl').onclick=openTlModal;
+$('#calTl').onclick=()=>openTlModal();
 
 /* ═══════════════ 收入分析 ═══════════════ */
 let anRange='week';
@@ -2339,7 +2558,7 @@ function renderAna(){
     shiftKm=db.shifts.reduce((a,s)=>a+num(s.km),0);
   }else{
     const days=weekDays(anRange==='last'?-1:0),keys=new Set(days.map(dk));
-    dels=db.deliveries.filter(d=>keys.has(d.date));
+    dels=db.deliveries.filter(d=>keys.has(workDay(d)));
     actMin=sumActive(days);
     shiftKm=sumShiftKm(days);
   }
@@ -2352,7 +2571,7 @@ function renderAna(){
   const totalOnH=actMin/60+((db.shifts.filter(s=>{
     if(anRange==='all')return true;
     const keys=new Set(weekDays(anRange==='last'?-1:0).map(dk));
-    return keys.has(s.date);
+    return keys.has(workDay(s));
   }).reduce((a,s)=>a+num(s.breakMin)+num(s.waitMin),0))/60);
 
   $('#anaStrip').innerHTML=[
@@ -2425,18 +2644,148 @@ $('#npAdd').onclick=()=>{const name=$('#npName').value.trim();if(!name){toast('�
 $('#btnJson').onclick=()=>download('runlog-backup-'+todayKey()+'.json',JSON.stringify(db,null,2),'application/json');
 $('#btnCsv').onclick=()=>{
   const csvCell=s=>`"${String(s??'').replace(/"/g,'""').replace(/[\r\n]+/g,' ')}"`;
-  const headers=['date','platform','store','orders','km','pay','tip','total','minutes','note'].map(csvCell);
+  const headers=['date','platform','store','orders','km','pay','tip','total','minutes','note','work_date','actual_time'].map(csvCell);
   const rows=[headers,
     ...db.deliveries.map(d=>[
       csvCell(d.date),csvCell(plat(d.platform).name),csvCell(d.store),csvCell(ordOf(d)),
       csvCell(d.miles||0),csvCell(d.pay),csvCell(d.tip),csvCell((num(d.pay)+num(d.tip)).toFixed(2)),
-      csvCell(d.minutes||0),csvCell(d.note)
+      csvCell(d.minutes||0),csvCell(d.note),csvCell(workDay(d)),csvCell(d.time||'')
     ])];
   download('runlog-deliveries-'+todayKey()+'.csv','\ufeff'+rows.map(r=>r.join(',')).join('\n'),'text/csv');toast('CSV 已匯出')};
+
+/* A Claude reconciliation may supply dates for known RUNLOG IDs. No monetary
+   fields, platforms, raw dates, historical time stamps or order rows come in. */
+const CLOCK=/^([01]\d|2[0-3]):[0-5]\d$/;
+const MAP_WORK='所屬班日_shift_date',MAP_START='實際日期_actual_start_date',MAP_END='收工日期_actual_end_date';
+const validLocalClock=x=>typeof x==='string'&&validDay(x.slice(0,10))&&x[10]===' '&&CLOCK.test(x.slice(11));
+const validRef=x=>typeof x==='string'&&x.length>0&&x.length<=160;
+function sameClockSegs(a,b){
+  return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length
+    &&a.every((x,i)=>x&&b[i]&&typeof x.s==='string'&&typeof x.e==='string'&&x.s===b[i].s&&x.e===b[i].e);
+}
+function groupsBy(rows,key){
+  const m=new Map();for(const r of rows){const id=r?.[key];if(!validRef(id))continue;const xs=m.get(id)||[];xs.push(r);m.set(id,xs)}return m;
+}
+function buildWorkMapPlan(data,local){
+  if(!data||!Array.isArray(data.app_shift_map)||!Array.isArray(data.shifts)||!data.app_shift_map.length
+    ||data.app_shift_map.length>10000||data.shifts.length>10000)throw new Error('請選擇含 app_shift_map 和 shifts 的 Claude 班日對照 JSON。');
+  const byMap=groupsBy(data.app_shift_map,'app_shift_id'),byReport=groupsBy(data.shifts,'shift_id'),byLocal=groupsBy(local.shifts,'id');
+  const changes=[],review=[],ct={same:0,unmatched:0,weak:0,conflicts:0,protected:0,changed:0,sourceOnly:0,linked:0,sourceDatesDiffer:0};
+  const note=(m,k,why)=>{ct[k]++;review.push({date:validDay(m?.app_date)?m.app_date:'未有日期',why});};
+  for(const row of data.app_shift_map){
+    const sid=row?.app_shift_id,ref=row?.matched_claude_shift_id;
+    if(!validRef(sid)||byMap.get(sid)?.length!==1){note(row,'conflicts','沒有唯一的 RUNLOG 班次識別');continue}
+    if(ref===null){note(row,'unmatched','來源未配對，保留原班日');continue}
+    const found=validRef(ref)&&byReport.get(ref),foundLocal=byLocal.get(sid);
+    if(found?.length!==1||foundLocal?.length!==1){note(row,'conflicts','來源或本機無唯一對應班次');continue}
+    const target=foundLocal[0],src=found[0],day=row[MAP_WORK];
+    if(!validDay(day)||day!==src[MAP_WORK]||!validDay(src[MAP_START])||!validDay(src[MAP_END])
+      ||!CLOCK.test(src.start??'')||!CLOCK.test(src.end??'')
+      ||src[MAP_START]+' '+src.start>=src[MAP_END]+' '+src.end){
+      note(row,'conflicts','對照表的班日或來源起訖不一致');continue;
+    }
+    if(!validDay(row.app_date)||target.date!==row.app_date||!row.app_segs?.length||!sameClockSegs(target.segs,row.app_segs)
+      ||!validLocalClock(row.app_start)||!validLocalClock(row.app_end)||row.app_start!==row.app_date+' '+row.app_segs[0].s
+      ||row.app_end.slice(11)!==row.app_segs.at(-1).e||row.app_end<=row.app_start){
+      note(row,'conflicts','本機原始日期或時段與對照表不一致');continue;
+    }
+    if(typeof row.overlap_min!=='number'||!Number.isFinite(row.overlap_min)||row.overlap_min<60){
+      note(row,'weak','時段重疊不足 60 分鐘，留待人工核對');continue;
+    }
+    const isManual=target.workDayManual===true
+      ||(validDay(target.workDate)&&target.workDayManual!==false&&target.workDateSource!=='claude-map');
+    if(isManual){if(workDay(target)===day)ct.same++;else note(row,'protected','已指定其他班日，保留手動選擇');continue}
+    const provenance={startDate:src[MAP_START],endDate:src[MAP_END],start:src.start,end:src.end};
+    if(provenance.startDate!==row.app_start.slice(0,10)||provenance.endDate!==row.app_end.slice(0,10))ct.sourceDatesDiffer++;
+    if(target.workDate===day&&target.workDateSource==='claude-map'
+       &&Object.keys(provenance).every(k=>target.workDateEvidence?.[k]===provenance[k])){ct.same++;continue}
+    if(day===workDay(target))ct.sourceOnly++;else ct.changed++;
+    changes.push({id:sid,day,evidence:provenance});
+  }
+  const nextBy=new Map(changes.map(c=>[c.id,c.day]));
+  ct.linked=local.deliveries.filter(r=>!r.workDayManual&&nextBy.has(r.shiftId)&&workDay(r)!==nextBy.get(r.shiftId)).length;
+  return {changes,ct,review};
+}
+function applyWorkMapTo(plan,local){
+  const map=new Map(plan.changes.map(x=>[x.id,x]));
+  return {...local,shifts:local.shifts.map(s=>{const x=map.get(s.id);
+    return x?{...s,workDate:x.day,workDayManual:false,workDateSource:'claude-map',workDateEvidence:x.evidence}:s;}),
+    deliveries:local.deliveries.map(d=>{const x=map.get(d.shiftId);
+      return x&&!d.workDayManual&&workDay(d)!==x.day?{...d,workDate:x.day}:d;})};
+}
+let stagedWorkMap=null;
+function showWorkMap(data){
+  const plan=buildWorkMapPlan(data,db),notes=$('#workMapReasons'),stats=$('#workMapStats');
+  stagedWorkMap={plan,before:JSON.stringify(db),saved:localStorage.getItem(KEY)};
+  stats.replaceChildren();notes.replaceChildren();
+  const lines=[
+    ['會更改班日',plan.ct.changed],['只補加來源日期',plan.ct.sourceOnly],['跟隨已連結外送',plan.ct.linked],
+    ['原本一致',plan.ct.same],['無配對',plan.ct.unmatched],['重疊不足',plan.ct.weak],['待核衝突',plan.ct.conflicts],['保留手動設定',plan.ct.protected]];
+  for(const [label,n] of lines){const item=document.createElement('span');item.className='chip';item.textContent=label+' '+n;stats.append(item)}
+  for(const item of plan.review){const li=document.createElement('li');li.textContent=item.date+'：'+item.why;notes.append(li)}
+  const sourceNote=$('#workMapDateNote');sourceNote.hidden=!plan.ct.sourceDatesDiffer;
+  sourceNote.textContent=plan.ct.sourceDatesDiffer?plan.ct.sourceDatesDiffer+' 個 Claude 全班起訖日與本機段落不同；只留作來源備註，唔會改本機時間。':'';
+  $('#workMapReview').hidden=!plan.review.length;$('#workMapReview').open=false;
+  $('#workMapApply').disabled=plan.changes.length===0;
+  $('#workMapModal').classList.add('open');$('#workMapCancel').focus();
+  return plan;
+}
+$('#btnWorkMap').onclick=()=>$('#workMapFile').click();
+$('#workMapFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  if(file.size>8*1024*1024){toast('班日對照檔超過 8 MB。','err');return}
+  file.text().then(raw=>{try{showWorkMap(JSON.parse(raw));}catch(err){toast(err instanceof SyntaxError?'無法讀取 JSON 檔。':err.message,'err')}}).catch(()=>toast('無法讀取本機檔案。','err'));
+};
+$('#workMapCancel').onclick=()=>{stagedWorkMap=null;$('#workMapModal').classList.remove('open');$('#btnWorkMap').focus()};
+$('#workMapModal').addEventListener('click',e=>{if(e.target===$('#workMapModal'))$('#workMapCancel').click()});
+document.addEventListener('keydown',e=>{
+  if(!$('#workMapModal').classList.contains('open'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('#workMapCancel').click();return}
+  if(e.key==='Tab'){
+    const focusable=Array.from($('#workMapModal').querySelectorAll('summary,button:not(:disabled)')).filter(el=>el.getClientRects().length);
+    if(!focusable.length)return;
+    const first=focusable[0],last=focusable.at(-1);
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+},true);
+$('#workMapApply').onclick=()=>{
+  const chosen=stagedWorkMap;if(!chosen||!chosen.plan.changes.length)return;
+  if(db.live||fbState.connected||fbPushing||fbConnecting){toast('請先收工並中斷雲端同步，再套用本機班日。','err');return}
+  if(JSON.stringify(db)!==chosen.before||localStorage.getItem(KEY)!==chosen.saved){toast('紀錄已更改。請重新選對照檔核對。','err');return}
+  if(!historyAdd('套用班日對照前自動備份'))return;
+  try{const next=applyWorkMapTo(chosen.plan,db);localStorage.setItem(KEY,JSON.stringify(next));db=next;}
+  catch(_){toast('無法儲存，原始紀錄未修改。','err');return;}
+  $('#workMapCancel').click();renderAll();
+  toast('已套用 '+chosen.plan.changes.length+' 個班次；沒有匯入收入、工時或平台。','ok');
+};
+
+function keepLegacyLabels(incoming,local){
+  let kept=0;
+  for(const group of ['shifts','deliveries']){
+    const before=new Map((local[group]||[]).filter(r=>r&&r.id&&validDay(r.workDate)).map(r=>[r.id,r]));
+    for(const row of incoming[group]||[]){
+      const old=before.get(row?.id);
+      if(!old||old.date!==row.date||Object.hasOwn(row,'workDate'))continue;
+      row.workDate=old.workDate;
+      if(group==='shifts'){
+        if(old.workDayManual!==undefined)row.workDayManual=old.workDayManual;
+        if(sameClockSegs(old.segs,row.segs)){
+          if(old.workDateSource&&old.workDateEvidence){row.workDateSource=old.workDateSource;row.workDateEvidence=old.workDateEvidence;}
+          if(Number.isFinite(old.closedAt)&&row.segs.some(g=>g.endTs===old.closedAt))row.closedAt=old.closedAt;
+        }
+      }
+      if(group==='deliveries'){if(old.shiftId)row.shiftId=old.shiftId;if(old.workDayManual!==undefined)row.workDayManual=old.workDayManual;}
+      kept++;
+    }
+  }
+  return kept;
+}
 $('#btnImport').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!Array.isArray(d.deliveries))throw new Error();
     if(!historyAdd('匯入前自動備份'))return;
+    const kept=keepLegacyLabels(d,db);
     db=Object.assign(defaultDB(),d,{
       profile:Object.assign(defaultDB().profile,d.profile||{}),
       platforms:Array.isArray(d.platforms)&&d.platforms.length?d.platforms:defaultDB().platforms,
@@ -2444,7 +2793,7 @@ $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=ne
       deliveries:Array.isArray(d.deliveries)?d.deliveries:[],
       achievements:d.achievements||{},
       payouts:Array.isArray(d.payouts)?d.payouts:[]
-    });save();checkAchievements({silent:true});renderAll();toast('匯入成功！','ok')}
+    });save();checkAchievements({silent:true});renderAll();toast(kept?'匯入成功；保留 '+kept+' 筆原本指定的班日。':'匯入成功！','ok')}
     catch(err){toast('檔案格式不正確','err')}};rd.readAsText(f);e.target.value=''};
 $('#btnDemo').onclick=()=>askConfirm('載入示範資料？會加入過去兩週的假資料（不會清除你現有的紀錄）。',seedDemo);
 $('#btnDemo1').addEventListener('click',()=>seedDemo());
@@ -2691,15 +3040,18 @@ $('#fbPush').onclick=fbPushManual;
 $('#fbPull').onclick=fbPull;
 
 /* ═══════════════ 快記升級：可編輯日期資料 ═══════════════ */
+// Quick entries are day aggregates, never a guessed timestamp for each order.
+const isQuickShift=s=>!!s.q||!(s.segs||[]).some(g=>g.s&&g.s!=='快記');
+const quickShift=k=>shiftRows(k).find(isQuickShift);
 function loadDayData(k){
-  $('#dRows').innerHTML='';
-  const sums=db.deliveries.filter(d=>d.date===k&&d.summary);
+  document.querySelector('[data-dk-day=dDate]').dataset.fallback=db.live?dk(new Date(db.live.startTs)):todayKey();drawDayPill($('#dDate'));$('#dRows').innerHTML='';
+  const sums=db.deliveries.filter(d=>workDay(d)===k&&d.summary);
   if(sums.length){sums.forEach(sd=>{addDRow(sd.platform);
     const rows=$$('#dRows .drow');const row=rows[rows.length-1];
     row.querySelector('.dr-orders').value=sd.orders!==undefined?sd.orders:'';
     row.querySelector('.dr-amt').value=sd.pay?sd.pay:'';});
   }else{db.platforms.forEach(p=>addDRow(p.id))}
-  const r=shiftRec(k);
+  const r=quickShift(k);
   const q=r&&r.q?r.q:(r&&(!r.segs||!r.segs.length||r.segs.every(g=>g.s==='快記'))?{on:r.onlineMin||0,br:r.breakMin||0,wt:r.waitMin||0,km:r.km||0,note:r.note||''}:null);
   $('#dOnH').value=q?Math.floor((q.on||0)/60):0;
   $('#dOnM').value=q?(q.on||0)%60:0;
@@ -2711,12 +3063,12 @@ function loadDayData(k){
   const h2=document.querySelector('#dayModal h2');
   if(h2)h2.textContent=has?'📅 編輯當日資料':'📅 當日快記';
 }
-function openDayModal(){const k=todayKey();$('#dDate').value=k;loadDayData(k);$('#dayModal').classList.add('open')}
+function openDayModal(){const k=liveDay();$('#dDate').value=k;loadDayData(k);$('#dayModal').classList.add('open')}
 $('#dDate').addEventListener('change',e=>loadDayData(e.target.value||todayKey()));
 $('#dCancel').onclick=()=>$('#dayModal').classList.remove('open');
 
 function clearQ(date){
-  const r=shiftRec(date);if(!r)return;const q=r.q||{on:0,br:0,wt:0,km:0,note:''};
+  const r=quickShift(date);if(!r)return;const q=r.q||{on:num(r.onlineMin),br:num(r.breakMin),wt:num(r.waitMin),km:num(r.km),note:r.note||''};
   r.onlineMin=Math.max(0,num(r.onlineMin)-num(q.on));
   r.breakMin=Math.max(0,num(r.breakMin)-num(q.br));
   r.waitMin=Math.max(0,num(r.waitMin)-num(q.wt||0));
@@ -2741,25 +3093,27 @@ $('#dSave').onclick=()=>{
     const orders=ordersVal!==''?Math.max(0,Math.round(num(ordersVal))):0;
     const amt=Math.max(0,num(row.querySelector('.dr-amt').value));
     if(ordersVal!==''||amt>0)rowsData.push({pid,orders,amt})});
-  const r0=shiftRec(date),q0=r0&&r0.q?r0.q:null;
-  const hasOld=db.deliveries.some(d=>d.date===date&&d.summary)||!!(q0&&(q0.on||q0.br||q0.wt||q0.km||q0.note));
+  const r0=quickShift(date),q0=r0&&r0.q?r0.q:null;
+  const hasOld=db.deliveries.some(d=>workDay(d)===date&&d.summary)||!!(q0&&(q0.on||q0.br||q0.wt||q0.km||q0.note));
   
   if(!rowsData.length&&!onMin&&!brMin&&!wtMin&&!km&&!note){
     if(hasOld){askConfirm('所有欄位都是空的，要清除 '+fmtDateTw(date)+' 的快記資料嗎？',()=>{
-      db.deliveries=db.deliveries.filter(d=>!(d.date===date&&d.summary));
+      db.deliveries=db.deliveries.filter(d=>!(workDay(d)===date&&d.summary));
       clearQ(date);save();$('#dayModal').classList.remove('open');renderAll();toast('已清除 '+fmtDateTw(date)+' 的快記資料')});
     } else toast('請至少填一個欄位','err');
     return;
   }
 
-  db.deliveries=db.deliveries.filter(d=>!(d.date===date&&d.summary));
-  rowsData.forEach(rd=>db.deliveries.push({id:uid(),date,platform:rd.pid,orders:rd.orders,
-    pay:rd.amt,tip:0,miles:0,minutes:0,store:'每日快記',summary:true,note:''}));
+  const prior=db.deliveries.filter(d=>workDay(d)===date&&d.summary);
+  db.deliveries=db.deliveries.filter(d=>!(workDay(d)===date&&d.summary));
+  rowsData.forEach(rd=>{const i=prior.findIndex(d=>d.platform===rd.pid),old=i<0?null:prior.splice(i,1)[0];
+    db.deliveries.push({...old,id:old?.id||uid(),date:old?.date||(db.live&&date===liveDay()?todayKey():date),workDate:date,platform:rd.pid,orders:rd.orders,
+      pay:rd.amt,tip:0,miles:0,minutes:0,store:'每日快記',summary:true,note:old?.note||''});});
   clearQ(date);
   
   if(onMin||brMin||wtMin||km||note){
-    let r=shiftRec(date);
-    if(!r){r={id:uid(),date,segs:[],onlineMin:0,breakMin:0,waitMin:0,km:0,breakSegs:[],waitSegs:[]};db.shifts.push(r)}
+    let r=quickShift(date);
+    if(!r){r=freshShift(r0?.date||(db.live&&date===liveDay()?todayKey():date),date,r0?.id);db.shifts.push(r)}
     r.onlineMin=num(r.onlineMin)+onMin;
     r.breakMin=num(r.breakMin)+brMin;
     r.waitMin=num(r.waitMin)+wtMin;
@@ -2970,52 +3324,148 @@ if(fbCfg.auto&&fbCfg.docKey){
 </script>
 
 <script>
-/* Decorative delivery animation; independent of delivery records and timers. */
+
+/* A single local artboard controls the silent Toronto journey. The paper bag
+   follows the actual projected wrists through pick-up and hand-off; pedalling
+   is tied to distance, not a second free-running animation. No app data is read. */
 (()=>{
-  const scene=document.querySelector('.city-strip'),svg=scene.querySelector('svg');
-  const get=id=>document.getElementById(id),rider=get('journey-rider'),bag=get('journey-bag'),label=get('journey-label'),status=get('journey-status'),thanks=get('journey-thanks');
-  const wheels=[...scene.querySelectorAll('.cycle-wheel')],arm=get('journey-arm'),customerArm=get('journey-customer-arm');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const mix=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>t*t*(3-2*t);
-  function journeyState(t){
-    t=((t%32)+32)%32;
-    if(t<8)return{x:mix(-80,420,ease(t/8)),moving:true,phase:'出發取餐',pickup:0,hand:0,done:false};
-    if(t<12)return{x:420,moving:false,phase:t<10?'店舖取餐':'餐點已取 ✓',pickup:clamp((t-8.8)/2),hand:0,done:false};
-    if(t<23)return{x:mix(420,1044,ease((t-12)/11)),moving:true,phase:'正在配送',pickup:1,hand:0,done:false};
-    if(t<28)return{x:1044,moving:false,phase:t<26?'交給客人':'已送達 ✓',pickup:1,hand:clamp((t-23.5)/2.5),done:t>=26};
-    return{x:mix(1044,1280,ease((t-28)/4)),moving:true,phase:'下一程，出發',pickup:1,hand:1,done:true};
+  const scene=document.querySelector('.city-strip'),svg=scene.querySelector('svg'),by=id=>scene.querySelector('#journey-'+id);
+  const n=Object.fromEntries(['rider','facing','beam','torso','head','bag','label','status','leg-front','leg-back','shoe','back-shoe','shin','cuff','crank','arm','forearm','hand','customer-torso','customer-head','customer-arm','receiver-forearm','receiver-hand','server-arm','server-hand','server-fore','far-sleeve','far-fore','far-hand','rider-cuff','receiver-cuff','loops','near-shop','near-glove','near-home'].map(k=>[k,by(k)]));
+  const rims=Array.from(scene.querySelectorAll('.cycle-wheel')),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  const P=Math.PI,S=.69,Y=207,HOME=[1099,213],COUNTER=[438,168];
+  const clip=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,u)=>a+(b-a)*u,smooth=t=>{t=clip(t);return t*t*(3-2*t)};
+  const tween=(t,a,b)=>smooth((t-a)/(b-a)),bell=(t,a,b,c,d)=>tween(t,a,b)*(1-tween(t,c,d));
+  const rnd=v=>Math.round(v*100)/100,xy=p=>rnd(p[0])+' '+rnd(p[1]),at=p=>'translate('+xy(p)+')',line=(a,b)=>'M'+xy(a)+'L'+xy(b);
+  const blend=([ax,ay],[bx,by],k,arc=0)=>[mix(ax,bx,k),mix(ay,by,k)-Math.sin(P*k)*arc];
+  function rotateAt([x,y],[cx,cy],angle){const a=angle*P/180,c=Math.cos(a),s=Math.sin(a);return[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]}
+  function joint(a,b,l1,l2,preferred){const [x,y]=a,dx=b[0]-x,dy=b[1]-y,d=Math.max(.1,Math.hypot(dx,dy));
+    const along=(l1*l1-l2*l2+d*d)/(2*d),v=Math.sqrt(Math.max(0,l1*l1-along*along)),px=x+dx*along/d,py=y+dy*along/d;
+    const o=[px-dy*v/d,py+dx*v/d],p=[px+dy*v/d,py-dx*v/d],d2=q=>(q[0]-preferred[0])**2+(q[1]-preferred[1])**2;return d2(o)<d2(p)?o:p}
+  // A pin is the exact finger contact. A wrist is always a few units back along
+  // the forearm, never the same point as the knuckles or the other person's pin.
+  const deg=Math.PI/180, sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+  function strokeBody(a,b,ra,rb) {
+    const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.max(.001,Math.hypot(dx,dy)),u=dx/l,v=dy/l;
+    const p=(a,k,j=0)=>xy([a[0]-v*k+u*j,a[1]+u*k+v*j]);
+    return 'M'+p(a,ra)+' C'+p(a,ra,-ra*.67)+' '+p(a,-ra,-ra*.67)+' '+p(a,-ra)+' Q'+p(blend(a,b,.48),-mix(ra,rb,.43))+' '+p(b,-rb)+' C'+p(b,-rb,rb*.7)+' '+p(b,rb,rb*.7)+' '+p(b,rb)+' Q'+p(blend(a,b,.53),mix(ra,rb,.48))+' '+p(a,ra)+'Z';
   }
-  function render(t){
-    const q=journeyState(t);rider.setAttribute('transform',`translate(${q.x} 207)`);
-    const spin=(q.x+80)/(.64*23)*180/Math.PI;
-    wheels.forEach(w=>w.style.transform=`rotate(${spin}deg)`);
-    const angle=q.moving?(q.x+80)/30:0;
-    const leg=(offset)=>{const a=angle+offset,fx=-1+Math.cos(a)*10,fy=-10+Math.sin(a)*10;return{d:`M-17-56L${(fx-17)/2+12} ${(-56+fy)/2}L${fx} ${fy}`,fx,fy};};
-    const front=leg(0),back=leg(Math.PI);
-    get('journey-leg-front').setAttribute('d',front.d);get('journey-leg-back').setAttribute('d',back.d);get('journey-shoe').setAttribute('d',`M${front.fx-3} ${front.fy}h11`);
-    const reaching=q.hand>0&&!q.done?Math.sin(q.hand*Math.PI):0;
-    arm.setAttribute('d',`M-2-86L${16+14*reaching} ${-66-4*reaching}L${33+23*reaching} ${-62-2*reaching}`);
-    customerArm.setAttribute('d',q.hand>0?'M-7-49L-18-39L-22-35':'M-7-49L-12-33L-11-22');
-    let bx=q.x-25,by=149,opacity=0;
-    if(t>=8.8&&t<12){bx=mix(434,395,ease(q.pickup));by=mix(172,149,ease(q.pickup))-Math.sin(q.pickup*Math.PI)*12;opacity=1;}
-    if(t>=12&&t<23.5){opacity=1;}
-    if(t>=23.5&&t<28){bx=mix(1019,1068,ease(q.hand));by=mix(149,172,ease(q.hand))-Math.sin(q.hand*Math.PI)*8;opacity=1;}
-    if(t>=28){bx=1068;by=172;opacity=1-clamp((t-30)/2);}
-    bag.setAttribute('transform',`translate(${bx} ${by})`);bag.setAttribute('opacity',opacity);
-    label.setAttribute('transform',`translate(${Math.max(65,Math.min(1130,q.x))} 111)`);status.textContent=q.phase;
-    thanks.setAttribute('opacity',q.done?1-clamp((t-30)/2):0);
-    const small=scene.clientWidth<700,width=small?600:1200;
-    const camera=small?Math.max(0,Math.min(600,q.x-260)):0;
-    svg.setAttribute('viewBox',`${camera} 0 ${width} 240`);
+  const armNodes=(u,f,h,c)=>[n[u],n[f],n[h],c?n[c]:null];
+  const nearArm=armNodes('arm','forearm','hand','rider-cuff'),farArm=armNodes('far-sleeve','far-fore','far-hand'),
+        serverArm=armNodes('server-arm','server-fore','server-hand'),receiverArm=armNodes('customer-arm','receiver-forearm','receiver-hand','receiver-cuff');
+  function poseArm(nodes,shoulder,elbow,pin,side,k,openness,radii) {
+    const [upper,lower,hand,cuff]=nodes,[ru,re,rw]=radii,dx=pin[0]-elbow[0],dy=pin[1]-elbow[1],l=Math.max(.001,Math.hypot(dx,dy)),ux=dx/l,uy=dy/l;
+    const wrist=[pin[0]-ux*4.9*k,pin[1]-uy*4.9*k];
+    upper.setAttribute('d',strokeBody(shoulder,elbow,ru,re));
+    lower.setAttribute('d',strokeBody(elbow,wrist,re*.94,rw));
+    if(cuff)cuff.setAttribute('d',strokeBody([wrist[0]-ux*1.55*k,wrist[1]-uy*1.55*k],wrist,rw*1.07,rw*.99));
+    const angle=Math.atan2(uy,ux*side)/deg;
+    hand.setAttribute('transform',at(pin)+' scale('+rnd(k*side)+' '+rnd(k)+') rotate('+rnd(angle)+')');
+    hand.children[0].setAttribute('opacity',rnd(1-openness));hand.children[1].setAttribute('opacity',rnd(openness));
   }
-  let elapsed=0,last=null,visible=true,raf=null;
-  function frame(now){raf=null;if(document.hidden||!visible||reduce.matches){last=null;return;}
-    if(last!==null)elapsed=(elapsed+Math.min(now-last,80)/1000)%32;last=now;render(elapsed);raf=requestAnimationFrame(frame);}
-  function resume(){if(raf!==null)cancelAnimationFrame(raf);raf=null;last=null;if(reduce.matches){render(26.5);return;}if(visible&&!document.hidden)raf=requestAnimationFrame(frame);}
-  if('IntersectionObserver'in window)new IntersectionObserver(e=>{visible=e[0].isIntersecting;resume();}).observe(scene);
-  document.addEventListener('visibilitychange',resume);reduce.addEventListener('change',resume);
-  window.addEventListener('resize',()=>render(reduce.matches?26.5:elapsed),{passive:true});
-  render(0);resume();
+  function road(t){
+    if(t<8)return[mix(-80,420,smooth(t/8)),1,'出發取餐',Math.sin(P*t/8)];
+    if(t<12)return[420,1,t<10?'店舖取餐':'餐點已取 ✓',0];
+    if(t<23)return[mix(420,1044,smooth((t-12)/11)),1,'正在配送',Math.sin(P*(t-12)/11)];
+    if(t<28)return[1044,1,t<26.16?'交給客人':'已送達 ✓',0];
+    if(t<32)return[mix(1044,1280,smooth((t-28)/4)),1,'下一程，出發',Math.sin(P*(t-28)/4)];
+    return[mix(1280,-80,smooth((t-32)/12)),-1,'下一程，出發',Math.sin(P*(t-32)/12)];
+  }
+  let shown='',elapsed=0,last=0,id=0,inView=true,small=false,span=1200;
+  function paint(t){
+    const [x,dir,stage,motion]=road(t),dist=dir===1?x+80:2640-x,phase=dist/29;
+    const stopping=Math.max(bell(t,7.65,8.6,11.5,12.4),bell(t,22.5,23.55,27.5,28.5));
+    const shop=bell(t,8.3,9.05,10.4,11.3),handoff=bell(t,23.2,24.85,26.25,27.55);
+    // The torso rotates about the saddle; the two wrists are projected by the
+    // same transforms as their SVG rig so the bag never floats between hands.
+    const lean=2.7*motion-4.5*stopping+2.4*handoff,bob=1.6*stopping-.8*Math.sin(phase*2)*motion;
+    n.rider.setAttribute('transform',at([x,Y]));n.facing.setAttribute('transform','scale('+S*dir+' '+S+')');n.beam.setAttribute('transform',at([x,Y])+' scale('+S*dir+' '+S+')');n.beam.setAttribute('opacity',rnd(.35+.4*motion));
+    n.torso.setAttribute('transform',at([0,bob])+' rotate('+rnd(lean)+' -16 -56)');
+    n.head.setAttribute('transform','rotate('+rnd(-1.8*motion+3*shop+4.2*handoff)+' 2 -94)');
+    for(const w of rims)w.style.transform='rotate('+rnd((dist/(S*23)*180/P)%360)+'deg)';
+    const c=[-1,-10],foot=[c[0]+9.5*Math.cos(phase),c[1]+9.5*Math.sin(phase)],opposite=[2*c[0]-foot[0],2*c[1]-foot[1]];
+    const far=blend(opposite,[-25,10.7],stopping,2.2),hip=[-16,-56+bob],kf=joint(hip,foot,29,28,[15,-38]),kb=joint(hip,far,35,35,[5,-33]);
+    n['leg-front'].setAttribute('d',line(hip,kf)+'L'+xy(foot));n['leg-back'].setAttribute('d',line(hip,kb)+'L'+xy(far));
+    n.shin.setAttribute('d',line(kf,foot));const cuff=blend(kf,foot,.86);n.cuff.setAttribute('d','M'+xy([cuff[0]-2,cuff[1]])+'l3.9 .6');
+    n.shoe.setAttribute('transform',at(foot)+' rotate('+rnd(5*Math.cos(phase)*motion)+')');n['back-shoe'].setAttribute('transform',at(far));
+    n.crank.setAttribute('d',line(foot,opposite));
+    const toWorld=pt=>{const p=rotateAt(pt,[-16,-56],lean);return[x+dir*S*p[0],Y+S*(p[1]+bob)]};
+    const toRider=pt=>rotateAt([(pt[0]-x)/(dir*S),(pt[1]-Y)/S-bob],[-16,-56],-lean);
+    const bar=toRider([x+dir*S*40.15,Y-S*64.25]),farBar=toRider([x+dir*S*30.7,Y-S*63.6]);
+    const customerLean=-3*handoff,pivot=[1,-29];
+    n['customer-torso'].setAttribute('transform','rotate('+rnd(customerLean)+' 1 -29)');
+    const nod=bell(t,25.8,26.15,26.2,26.55)*4+1.5*handoff;n['customer-head'].setAttribute('transform','rotate('+rnd(-nod)+' 2 -58)');
+    const worldC=pt=>add(HOME,rotateAt(pt,pivot,customerLean)),toCustomer=pt=>rotateAt(sub(pt,HOME),pivot,-customerLean);
+    // Different sides of the paper loop. To hand it over, both sets of fingers
+    // first close around their respective side, then the giving fingers open.
+    const L=[-3.0,.38],R=[3.02,.39],pick=[434.6,170.4];
+    const pocket=toWorld([-29,-90]),pocketPin=sub(pocket,L);
+    const rPark=worldC([-13,-25]),shopPark=add(COUNTER,[6.3,9.5]),shopRest=add(COUNTER,[5.6,10.05]);
+    let riderPin=toWorld(bar),storePin=shopRest,custPin=rPark,bag=null,alpha=0,ro=0,so=.85,co=.87,fold=0;
+    let angle=0,up=0,cUp=0,cDraw=0,sending=0,receiving=0,atHome=false;
+    if(t>=7.6&&t<12){
+      const takeIn=tween(t,8.38,9.06),offer=tween(t,7.7,8.89),load=tween(t,9.55,10.82),returnBar=tween(t,10.92,11.82);
+      const pickup=blend(sub(shopPark,R),pick,offer,.82),loadEnd=pocketPin;
+      bag=blend(pickup,loadEnd,load,-8.7);
+      riderPin=blend(toWorld(bar),add(pick,L),takeIn,1.5);
+      if(t>=9.55)riderPin=blend(add(bag,L),toWorld(bar),returnBar,-9);
+      const back=tween(t,9.54,10.18);
+      storePin=t<9.55?add(pickup,R):blend(add(pick,R),shopRest,back,-1.25);
+      so=tween(t,9.32,9.50)*(1-.18*tween(t,9.80,10.20));ro=.86*bell(t,8.40,8.66,8.86,9.08)+.56*bell(t,10.65,10.85,11.34,11.75);
+      fold=load*(1-returnBar);alpha=tween(t,7.65,8.02)*(1-tween(t,10.46,10.83));
+    } else if(t>=23.04&&t<31.26){
+      atHome=true;
+      // Aim at the upper waist of the scene: the bag bottom stays above the
+      // front tire. Each hand touches one fixed shoulder of the loop.
+      const l=[-4.17,.47],r=[4.15,.47],present=[1067.4,146.0],meeting=[1079.4,153.8],rest=[1104.2,166.9];
+      const reachBack=tween(t,23.10,23.94),lift=tween(t,23.94,24.70),offer=tween(t,24.70,25.13),
+            take=tween(t,24.97,25.53),unclasp=tween(t,25.94,26.18),returnToBar=tween(t,26.16,27.03);
+      const pull=tween(t,26.13,26.68),settle=tween(t,26.69,27.57);
+      const start=sub(pocket,l),raise=blend(start,present,lift,3.6),held=blend(present,meeting,offer,1.1);
+      const accepted=blend(meeting,[1092.2,151.4],pull,1.2);
+      bag=t<24.70?raise:t<26.13?held:t<26.69?accepted:blend([1092.2,151.4],rest,settle,.8);
+      angle=5.5*Math.sin(P*lift)-3.1*Math.sin(P*offer)+3.8*Math.sin(P*pull)-2.2*Math.sin(P*settle);
+      const touch=(side,p=bag)=>add(p,rotateAt(side,[0,0],angle));
+      const riderContact=t<26.13?touch(l):add(meeting,l);
+      riderPin=t<23.94?blend(toWorld(bar),pocket,reachBack,-7.7):blend(riderContact,toWorld(bar),returnToBar,1.8);
+      custPin=t<25.53?blend(rPark,add(meeting,r),take,1.9):touch(r);
+      ro=.64*bell(t,23.13,23.37,23.72,23.94)+.97*unclasp*(1-tween(t,26.72,27.02));
+      co=.90*(1-tween(t,25.35,25.54));
+      fold=reachBack*(1-lift);
+      up=bell(t,23.94,24.46,26.22,26.99);cUp=take*(1-settle);cDraw=settle;
+      sending=bell(t,23.81,24.04,26.14,26.38);receiving=bell(t,25.28,25.53,30.36,31.25);
+      alpha=tween(t,23.84,24.10)*(1-tween(t,30.32,31.25));
+    }
+    const hand=toRider(riderPin);
+    const endDistortion=clip((hand[0]-bar[0])/12,-1,1),armExtended=Math.max(0,(hand[0]-bar[0])/8);
+    const baseElbow=[mix(11+endDistortion*3+armExtended*6,-6.8,fold),mix(-62.2+clip((hand[1]+62)*.16,-2.2,3.1),-72.7,fold)];
+    const riderElbow=blend(baseElbow,[11.4+clip((hand[0]-28)*.26,0,7.3),-62.0],up);
+    poseArm(farArm,[2.4,-87.7],[14.5,-68],farBar,1,.79,0,[3.35,2.76,1.48]);
+    poseArm(nearArm,[-.6,-86.6],riderElbow,hand,1,1.02,clip(ro),[4.65,3.56,2.02]);
+    const sPin=sub(storePin,COUNTER),sReach=tween(t,7.75,8.90)*(1-tween(t,9.55,10.20));
+    poseArm(serverArm,[3,-.4],blend([7.3,4.3],[4.7,7.1],sReach),sPin,-1,.62,so,[2.25,1.63,1.03]);
+    const cPin=toCustomer(custPin),cr=tween(t,24.20,25.26)*(1-tween(t,26,27.46));
+    const receiveElbow=blend(blend([-10.4,-36.4],[-3.2,-42.6],cUp),[3.8,-37.9],cDraw);
+    poseArm(receiverArm,[-7.0,-50.0],receiveElbow,cPin,-1,.80,co,[3.65,2.9,1.55]);
+    if(bag){const bp=at(bag)+' rotate('+rnd(angle)+') translate(0 5.65)';n.bag.setAttribute('transform',bp);n.loops.setAttribute('transform',bp)}
+    n.loops.children[1].setAttribute('opacity',atHome?0:1);n.loops.children[2].setAttribute('opacity',atHome?1:0);
+    n.bag.setAttribute('opacity',rnd(alpha));n.loops.setAttribute('opacity',rnd(alpha));
+    // Layer the fingers over the straps only during their own hand contact.
+    // The counter arm emerges in front of the bicycle frame as it passes the bag.
+    n['near-shop'].setAttribute('opacity',rnd(bell(t,7.66,7.97,9.64,10.04)));
+    n['near-home'].setAttribute('opacity',rnd(receiving));
+    n['near-home'].setAttribute('transform',at(HOME)+' rotate('+rnd(customerLean)+' 1 -29)');
+    n['near-glove'].setAttribute('opacity',rnd(Math.max(bell(t,8.84,9.04,10.6,10.84),sending)));
+    n['near-glove'].setAttribute('transform',at([x,Y])+' scale('+rnd(S*dir)+' '+S+') '+n.torso.getAttribute('transform'));
+    n.label.setAttribute('transform',at([clip(x,62,1126),111]));n.label.setAttribute('opacity',rnd(clip((x+10)/65)*clip((1220-x)/64)));
+    if(stage!==shown){shown=stage;n.status.textContent=stage}
+    const camera=small?clip(x+29-span*.5,0,1200-span):0;svg.setAttribute('viewBox',rnd(camera)+' 0 '+rnd(span)+' 240');
+  }
+  function resize(){small=scene.clientWidth<700;span=small?clip(scene.clientWidth*240/Math.max(1,scene.clientHeight),260,900):1200;paint(reduce.matches?26.25:elapsed)}
+  function frame(now){id=0;if(document.hidden||!inView||reduce.matches){last=0;return}if(last)elapsed=(elapsed+Math.min(now-last,90)/1000)%44;last=now;paint(elapsed);id=requestAnimationFrame(frame)}
+  function sync(){if(id)cancelAnimationFrame(id);id=0;last=0;if(reduce.matches){paint(26.25);return}if(inView&&!document.hidden)id=requestAnimationFrame(frame)}
+  if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{inView=e.isIntersecting;sync()}).observe(scene);
+  if('ResizeObserver'in window)new ResizeObserver(resize).observe(scene);else window.addEventListener('resize',resize,{passive:true});
+  document.addEventListener('visibilitychange',sync);if(reduce.addEventListener)reduce.addEventListener('change',sync);else reduce.addListener(sync);resize();sync();
 })();
 </script>
 </body>
