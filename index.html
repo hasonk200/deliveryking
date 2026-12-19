@@ -16,6 +16,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RUNLOG｜多平台外送日誌</title>
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="./achievements.css">
 <meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1013,14 +1014,14 @@ body{overflow-x:hidden}
     <!-- ── 成就系統 ── -->
     <section class="view" id="view-achv">
       <div class="page-head">
-        <div><h1>🏅 成就</h1><div class="sub">你的外送生涯勳章。每一次突破都值得紀念。</div></div>
+        <div><h1>🏅 成就</h1><div class="sub">按所屬班日和原始證據，回看每一次突破。</div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
-        <h3>總進度 <span class="en">TOTAL PROGRESS</span></h3>
+        <h3>已驗證成就 <span class="en">TOTAL PROGRESS</span></h3>
         <div class="achv-head">
           <div style="font-size:32px;font-family:var(--disp);font-weight:800;color:var(--sun)" id="achvCount">0 / 0</div>
           <div class="achv-progress">
-            <div class="bar"><i id="achvBar"></i></div>
+            <div class="bar" aria-hidden="true"><i id="achvBar"></i></div>
             <span class="mono" id="achvPct" style="font-size:14px;color:var(--dim)">0%</span>
           </div>
         </div>
@@ -1146,6 +1147,14 @@ body{overflow-x:hidden}
       <div><label>等單（分鐘）</label><input type="number" id="smWtM" min="0" value="0"></div>
       <div class="full"><label>里程 km</label><input type="number" id="smKm" step="0.1" min="0" value="0"></div>
       <div class="full"><label>備註</label><input id="smNote" placeholder="選填"></div>
+      <div class="full"><label id="smWeatherLabel">天氣標籤 <span class="tiny">選填 · 成就用</span></label>
+        <div id="smWeather" role="group" aria-labelledby="smWeatherLabel" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <button type="button" class="fchip" data-ach-weather="auto" aria-pressed="true">依備註</button>
+          <button type="button" class="fchip" data-ach-weather="rain" aria-pressed="false">雨天</button>
+          <button type="button" class="fchip" data-ach-weather="cold" aria-pressed="false">寒冷</button>
+          <button type="button" class="fchip" data-ach-weather="snow" aria-pressed="false">下雪</button>
+        </div>
+      </div>
     </div>
     <p class="tiny" style="margin-top:10px">＊ 時段明細僅供顯示，編輯以總時數為準。</p>
     <div class="modal-foot" style="justify-content:space-between">
@@ -1266,7 +1275,15 @@ body{overflow-x:hidden}
 </div>
 <div id="toastWrap"></div>
 
+<script src="./achievements-facts.js"></script>
+<script src="./achievements-catalog.js"></script>
+<script src="./achievements-engine.js"></script>
+<script src="./achievements-view.js"></script>
 <script>
+/* Isolated review mode: a different set of storage keys, no Firebase or service worker. */
+const ACHV_PREVIEW=window.RUNLOG_PRIVATE_PREVIEW===true||document.documentElement.hasAttribute('data-achievement-preview')||
+  new URLSearchParams(location.search).get('achievement-preview')==='1';
+const appStorageKey=name=>ACHV_PREVIEW?'achievement-preview.'+name:name;
 /* ═══════════════ 工具 ═══════════════ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
@@ -1277,7 +1294,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const safeColor=c=>{const v=String(c??'');return /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)?v:'#7a8a97'};
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
-const ordOf=d=>(typeof d.orders==='number'?d.orders:1);
+const ordOf=d=>DKFacts.orderCount(d);
 const fmtM=n=>{const v=num(n);return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const fmt0=n=>{const v=num(n);return '$'+Math.round(v).toLocaleString('en-US')};
 const fmtDur=min=>{min=Math.max(0,Math.round(num(min)));if(min<60)return min+'m';return Math.floor(min/60)+'h '+pad(min%60)+'m'};
@@ -1287,7 +1304,7 @@ const WEEK_TW=['日','一','二','三','四','五','六'];
 const fmtDateTw=k=>{const d=parseKey(k);return (d.getMonth()+1)+'/'+d.getDate()+' 週'+WEEK_TW[d.getDay()]};
 
 /* ═══════════════ 主題切換 ═══════════════ */
-const THEME_KEY='runlog.theme';
+const THEME_KEY=appStorageKey('runlog.theme');
 function applyTheme(t){document.documentElement.dataset.theme=t;
   const btn=document.getElementById('themeBtn');
   if(btn){btn.textContent=t==='light'?'☀️':'🌙';
@@ -1296,7 +1313,7 @@ function applyTheme(t){document.documentElement.dataset.theme=t;
 try{applyTheme(localStorage.getItem(THEME_KEY)||'dark')}catch(e){applyTheme('dark')}
 
 /* ═══════════════ 資料層 ═══════════════ */
-const KEY='runlog.v1';
+const KEY=appStorageKey('runlog.v1');
 function defaultDB(){return{
   profile:{name:'小馬',goal:800,cpm:0.42},
   platforms:[
@@ -1306,25 +1323,38 @@ function defaultDB(){return{
   ],
   shifts:[],deliveries:[],achievements:{},payouts:[],live:null
 }}
-function load(){try{const r=localStorage.getItem(KEY);if(!r)return defaultDB();const d=JSON.parse(r);
-  return Object.assign(defaultDB(),d,{
-    profile:Object.assign(defaultDB().profile,d.profile||{}),
-    achievements:d.achievements||{},
-    payouts:Array.isArray(d.payouts)?d.payouts:[]
-  })}catch(e){return defaultDB()}}
+function hydrateDB(data){
+  const defaults=defaultDB(),d=data||{};
+  return Object.assign({},defaults,d,{
+    profile:Object.assign({},defaults.profile,d.profile||{}),
+    platforms:Array.isArray(d.platforms)?d.platforms:defaults.platforms,
+    shifts:Array.isArray(d.shifts)?d.shifts:[],deliveries:Array.isArray(d.deliveries)?d.deliveries:[],
+    achievements:d.achievements||{},payouts:Array.isArray(d.payouts)?d.payouts:[]
+  });
+}
+function load(){try{const r=localStorage.getItem(KEY);return r?hydrateDB(JSON.parse(r)):defaultDB();}catch(_){return defaultDB();}}
 let db=load();
 if(!db.payouts)db.payouts=[];
-const HISTORY_KEY='runlog.history.v1';
+const HISTORY_KEY=appStorageKey('runlog.history.v1');
 const HISTORY_LIMIT=30;
 let historyAutoAt=0;
 function historyRead(){const raw=localStorage.getItem(HISTORY_KEY);if(!raw)return[];
   const rows=JSON.parse(raw);if(!Array.isArray(rows))throw new Error('版本紀錄格式錯誤');return rows;}
 function historyData(data){
-  if(!data||!Array.isArray(data.deliveries)||!Array.isArray(data.shifts)||!Array.isArray(data.platforms)||!data.platforms.length)throw new Error('資料格式不正確');
+  if(!data||!Array.isArray(data.deliveries)||!Array.isArray(data.shifts)||
+    (Object.hasOwn(data,'platforms')&&!Array.isArray(data.platforms)))throw new Error('資料格式不正確');
   const copy=JSON.parse(JSON.stringify(data));copy.live=null;return copy;
 }
-function historyAdd(label,data=db){
-  try{const snapshot=historyData(data),rows=historyRead();
+function syncComparable(data,local){
+  const copy=hydrateDB(historyData(data));
+  if(local)carryLegacyAchievementEvidence(copy,local);
+  delete copy.achievementLedger;
+  // Export versions can order the same keys differently; source rows, including their order, remain authoritative.
+  return JSON.stringify(copy,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?
+    Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+}
+function historyAdd(label,data=db,{exactOriginal=false}={}){
+  try{const safe=historyData(data),snapshot=exactOriginal?JSON.parse(JSON.stringify(data)):safe,rows=historyRead();
     rows.unshift({id:uid(),at:Date.now(),label:String(label).slice(0,80),data:snapshot});
     localStorage.setItem(HISTORY_KEY,JSON.stringify(rows.slice(0,HISTORY_LIMIT)));
     renderHistory();return true;
@@ -1340,19 +1370,31 @@ function renderHistory(){const el=$('#historyList');if(!el)return;
 function historyRestore(id){const r=historyRead().find(x=>x.id===id);if(!r)return;
   if(db.live){toast('請先結束目前班次，再還原版本。','err');return;}
   if(fbPushing){toast('雲端正在上傳，請稍後再還原。','err');return;}
-  const next=historyData(r.data);
+  const next=hydrateDB(historyData(r.data));
   if(!historyAdd('還原前自動備份'))return;
-  clearTimeout(fbTimer);fbDisconnect();fbCfg.auto=false;saveFb();$('#fbAuto').checked=false;
-  try{localStorage.setItem(KEY,JSON.stringify(next));db=next;renderAll();renderHistory();toast('已還原版本並暫停雲端同步。確認無誤後可按「⬆ 上傳」推到雲端。','ok');}
+  clearTimeout(fbTimer);if(!ACHV_PREVIEW){fbDisconnect();fbCfg.auto=false;saveFb();}$('#fbAuto').checked=false;
+  try{writeAchievementSnapshot(next);renderAll();renderHistory();
+    toast(ACHV_PREVIEW?'已還原本機預覽版本，正式資料未修改。':'已還原版本並暫停雲端同步。確認無誤後可按「⬆ 上傳」推到雲端。','ok');}
   catch(e){toast('還原失敗，原有資料仍保留。','err');}
 }
-const save=()=>{
+const save=(options={})=>{
   const prior=localStorage.getItem(KEY),now=Date.now();
-  if(prior&&now-historyAutoAt>=300000&&prior!==JSON.stringify(db)){
-    if(!historyAdd('修改前自動備份',JSON.parse(prior))){db=load();renderAll();throw new Error('備份失敗，已停止儲存');}
-    historyAutoAt=now;
+  try{
+    const model=computeAchievementStats(db);
+    if(prior&&!options.backedUp){
+      const before=JSON.parse(prior),migration=needsAchievementMigration(before,model);
+      if(migration||(now-historyAutoAt>=300000&&prior!==JSON.stringify(db))){
+        if(!historyAdd(migration?'成就升級前原始版本':'修改前自動備份',before,{exactOriginal:migration}))throw new Error('備份失敗，已停止儲存');
+        historyAutoAt=now;
+      }
+    }
+    const changes=writeAchievementSnapshot(db,{model,celebrate:!options.silent});
+    fbSchedulePush();
+    return changes;
+  }catch(err){
+    // localStorage writes are atomic. A quota failure must never leave uncommitted edits visible.
+    db=load();achievementCache=null;achievementFlash=null;renderAll();throw err;
   }
-  localStorage.setItem(KEY,JSON.stringify(db));fbSchedulePush();checkAchievements();
 };
 $('#historySave').onclick=()=>{if(historyAdd($('#historyName').value.trim()||'手動儲存版本')){$('#historyName').value='';toast('版本已儲存 ✓','ok');}};
 $('#historyList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -1666,239 +1708,119 @@ function tick(){
 }
 
 /* ═══════════════ 成就系統 ═══════════════ */
-const recentUnlocks = new Set();
-
-function computeAchievementStats(){
-  let totalOrd = 0;
-  let totalInc = 0;
-  let totalTip = 0;
-  let delMiles = 0;
-  let maxTip = 0;
-  let weekendOrd = 0;
-  let rainCount = 0;
-  let coldCount = 0;
-
-  const dayInc = Object.create(null);
-  const platOrd = Object.create(null);
-
-  for(let i=0; i<db.deliveries.length; i++){
-    const d = db.deliveries[i];
-    const ord = ordOf(d);
-    const inc = num(d.pay) + num(d.tip);
-    const tp = num(d.tip);
-
-    totalOrd += ord;
-    totalInc += inc;
-    totalTip += tp;
-    delMiles += num(d.miles);
-
-    if(tp > maxTip) maxTip = tp;
-
-    if(workDay(d)){
-      const k=workDay(d);dayInc[k] = (dayInc[k] || 0) + inc;
-      const day = parseKey(k).getDay();
-      if(day === 0 || day === 6) weekendOrd += ord;
-    }
-
-    if(d.platform){
-      platOrd[d.platform] = (platOrd[d.platform] || 0) + ord;
-    }
-
-    if(d.note){
-      if(/雨|rain/i.test(d.note)) rainCount++;
-      if(/冷|雪|寒|cold|snow/i.test(d.note)) coldCount++;
-    }
-  }
-
-  let shiftKm = 0;
-  let nightShifts = 0;
-  let morningShifts = 0;
-  const shiftMap = Object.create(null);
-
-  for(let i=0; i<db.shifts.length; i++){
-    const s = db.shifts[i];
-    shiftKm += num(s.km);
-    if(workDay(s)){const k=workDay(s),r=shiftMap[k]||(shiftMap[k]={onlineMin:0,breakMin:0,waitMin:0});for(const t of ['onlineMin','breakMin','waitMin'])r[t]+=num(s[t]);}
-
-    if(s.note){
-      if(/雨|rain/i.test(s.note)) rainCount++;
-      if(/冷|雪|寒|cold|snow/i.test(s.note)) coldCount++;
-    }
-
-    if(s.segs && s.segs.length){
-      for(let j=0; j<s.segs.length; j++){
-        const seg = s.segs[j];
-        if(seg.s && seg.s.includes(':')){
-          const h = parseInt(seg.s.split(':')[0], 10);
-          if((h >= 22 && h <= 23) || (h >= 0 && h < 4)) nightShifts++;
-          if(h >= 4 && h < 7) morningShifts++;
-        }
-      }
-    }
-  }
-
-  let maxDay = 0;
-  let maxHr = 0;
-  let maxHrOn = 0;
-  const curStreak = streak();
-
-  for(const date in dayInc){
-    const inc = dayInc[date];
-    if(inc > maxDay) maxDay = inc;
-
-    const s = shiftMap[date];
-    if(s){
-      const actMin = activeMinOf(s);
-      const onMin = num(s.onlineMin);
-      if(actMin > 0){
-        const hr = inc / (actMin / 60);
-        if(hr > maxHr) maxHr = hr;
-      }
-      if(onMin > 0){
-        const hrOn = inc / (onMin / 60);
-        if(hrOn > maxHrOn) maxHrOn = hrOn;
-      }
-    }
-  }
-
-  return {
-    totalOrd, totalInc, totalTip, totalKm: delMiles + shiftKm,
-    maxDay, maxHr, maxHrOn, maxTip, nightShifts, morningShifts, weekendOrd,
-    curStreak, platOrd, rainCount, coldCount
-  };
+// The upstream timestamps stay in db.achievements, untouched, for old clients and rollback.
+// This second ledger is derived solely from actual evidence; never trust awards in an imported ledger.
+const ACHIEVEMENTS=DKCatalog.badges;
+let achievementCache=null,achievementFlash=null;
+const achievementToday=()=>DKFacts.torontoDay(Date.now());
+function computeAchievementStats(source=db,today=achievementToday()){
+  return DKAchievements.compute(source,{today});
 }
-
-const ACHIEVEMENTS=[
-  // 連續出勤
-  {id:'streak3',cat:'🔥 連續',icon:'🔥',name:'初出茅廬',desc:'連續 3 天有紀錄',tier:'青銅',check:s=>s.curStreak>=3},
-  {id:'streak7',cat:'🔥 連續',icon:'🔥',name:'一週不倒',desc:'連續 7 天有紀錄',tier:'白銀',check:s=>s.curStreak>=7},
-  {id:'streak14',cat:'🔥 連續',icon:'🔥',name:'兩週全勤',desc:'連續 14 天有紀錄',tier:'黃金',check:s=>s.curStreak>=14},
-  {id:'streak30',cat:'🔥 連續',icon:'🔥',name:'月月傳奇',desc:'連續 30 天有紀錄',tier:'鑽石',check:s=>s.curStreak>=30},
-
-  // 配送次數
-  {id:'ord1',cat:'⚡ 配送',icon:'📦',name:'菜鳥上路',desc:'完成第 1 單',tier:'青銅',check:s=>s.totalOrd>=1},
-  {id:'ord10',cat:'⚡ 配送',icon:'⚡',name:'新手外送員',desc:'累計 10 次配送',tier:'青銅',check:s=>s.totalOrd>=10},
-  {id:'ord50',cat:'⚡ 配送',icon:'⚡',name:'外送老手',desc:'累計 50 次配送',tier:'白銀',check:s=>s.totalOrd>=50},
-  {id:'ord100',cat:'⚡ 配送',icon:'⚡',name:'百單達人',desc:'累計 100 次配送',tier:'黃金',check:s=>s.totalOrd>=100},
-  {id:'ord500',cat:'⚡ 配送',icon:'⚡',name:'五百單壯士',desc:'累計 500 次配送',tier:'鑽石',check:s=>s.totalOrd>=500},
-  {id:'ord1000',cat:'⚡ 配送',icon:'🏆',name:'千單傳奇',desc:'累計 1000 次配送',tier:'鑽石',check:s=>s.totalOrd>=1000},
-
-  // 單日收入
-  {id:'day100',cat:'💰 收入',icon:'💰',name:'單日破百',desc:'單日收入達 $100',tier:'青銅',check:s=>s.maxDay>=100},
-  {id:'day200',cat:'💰 收入',icon:'💰',name:'兩百俱樂部',desc:'單日收入達 $200',tier:'白銀',check:s=>s.maxDay>=200},
-  {id:'day300',cat:'💰 收入',icon:'👑',name:'日薪之王',desc:'單日收入達 $300',tier:'黃金',check:s=>s.maxDay>=300},
-  {id:'day500',cat:'💰 收入',icon:'💎',name:'神級日薪',desc:'單日收入達 $500',tier:'鑽石',check:s=>s.maxDay>=500},
-
-  // 累計收入
-  {id:'tot1k',cat:'💰 收入',icon:'💎',name:'千鎚百鍊',desc:'累計收入 $1,000',tier:'白銀',check:s=>s.totalInc>=1000},
-  {id:'tot5k',cat:'💰 收入',icon:'💎',name:'五千富豪',desc:'累計收入 $5,000',tier:'黃金',check:s=>s.totalInc>=5000},
-  {id:'tot10k',cat:'💰 收入',icon:'💎',name:'萬元俱樂部',desc:'累計收入 $10,000',tier:'鑽石',check:s=>s.totalInc>=10000},
-  {id:'tot25k',cat:'💰 收入',icon:'👑',name:'兩萬五傳奇',desc:'累計收入 $25,000',tier:'鑽石',check:s=>s.totalInc>=25000},
-
-  // 小費
-  {id:'tip100',cat:'🪙 小費',icon:'🪙',name:'小費達人',desc:'累計小費 $100',tier:'青銅',check:s=>s.totalTip>=100},
-  {id:'tip500',cat:'🪙 小費',icon:'🪙',name:'小費專家',desc:'累計小費 $500',tier:'白銀',check:s=>s.totalTip>=500},
-  {id:'tip1k',cat:'🪙 小費',icon:'💎',name:'小費之王',desc:'累計小費 $1,000',tier:'黃金',check:s=>s.totalTip>=1000},
-  {id:'tipBig',cat:'🪙 小費',icon:'🤑',name:'土豪客人',desc:'單筆小費超過 $15',tier:'白銀',check:s=>s.maxTip>=15},
-  {id:'tipGod',cat:'🪙 小費',icon:'🌟',name:'神級小費',desc:'單筆小費超過 $30',tier:'黃金',check:s=>s.maxTip>=30},
-
-  // 時段
-  {id:'night10',cat:'🌙 時段',icon:'🌙',name:'夜行者',desc:'10 次在 22 點後開始的班次',tier:'白銀',check:s=>s.nightShifts>=10},
-  {id:'night50',cat:'🌙 時段',icon:'🌙',name:'暗夜之王',desc:'50 次在 22 點後開始的班次',tier:'黃金',check:s=>s.nightShifts>=50},
-  {id:'morn5',cat:'🌙 時段',icon:'🌅',name:'晨行者',desc:'5 次在 04–07 點開始的班次',tier:'白銀',check:s=>s.morningShifts>=5},
-  {id:'wknd50',cat:'🌙 時段',icon:'☕',name:'週末戰士',desc:'週末（六日）累計 50 單',tier:'黃金',check:s=>s.weekendOrd>=50},
-
-  // 平台
-  {id:'allPlat',cat:'🎯 平台',icon:'🎯',name:'全能外送員',desc:'每個平台都跑過 10 單',tier:'黃金',check:s=>db.platforms.length>0&&db.platforms.every(p=>(s.platOrd[p.id]||0)>=10)},
-  {id:'master',cat:'🎯 平台',icon:'👑',name:'平台大師',desc:'每個平台都跑過 50 單',tier:'鑽石',check:s=>db.platforms.length>0&&db.platforms.every(p=>(s.platOrd[p.id]||0)>=50)},
-
-  // 里程
-  {id:'km100',cat:'📏 里程',icon:'🛵',name:'城市騎士',desc:'累計騎行 100 km',tier:'青銅',check:s=>s.totalKm>=100},
-  {id:'km500',cat:'📏 里程',icon:'🛵',name:'長征者',desc:'累計騎行 500 km',tier:'白銀',check:s=>s.totalKm>=500},
-  {id:'km1000',cat:'📏 里程',icon:'🛵',name:'千公里勇士',desc:'累計騎行 1,000 km',tier:'黃金',check:s=>s.totalKm>=1000},
-  {id:'km5000',cat:'📏 里程',icon:'🌍',name:'地球騎士',desc:'累計騎行 5,000 km',tier:'鑽石',check:s=>s.totalKm>=5000},
-
-  // 時薪（採用寬鬆的上線時薪計算）
-  {id:'hr25',cat:'⏱ 時薪',icon:'⏱',name:'效率騎士',desc:'單日上線時薪達 $25',tier:'白銀',check:s=>s.maxHrOn>=25},
-  {id:'hr35',cat:'⏱ 時薪',icon:'⏱',name:'速度之王',desc:'單日上線時薪達 $35',tier:'黃金',check:s=>s.maxHrOn>=35},
-  {id:'hr50',cat:'⏱ 時薪',icon:'⏱',name:'時薪神話',desc:'單日上線時薪達 $50',tier:'鑽石',check:s=>s.maxHrOn>=50},
-
-  // 特殊
-  {id:'rain',cat:'🌧 特殊',icon:'🌧',name:'雨中騎士',desc:'備註含「雨」達 5 次',tier:'白銀',check:s=>s.rainCount>=5},
-  {id:'cold',cat:'🌧 特殊',icon:'❄️',name:'寒冬戰士',desc:'備註含「冷／雪／寒」達 5 次',tier:'黃金',check:s=>s.coldCount>=5}
-];
-
-function checkAchievements(options={}){
-  if(!db.achievements)db.achievements={};
-  const stats = computeAchievementStats();
-  const fresh = [];
-
-  ACHIEVEMENTS.forEach(a=>{
-    if(!db.achievements[a.id]){
-      try{
-        if(a.check(stats)){
-          db.achievements[a.id]=Date.now();
-          fresh.push(a);
-          recentUnlocks.add(a.id);
-        }
-      }catch(e){}
-    }
+function needsAchievementMigration(source,model){
+  return !source.achievementLedger||source.achievementLedger.version!==model.ledger.version;
+}
+function getAchievementModel(){
+  const today=achievementToday();
+  if(!achievementCache||achievementCache.source!==db||achievementCache.today!==today)
+    achievementCache={source:db,today,model:computeAchievementStats(db,today)};
+  return achievementCache.model;
+}
+function achievementDelta(prev,next){
+  if(!prev||prev.version!==next.version)return {ids:[],records:[]};
+  const ids=Object.keys(next.earned).filter(id=>!Object.hasOwn(prev.earned||{},id));
+  const records=Object.keys(next.records||{}).filter(id=>{
+    const a=prev.records?.[id],b=next.records[id];
+    return Number.isFinite(a)&&Number.isFinite(b)&&b>a&&a>0;
   });
-
-  if(fresh.length){
-    localStorage.setItem(KEY,JSON.stringify(db));
-    fbSchedulePush();
-
-    if(options.silent){
-      // 靜默
-    } else if(options.batch || fresh.length > 3){
-      toast(`🏅 一次解鎖了 ${fresh.length} 個新成就！`,'ok');
-    } else {
-      fresh.forEach((a,i)=>{
-        setTimeout(()=>toast(`🏅 解鎖成就：${a.icon} ${a.name}`,'ok'), i * 800);
-      });
-    }
-  }
-  return fresh.length;
+  return {ids,records};
 }
-
+// Commit to storage *before* changing the visible db or announcing changes. This never schedules a sync.
+function writeAchievementSnapshot(source,{model=computeAchievementStats(source),celebrate=false}={}){
+  const changes=achievementDelta(achievementCache?.model?.ledger,model.ledger);
+  const next={...source,achievementLedger:model.ledger};
+  localStorage.setItem(KEY,JSON.stringify(next));
+  db=next;achievementCache={source:next,today:model.calculatedDay||achievementToday(),model};
+  achievementFlash=null;
+  if(celebrate&&(changes.ids.length||changes.records.length)){
+    achievementFlash={ids:changes.ids,records:changes.records,expires:Date.now()+10000};
+    const labels=[];
+    if(changes.ids.length===1){const b=model.badges.find(b=>b.id===changes.ids[0]);labels.push('解鎖「'+b.name+'」');}
+    else if(changes.ids.length)labels.push('解鎖 '+changes.ids.length+' 枚勳章');
+    if(changes.records.length)labels.push('刷新 '+changes.records.length+' 項個人紀錄');
+    toast('🏅 '+labels.join(' · '),'ok achv');
+  }
+  return changes;
+}
+function initAchievementLedger(){
+  const stored=localStorage.getItem(KEY);
+  const model=getAchievementModel();
+  if(!stored)return; // An empty first visit does not create a new financial record or sync.
+  const legacy=needsAchievementMigration(db,model);
+  if(!legacy&&JSON.stringify(db.achievementLedger)===JSON.stringify(model.ledger))return;
+  let original;
+  try{original=JSON.parse(stored);}catch(_){toast('舊版備份無法解析，原始資料未修改。','err');return;}
+  if(!historyAdd(legacy?'成就升級前原始版本':'成就重驗前版本',original,{exactOriginal:true}))return;
+  try{writeAchievementSnapshot(db,{model});}
+  catch(_){toast('成就可供瀏覽；儲存空間不足，沒有覆寫原始版本。','err');}
+}
+function checkAchievements(){
+  // Presentation/introspection entry point. Opening a tab cannot write local records or Firebase.
+  achievementCache=null;
+  return getAchievementModel().badges.filter(b=>b.status==='unlocked').length;
+}
 function renderAchv(){
-  checkAchievements();
-  const unlocked = ACHIEVEMENTS.filter(a => db.achievements && db.achievements[a.id]).length;
-  const total = ACHIEVEMENTS.length;
-  const pct = total ? Math.min(100, Math.round(unlocked / total * 100)) : 0;
-
-  $('#achvCount').textContent = `${unlocked} / ${total}`;
-  $('#achvBar').style.width = pct + '%';
-  $('#achvPct').textContent = pct + '%';
-
-  const cats = [...new Set(ACHIEVEMENTS.map(a=>a.cat))];
-  let html = '';
-
-  cats.forEach(cat=>{
-    const list = ACHIEVEMENTS.filter(a=>a.cat===cat);
-    const catUnlocked = list.filter(a => db.achievements && db.achievements[a.id]).length;
-    html += `<div class="achv-cat">${cat} <span class="dim" style="font-size:13px;font-weight:600">${catUnlocked}/${list.length}</span></div><div class="achv-grid">`;
-    
-    list.forEach(a=>{
-      const ts = db.achievements && db.achievements[a.id];
-      const d = ts ? new Date(ts) : null;
-      const isFresh = recentUnlocks.has(a.id) || (ts && (Date.now() - ts < 60000));
-
-      html += `<div class="achv-card ${ts ? 'unlocked' : 'locked'}${isFresh ? ' fresh' : ''}">
-        <div class="icon">${a.icon}</div>
-        <div class="name">${esc(a.name)}</div>
-        <div class="desc">${esc(a.desc)}</div>
-        <div class="meta">
-          <span class="tier ${a.tier}">${a.tier}</span>
-          ${d ? `<span class="date">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}</span>` : '<span>🔒 未解鎖</span>'}
-        </div>
-      </div>`;
-    });
-    html += `</div>`;
+  const model=getAchievementModel(),flash=achievementFlash;
+  const fresh=Boolean(flash&&flash.expires>Date.now());
+  DKView.render($('#achvBody'),{...model,newIds:fresh?flash.ids:[],newRecords:fresh?flash.records:[]},{
+    onEvidenceFile:stageAchievementEvidence,onExportBackup:()=>$('#btnJson').click()});
+  achievementFlash=null;
+}
+// Re-importing an old source-only snapshot must not silently throw away attached tips / meal proof.
+// Proof never crosses to unmatched shifts, and restoring a saved point remains an exact source restore.
+function carryLegacyAchievementEvidence(next,previous){
+  const proof=previous?.achievementEvidence;
+  if(Object.hasOwn(next,'achievementEvidence')||next.achievementLedger||proof?.version!==1||
+    !Array.isArray(proof.links)||!Array.isArray(proof.sources))return 0;
+  const byId=new Map();
+  for(const r of next.shifts||[])if(r&&typeof r.id==='string')byId.set(r.id,byId.has(r.id)?null:r);
+  const sourcesBy=new Set(proof.sources.map(s=>s?.id));
+  const links=proof.links.filter(l=>{
+    const r=byId.get(l?.appId);
+    return r&&sourcesBy.has(l.sourceId)&&r.date===l.date&&Array.isArray(r.segs)&&Array.isArray(l.segs)&&
+      r.segs.length===l.segs.length&&r.segs.every((x,i)=>x&&Array.isArray(l.segs[i])&&x.s===l.segs[i][0]&&x.e===l.segs[i][1]);
   });
-
-  $('#achvBody').innerHTML = html;
+  if(!links.length)return 0;
+  const src=new Set(links.map(l=>l.sourceId));
+  next.achievementEvidence={version:proof.version,sources:proof.sources.filter(s=>src.has(s.id)),links};
+  return src.size;
+}
+function evidenceWritable(){
+  if(db.live||fbState.connected||fbConnecting||fbPushing){
+    toast('請先收工並中斷雲端同步，再匯入本機成就證據。','err');return false;
+  }
+  return true;
+}
+async function stageAchievementEvidence(file){
+  if(!file||!evidenceWritable())return;
+  if(file.size>12*1024*1024){toast('證據檔超過 12 MB，請檢查所選 JSON。','err');return;}
+  const before=JSON.stringify(db),saved=localStorage.getItem(KEY);
+  try{
+    const proof=DKFacts.prepareEvidence(JSON.parse(await file.text()),db);
+    if(!proof?.sources?.length||!proof?.links?.length){toast('沒有對到本機班次；未加入證據。','err');return;}
+    if(JSON.stringify(proof)===JSON.stringify(db.achievementEvidence)){toast('相同證據已核對，沒有重複加入。');return;}
+    if(before!==JSON.stringify(db)||saved!==localStorage.getItem(KEY)){toast('紀錄已更新，請重新選擇對照檔。','err');return;}
+    const action=db.achievementEvidence?'更換現有成就證據':'加入成就證據';
+    askConfirm(action+'？已配對 '+proof.sources.length+' 個實際班次、'+proof.links.length+' 筆本機班次。先備份；只存核對用資料，不會新增收入、配送或班次。',()=>{
+      if(!evidenceWritable())return;
+      if(before!==JSON.stringify(db)||saved!==localStorage.getItem(KEY)){toast('紀錄已更新，未套用。請重新選擇對照檔。','err');return;}
+      if(!historyAdd('匯入成就證據前自動備份'))return;
+      try{
+        const c=writeAchievementSnapshot({...db,achievementEvidence:proof});
+        renderAll();
+        toast('已核對 '+proof.sources.length+' 班成就證據；新增驗證 '+c.ids.length+' 枚勳章。','ok');
+      }catch(_){toast('成就證據未儲存，原始資料沒有更改。','err');}
+    });
+  }catch(_){toast('無法核對：請選擇含班次對照及逐趟資料的 Claude JSON。','err');}
 }
 
 /* ═══════════════ 入帳系統 ═══════════════ */
@@ -2199,6 +2121,21 @@ $('#btnFirst').addEventListener('click',()=>openDlModal(null));
 
 /* ═══════════════ 編輯班次 ═══════════════ */
 let smId=null,smInitial={},smDayTouched=false;
+let smWeatherTemp=null,smWeatherOriginal='null';
+function drawShiftWeather(){
+  for(const el of $$('#smWeather [data-ach-weather]')){
+    const v=el.dataset.achWeather,on=v==='auto'?smWeatherTemp===null:smWeatherTemp?.includes(v)===true;
+    el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on));
+  }
+}
+$('#smWeather').onclick=e=>{
+  const b=e.target.closest('[data-ach-weather]');if(!b)return;
+  const tag=b.dataset.achWeather;
+  if(tag==='auto')smWeatherTemp=null;
+  else{const selected=new Set(smWeatherTemp||[]);if(selected.has(tag))selected.delete(tag);else selected.add(tag);
+    smWeatherTemp=Array.from(selected).sort();}
+  drawShiftWeather();
+};
 function openShiftModal(id){
   const s=db.shifts.find(x=>x.id===id);if(!s)return;
   smId=id;smDayTouched=false;
@@ -2214,6 +2151,8 @@ function openShiftModal(id){
   $('#smWtM').value=num(s.waitMin)||0;
   $('#smKm').value=num(s.km)||0;
   $('#smNote').value=s.note||'';
+  smWeatherTemp=Array.isArray(s.weatherTags)?[...new Set(s.weatherTags)].sort():null;
+  smWeatherOriginal=JSON.stringify(smWeatherTemp);drawShiftWeather();
   smInitial=Object.fromEntries(['smOnH','smOnM','smBrM','smWtM','smKm','smNote'].map(k=>[k,$('#'+k).value]));
   $('#shiftModal').classList.add('open');
 }
@@ -2240,6 +2179,9 @@ $('#smSave').onclick=()=>{
   if(changed('smWtM'))s.waitMin=wtMin;
   if(changed('smKm'))s.km=km;
   if(changed('smNote'))s.note=note;
+  if(JSON.stringify(smWeatherTemp)!==smWeatherOriginal){
+    if(smWeatherTemp===null)delete s.weatherTags;else s.weatherTags=smWeatherTemp.slice();
+  }
   save();$('#shiftModal').classList.remove('open');smId=null;renderAll();
   toast('班次已更新 ✏️','ok');
 };
@@ -2754,7 +2696,7 @@ $('#workMapApply').onclick=()=>{
   if(db.live||fbState.connected||fbPushing||fbConnecting){toast('請先收工並中斷雲端同步，再套用本機班日。','err');return}
   if(JSON.stringify(db)!==chosen.before||localStorage.getItem(KEY)!==chosen.saved){toast('紀錄已更改。請重新選對照檔核對。','err');return}
   if(!historyAdd('套用班日對照前自動備份'))return;
-  try{const next=applyWorkMapTo(chosen.plan,db);localStorage.setItem(KEY,JSON.stringify(next));db=next;}
+  try{const next=applyWorkMapTo(chosen.plan,db);writeAchievementSnapshot(next);}
   catch(_){toast('無法儲存，原始紀錄未修改。','err');return;}
   $('#workMapCancel').click();renderAll();
   toast('已套用 '+chosen.plan.changes.length+' 個班次；沒有匯入收入、工時或平台。','ok');
@@ -2784,22 +2726,34 @@ function keepLegacyLabels(incoming,local){
 $('#btnImport').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!Array.isArray(d.deliveries))throw new Error();
-    if(!historyAdd('匯入前自動備份'))return;
+    const saved=localStorage.getItem(KEY),before=JSON.stringify(db);
+    const apply=()=>{try{
+    if(saved!==localStorage.getItem(KEY)||before!==JSON.stringify(db)){toast('紀錄已更新，請重新選擇備份。','err');return;}
     const kept=keepLegacyLabels(d,db);
-    db=Object.assign(defaultDB(),d,{
-      profile:Object.assign(defaultDB().profile,d.profile||{}),
-      platforms:Array.isArray(d.platforms)&&d.platforms.length?d.platforms:defaultDB().platforms,
-      shifts:Array.isArray(d.shifts)?d.shifts:[],
-      deliveries:Array.isArray(d.deliveries)?d.deliveries:[],
-      achievements:d.achievements||{},
-      payouts:Array.isArray(d.payouts)?d.payouts:[]
-    });save();checkAchievements({silent:true});renderAll();toast(kept?'匯入成功；保留 '+kept+' 筆原本指定的班日。':'匯入成功！','ok')}
-    catch(err){toast('檔案格式不正確','err')}};rd.readAsText(f);e.target.value=''};
+    const incoming=hydrateDB(d);
+    const retained=carryLegacyAchievementEvidence(incoming,db);
+    const model=computeAchievementStats(incoming);
+    if(syncComparable(incoming)===syncComparable(db)&&JSON.stringify(incoming.live)===JSON.stringify(db.live)&&
+       JSON.stringify(db.achievementLedger)===JSON.stringify(model.ledger)){
+      toast('相同備份已核對，沒有重複加入紀錄或勳章。','ok');return;
+    }
+    if(!historyAdd('匯入前自動備份'))return;
+    const changes=writeAchievementSnapshot(incoming,{model});
+    fbSchedulePush();renderAll();
+    toast('匯入完成；新增驗證 '+changes.ids.length+' 枚勳章。'+(kept?'保留 '+kept+' 筆原本指定的班日。':'')+
+      (retained?'沿用 '+retained+' 班吻合的成就證據。':''),'ok');
+    }catch(_){toast('未能儲存或核對這份備份，原始資料未覆寫。','err');}};
+    if(db.live){toast('請先收工，再匯入整份備份，以免取代進行中的計時。','err');return;}
+    if(fbPushing||fbConnecting){toast('雲端正在同步，請稍後再匯入。','err');return;}
+    if(fbState.connected&&fbCfg.auto)
+      askConfirm('自動同步已開啟。匯入會取代本機紀錄，並上傳到所連接的雲端資料。要繼續嗎？只想本機試用，請取消並先中斷同步。',apply);
+    else apply();
+    }catch(err){toast('檔案格式不正確','err')}};rd.readAsText(f);e.target.value=''};
 $('#btnDemo').onclick=()=>askConfirm('載入示範資料？會加入過去兩週的假資料（不會清除你現有的紀錄）。',seedDemo);
 $('#btnDemo1').addEventListener('click',()=>seedDemo());
 $('#btnReset').onclick=()=>askConfirm('清除目前所有資料？會先建立還原點，版本紀錄將保留。',()=>{
   if(!historyAdd('清除前自動備份'))return;
-  db=defaultDB();save();renderAll();toast('已清除全部資料，可在版本紀錄還原。','ok')});
+  db=defaultDB();save({silent:true,backedUp:true});renderAll();toast('已清除全部資料，可在版本紀錄還原。','ok')});
 
 /* ═══════════════ 示範資料 ═══════════════ */
 function seedDemo(){
@@ -2811,7 +2765,7 @@ function seedDemo(){
       const st=`${pad(sh)}:${Math.random()<.5?'00':'30'}`,eh=(sh+len)%24;
       const mins=len*60+(Math.random()<.5?30:0),br=20+Math.floor(Math.random()*30);
       const wt=15+Math.floor(Math.random()*30);
-      addShiftSeg(k,st,`${pad(eh)}:${Math.random()<.5?'00':'30'}`,mins,br,wt);
+      addShiftSeg(k,st,`${pad(eh)}:${Math.random()<.5?'00':'30'}`,mins,br,wt,[],[],{persist:false});
     }
     const n=6+Math.floor(Math.random()*13);
     for(let j=0;j<n;j++){
@@ -2830,15 +2784,13 @@ function seedDemo(){
     {id:uid()+'p2', date:dk(d2), platform:'ue', amount: 245.00, note:'每週入帳', ts:Date.now()-2*86400000}
   );
 
-  save();
-  checkAchievements({batch:true});
-  renderAll();
-  toast('示範資料已載入 ✨ 盡情探索吧','ok');
+  const c=save({silent:true});renderAll();
+  toast('示範資料已載入 · 新增驗證 '+c.ids.length+' 枚勳章。','ok');
 }
 
 /* ═══════════════ Firebase 雲端同步 ═══════════════ */
-const FB_KEY='runlog.fb';
-const DEVICE_ID=(()=>{let id=localStorage.getItem('runlog.device');if(!id){id=uid();localStorage.setItem('runlog.device',id)}return id})();
+const FB_KEY=appStorageKey('runlog.fb');
+const DEVICE_ID=(()=>{let id=localStorage.getItem(appStorageKey('runlog.device'));if(!id){id=uid();localStorage.setItem(appStorageKey('runlog.device'),id)}return id})();
 let fbCfg=(()=>{try{return Object.assign({docKey:'main',auto:true},JSON.parse(localStorage.getItem(FB_KEY)||'{}'))}catch(e){return{docKey:'main',auto:true}}})();
 const saveFb=()=>localStorage.setItem(FB_KEY,JSON.stringify(fbCfg));
 const fbState={app:null,fs:null,ref:null,unsub:null,connected:false};
@@ -2858,13 +2810,13 @@ function fbStatus(msg,state){const s=$('#fbStatus'),d=$('#fbDot'),p=$('#fbPill')
   if(s)s.textContent=msg;
   if(d)d.className='dot'+(state==='ok'?' on':state==='busy'?' br':state==='err'?' err':'');
   if(p)p.textContent=state==='ok'?'☁ 已連線':state==='busy'?'☁ 同步中…':state==='err'?'☁ 錯誤':'☁ 未連線'}
-async function loadFbLib(){if(fbLib)return fbLib;
+async function loadFbLib(){if(ACHV_PREVIEW)throw new Error('本機預覽不連接 Firebase');if(fbLib)return fbLib;
   fbStatus('載入 Firebase 套件…','busy');
   const [app,fs]=await Promise.all([
     import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')]);
   fbLib={app,fs};return fbLib}
-function fbSchedulePush(){if(!fbState.connected||!fbCfg.auto)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>fbPush(true),800)}
+function fbSchedulePush(){if(ACHV_PREVIEW||!fbState.connected||!fbCfg.auto)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>fbPush(true),800)}
 function summarizeSyncSide(data){
   const shifts=Array.isArray(data&&data.shifts)?data.shifts:[];
   const deliveries=Array.isArray(data&&data.deliveries)?data.deliveries:[];
@@ -2940,6 +2892,7 @@ function attachFbListener(){
   }
 }
 async function fbPull(){
+  if(ACHV_PREVIEW)return;
   if(fbState.connected&&fbState.ref){
     fbStatus('下載中…','busy');
     try{
@@ -2974,6 +2927,7 @@ async function fbPull(){
   });
 }
 function fbPushManual(){
+  if(ACHV_PREVIEW)return;
   if(fbState.connected&&fbState.ref){fbPush(false);return;}
   if(fbConnecting||fbPushing){toast('正在處理同步，請稍候');return;}
   askConfirm('目前為離線狀態。確定要用本機資料覆蓋雲端，並重新開啟自動同步嗎？（會先備份舊雲端資料）',async ()=>{
@@ -2994,6 +2948,7 @@ function fbPushManual(){
   });
 }
 async function fbConnect(manual=false){
+  if(ACHV_PREVIEW)return;
   if(fbState.connected||fbConnecting){if(manual)toast('已連線或正在連線');return;}
   fbConnecting=true;
   try{
@@ -3004,7 +2959,7 @@ async function fbConnect(manual=false){
     if(snap.exists()&&snap.data().json){
       const remoteJson=snap.data().json;
       const remoteObj=JSON.parse(remoteJson);
-      if(JSON.stringify(historyData(remoteObj))!==JSON.stringify(historyData(db))){
+      if(syncComparable(remoteObj,db)!==syncComparable(db)){
         choice=await askSyncConflict(db,remoteObj,snap.data().ts);
         if(choice==='cancel'){fbStatus('已取消連線，資料未更改','');return;}
         if(choice==='cloud'&&!fbApply(remoteJson,true))return;
@@ -3038,6 +2993,10 @@ $('#fbConnect').onclick=()=>fbConnect(true);
 $('#fbDisconnect').onclick=fbDisconnect;
 $('#fbPush').onclick=fbPushManual;
 $('#fbPull').onclick=fbPull;
+if(ACHV_PREVIEW){
+  for(const id of ['fbDocKey','fbAuto','fbSaveCfg','fbConnect','fbDisconnect','fbPush','fbPull'])$('#'+id).disabled=true;
+  $('#fbAuto').checked=false;$('#fbStatus').textContent='本機預覽 · 雲端同步已停用';$('#fbPill').textContent='僅本機預覽';
+}
 
 /* ═══════════════ 快記升級：可編輯日期資料 ═══════════════ */
 // Quick entries are day aggregates, never a guessed timestamp for each order.
@@ -3128,24 +3087,16 @@ $('#dSave').onclick=()=>{
 };
 
 function fbApply(json,notify){try{const d=JSON.parse(json);
+  carryLegacyAchievementEvidence(d,db);
   const next=historyData(d);
-  if(JSON.stringify(next)!==JSON.stringify(historyData(db))&&!historyAdd('雲端下載前自動備份')){fbDisconnect();return false;}
+  if(syncComparable(next)!==syncComparable(db)&&!historyAdd('雲端下載前自動備份')){fbDisconnect();return false;}
   const myLive=db.live;
-  const incoming=Object.assign(defaultDB(),d,{
-    profile:Object.assign(defaultDB().profile,d.profile||{}),
-    platforms:Array.isArray(d.platforms)&&d.platforms.length?d.platforms:defaultDB().platforms,
-    shifts:Array.isArray(d.shifts)?d.shifts:[],
-    deliveries:Array.isArray(d.deliveries)?d.deliveries:[],
-    achievements:d.achievements||{},
-    payouts:Array.isArray(d.payouts)?d.payouts:[]
-  });
+  const incoming=hydrateDB(d);
   if(myLive)incoming.live=myLive;
-  localStorage.setItem(KEY,JSON.stringify(incoming));
-  db=incoming;
-  checkAchievements({silent:true});
+  writeAchievementSnapshot(incoming); // revalidate without upload, per-badge popups or echo loops
   renderAll();if(notify)toast('已從雲端更新 ☁','ok');return true;}catch(e){toast('雲端資料解析或儲存失敗','err');return false;}}
 
-async function fbPush(silent){if(!fbState.connected||!fbState.ref)return false;
+async function fbPush(silent){if(ACHV_PREVIEW||!fbState.connected||!fbState.ref)return false;
   if(fbPushing){fbSchedulePush();return false;}fbPushing=true;
   fbStatus('上傳中…','busy');
   try{const ref=fbState.ref,fs=fbState.fs;
@@ -3162,19 +3113,20 @@ async function fbPush(silent){if(!fbState.connected||!fbState.ref)return false;
   finally{fbPushing=false;}}
 
 function renderAll(){
-  checkAchievements();
   syncShiftUI();
   renderCurrent();
 }
 
+initAchievementLedger();
 syncShiftUI();
-switchView('dash');
-if(fbCfg.auto&&fbCfg.docKey){
+switchView(ACHV_PREVIEW?'achv':'dash');
+if(!ACHV_PREVIEW&&fbCfg.auto&&fbCfg.docKey){
   fbConnect(false);
 }
 
 /* ═══════════ PWA 桌面捷徑（Shortcuts）動作解析 ═══════════ */
 (function handleShortcuts() {
+  if(ACHV_PREVIEW)return;
   const urlParams = new URLSearchParams(window.location.search);
   const act = urlParams.get('action');
   if (act === 'quickadd') {
@@ -3250,6 +3202,7 @@ if(fbCfg.auto&&fbCfg.docKey){
 <script>
 (function(){
   // 1. 註冊 Service Worker 與平滑無感更新
+  if(ACHV_PREVIEW)return;
   if ('serviceWorker' in navigator) {
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
