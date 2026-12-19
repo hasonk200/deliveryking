@@ -56,7 +56,7 @@ def run(p):
     assert pending.get_attribute('aria-pressed')=='true'
     cat=tools.locator('[data-av-category="測試分類"]')
     if not cat.evaluate('e=>e.open'):cat.locator(':scope > summary').click()
-    assert tools.get_by_text('待證',exact=True).count()>0
+    tools.get_by_text('待證',exact=True).first.wait_for(state='visible')
     assert not tools.get_by_text('差一仙',exact=True).count()
     tab('weekly')
     tools.locator('[data-av-week] button[aria-label="上一個有紀錄的星期"]').click()
@@ -80,6 +80,33 @@ def run(p):
     assert not tools.is_visible() and total.evaluate("e=>document.activeElement===e")
     page.evaluate('DKView.render(document.querySelector("#achvBody"),fixture)')
     assert widget.locator('.achv-card').count()==3 and not tools.is_visible()
+    # Real best progress, not a reset current streak. Keep falsy and pending labels
+    # and prove both optional badges still exist and count (one already earned).
+    new = [badge('historical','locked',12,0,'週',bestValue=8),
+           badge('no-progress','locked',9,0,'單',bestValue=0),
+           badge('unknown','pending',12,6,'單',bestValue=6),
+           badge('large-value','locked',5000000,3999999,'cents',bestValue=3999999),
+           badge('streak14','unlocked',14,14,'日',earnedDate='2025-01-06'),
+           badge('streak30','locked',30,4,'日',bestValue=14)]
+    page.set_viewport_size(dict(width=360,height=850))
+    page.evaluate('(m)=>DKView.render(document.querySelector("#achvBody"),m)',dict(m,badges=new))
+    assert page.locator('#achvCount').inner_text()=='1 / 6'
+    assert widget.locator('.achv-card').count()==4
+    assert widget.locator('[data-av-badge=historical] .meta span:last-child').inner_text()=='🔒 8/12 週'
+    assert widget.locator('[data-av-badge=no-progress] .meta span:last-child').inner_text()=='🔒 未解鎖'
+    assert widget.locator('[data-av-badge=unknown] .meta span:last-child').inner_text()=='待驗證'
+    assert widget.locator('[data-av-badge=large-value] .meta').evaluate('e=>e.scrollWidth <= e.clientWidth')
+    assert not widget.locator('[data-av-badge=streak14],[data-av-badge=streak30]').count()
+    total.click();tab('filter');tools.locator('[data-av-filter=all]').click()
+    extras=tools.locator('[data-av-category="額外挑戰"]')
+    assert not extras.evaluate('e=>e.open')
+    extras.locator('summary').click()
+    first=extras.locator('[data-av-badge=streak14]')
+    first.wait_for(state='visible');extras.locator('[data-av-badge=streak30]').wait_for(state='visible')
+    assert '2025/01/06' in first.inner_text()
+    first.locator('summary').click()
+    first.locator('[data-av-evidence-list]').wait_for(state='visible')
+    assert '保留 <text> 文字' in first.inner_text()
     browser.close()
 if __name__=='__main__':
     with sync_playwright() as p:run(p)

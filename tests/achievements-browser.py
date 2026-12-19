@@ -267,7 +267,7 @@ def exercise(pw,width,shots=None,fonts=None):
     eq([int(x) for x in hdr],[n_verified,len(model['badges'])],'verified total and denominator')
     assert int(re.search(r'\d+',page.locator('#achvPct').inner_text()).group())==int(n_verified/len(model['badges'])*100+0.5)
     widget=page.locator('#achvBody')
-    eq(widget.locator('.achv-grid > .achv-card').count(),len(model['badges']),'all verified, pending and locked badges use original card grid')
+    eq(widget.locator('.achv-grid > .achv-card').count(),len(model['badges'])-2,'all except the two optional long daily challenges use the original card grid')
     eq(page.locator('#view-achv .page-head .sub').inner_text(),'你的外送生涯勳章。每一次突破都值得紀念。','original page intro')
     assert not tools_modal.is_visible() and not badge_modal.is_visible()
     assert not widget.locator('[data-av-week],[data-av-filter],[data-av-pb]').count(),'new tools never replace classic badge grid'

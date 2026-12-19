@@ -53,6 +53,7 @@
   const rangeText = (a,b) => [a,b].filter(Boolean).map(v=>dateText(v)).join(' – ');
   const weeklyTier = ['未達級','白銀','黃金','鑽石'];
   const thresholds = [80000,100000,120000];
+  const extraDaily = new Set(['streak14','streak30']);
   const filters = [['all','全部'],['unlocked','已解鎖'],['locked','未解鎖'],['pending','待驗證']];
   const statusText = s => ({unlocked:'已驗證',locked:'未解鎖',pending:'待驗證'}[s] || '待驗證');
   const freshThreshold = b => numeric(b.target) ? b.target + (b.strict ? 1 : 0) : null;
@@ -158,7 +159,7 @@
   }
   function nextUp(model,state) {
     const block=section('即將解鎖','NEXT UP'), stack=el('div','av-next-list');stack.dataset.avNext='';
-    const choices=list(model.badges).filter(b=>b.status==='locked'&&numeric(b.value)&&numeric(b.target)&&b.target>0);
+    const choices=list(model.badges).filter(b=>!extraDaily.has(b.id)&&b.status==='locked'&&numeric(b.value)&&numeric(b.target)&&b.target>0);
     choices.sort((a,b)=>percent(b.value,freshThreshold(b))-percent(a.value,freshThreshold(a)) || ((a.value>0)===(b.value>0)?0:a.value>0?-1:1) || (a.rank??0)-(b.rank??0));
     for(const b of choices.slice(0,4))stack.append(badge(b,state,true));
     if(!stack.childNodes.length)stack.append(el('p','av-empty',list(model.badges).every(b=>b.status==='unlocked')?'所有可見勳章均已解鎖。':'未有可以估算差距的挑戰。補充紀錄後會自動更新。'));
@@ -220,7 +221,7 @@
       const visible=all.filter(b=>state.filter==='all'||b.status===state.filter);
       for(const b of toolbar.children){const active=b.dataset.avFilter===state.filter;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));}
       groups.replaceChildren();notice.textContent='共 '+visible.length+' 個成就';
-      const cats=new Map();for(const b of all){const c=b.category||'其他';if(!cats.has(c))cats.set(c,[]);cats.get(c).push(b);}
+      const cats=new Map();for(const b of all){const c=extraDaily.has(b.id)?'額外挑戰':b.category||'其他';if(!cats.has(c))cats.set(c,[]);cats.get(c).push(b);}
       for(const [c,bs] of cats){
         const matches=bs.filter(b=>state.filter==='all'||state.filter===b.status);if(!matches.length)continue;
         const d=el('details','av-cat');d.dataset.avCategory=c;const s=el('summary','av-cat-head'), caption=el('span','av-cat-title',c);
@@ -267,6 +268,16 @@
   }
   const oldCats=['🔥 連續','⚡ 配送','💰 收入','🪙 小費','🌙 時段','🎯 平台','📏 里程','⏱ 時薪','🌧 特殊','🗓️ 每週出勤','🏅 每週挑戰'];
   const classicGroups={dayStreak:0,orders:1,shiftOrders:1,shiftIncome:2,totalIncome:2,totalTip:3,customerTip:3,night:4,morning:4,weekend:4,platformPair:5,mixedShift:5,km:6,hour:7,rain:8,cold:8,snow:8,attendanceWeeks:9,weekIncome:10,streak800:10,streak1000:10,weeks800:10,weeks1000:10,weeks1200:10};
+  function lockedBest(b){
+    const best=b.bestValue, limit=freshThreshold(b);
+    if(b.status!=='locked'||!numeric(best)||!numeric(limit)||best<=0||best>=limit)return '';
+    const goal=(b.strict?'>':'');
+    if(b.unit==='cents'||b.unit==='hourCents')
+      return '$'+integer.format(best/100)+'/'+goal+'$'+integer.format(b.target/100)+(b.unit==='hourCents'?'/h':'');
+    if(b.unit==='km100')return integer.format(best/100)+'/'+goal+integer.format(b.target/100)+' km';
+    if(!['日','週','單','班'].includes(b.unit))return '';
+    return integer.format(best)+'/'+goal+integer.format(b.target)+' '+b.unit;
+  }
   const lockedLabel=b=>b.status==='pending'?'待驗證':'🔒 未解鎖';
   const originalDate=d=>ymd(d)?d.split('-').map(Number).join('/'):objText(d);
   function clickTarget(node,fn,dialog=false){
@@ -291,10 +302,14 @@
     const saved=b.metric&&Object.hasOwn(classic,b.id)?classic[b.id]:null, show=b.status==='unlocked';
     const [name,icon,tier,oldDesc]=saved||[b.name,b.icon,b.tier];
     const card=el('div','achv-card '+(show?'unlocked':'locked')+(show&&state.fresh.has(b.id)?' fresh':''));
-    card.dataset.avBadge=String(b.id);card.setAttribute('aria-label',name+'：'+statusText(b.status)+'。查看詳情');
+    const best=lockedBest(b);
+    card.dataset.avBadge=String(b.id);
+    card.setAttribute('aria-label',name+'：'+statusText(b.status)+(best?'。歷史最佳 '+best:'')+'。查看詳情');
     const meta=el('div','meta'),grade=el('span','tier',tier);
     if(['青銅','白銀','黃金','鑽石'].includes(tier))grade.classList.add(tier);
-    meta.append(grade,show?el('span','date',originalDate(b.earnedDate)):el('span','',lockedLabel(b)));
+    const result=show?el('span','date',originalDate(b.earnedDate)):el('span','',best?'🔒 '+best:lockedLabel(b));
+    if(best)result.title='歷史最佳 '+best;
+    meta.append(grade,result);
     card.append(el('div','icon',icon||'🏅'),el('div','name',name),el('div','desc',oldDesc||b.description||''),meta);
     clickTarget(card,()=>badgeDialog(state,{...b,name,icon,tier},card),true);return card;
   }
@@ -312,7 +327,7 @@
       h.title='展開／收合 '+key;grid.hidden=state.fold.has(key);
       h.setAttribute('aria-expanded',String(!grid.hidden));
       clickTarget(h,()=>{grid.hidden=!grid.hidden;if(grid.hidden)state.fold.add(key);else state.fold.delete(key);h.setAttribute('aria-expanded',String(!grid.hidden));});
-      for(const b of group)grid.append(classicCard(b,state));
+      for(const b of group)if(!extraDaily.has(b.id))grid.append(classicCard(b,state));
       out.append(h,grid);
     }
     root.replaceChildren(out);

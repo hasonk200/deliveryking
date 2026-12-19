@@ -111,6 +111,12 @@ def capture(browser,old,new,fonts,width,theme,out):
             model=page.evaluate(OLD_MODEL)
             assert any(x['status']=='unlocked' for x in model['badges'])
             assert any(x['status']=='locked' for x in model['badges'])
+            # Match the requested display-only hide in the old comparison DOM;
+            # do not change original totals or any element that remains visible.
+            page.evaluate("""() => {
+              const defs=ACHIEVEMENTS, cards=[...document.querySelectorAll('#achvBody .achv-card')];
+              for (const id of ['streak14','streak30']) cards[defs.findIndex(a=>a.id===id)].remove();
+            }""")
         else:
             page.evaluate("(model)=>DKView.render(document.querySelector('#achvBody'),model)",model)
             assert not page.locator('#achvToolsModal').is_visible()
@@ -126,7 +132,7 @@ def capture(browser,old,new,fonts,width,theme,out):
         if out:
             (out/f'RUNLOG-{variant}-{theme}-{width}.png').write_bytes(raw)
         pair[variant]=(page.evaluate(METRICS),Image.open(BytesIO(raw)))
-        assert body.locator('.achv-card').count()==len(model['badges'])
+        assert body.locator('.achv-card').count()==sum(b['id'] not in ('streak14','streak30') for b in model['badges'])
         assert not errors,errors
         # Leave both pages open until all measurements: identical CSS font cache and viewport.
         contexts.append(page)
