@@ -4,12 +4,14 @@ from io import BytesIO
 import os,sys,re
 from datetime import datetime
 from playwright.sync_api import sync_playwright
+from achievements_assets import is_achievement_asset,serve_assets
 R=Path(__file__).resolve().parents[1]
 out=Path(sys.argv[1]).resolve();out.mkdir(exist_ok=True,parents=True)
 fonts=Path(sys.argv[2]).resolve();source=(R/'index.html').read_text();base=Path(sys.argv[3]).read_text()
 def sheet(s):return re.sub(r'<link href="https://fonts.googleapis.com/css2\?[^"]+" rel="stylesheet">','<link href="/fonts/stylesheet.css" rel="stylesheet">',re.sub(r'<link rel="(?:manifest|preconnect)"[^>]+>','',s))
 def route(r):
  u=r.request.url
+ if is_achievement_asset(u,'http://127.0.0.1:4040'):return serve_assets(r,R)
  if u in ['http://127.0.0.1:4040/original','http://127.0.0.1:4040/new']:return r.fulfill(content_type='text/html; charset=utf-8',body=sheet(base if u.endswith('original') else source))
  if u.startswith('http://127.0.0.1:4040/fonts/'):
   p=fonts/u.split('/')[-1];return r.fulfill(path=str(p),content_type='text/css' if p.suffix=='.css' else 'font/woff2')

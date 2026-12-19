@@ -1,0 +1,112 @@
+/* The classic wall is styled entirely by the original index.html rules.
+   Detail rules below are confined to dialogs opened by the user. */
+#view-achv [data-achv-tools],#achvBody .achv-card,#achvBody .achv-cat{cursor:pointer}
+#view-achv [data-achv-tools]:focus-visible,#achvBody .achv-card:focus-visible,#achvBody .achv-cat:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#achvBody .achv-grid[hidden]{display:none}
+.achv-dialog{max-height:88vh;overflow:auto;overscroll-behavior:contain}
+.achv-dialog .achv-dialog-tools,.achv-dialog .achv-weather{display:grid;gap:12px}
+.achv-dialog .achv-dialog-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.achv-dialog .achv-detail-dialog .av-badge-detail{border-top:0;padding:0}
+.achv-dialog .achv-weather select{min-width:0;width:100%}
+@media(prefers-reduced-motion:reduce){#achvBody .achv-card.fresh{animation:none}#achvBody .achv-card{transition:none}#achvBody .achv-card:hover{transform:none}}
+.dkav{display:grid;gap:16px;min-width:0;color:var(--text);--av-panel:color-mix(in srgb,var(--ink) 54%,var(--panel));--av-accent:var(--sun)}
+.dkav *{min-width:0}
+.dkav .av-section,.dkav .av-sources{margin:0}
+.dkav .av-section>.av-heading{margin:0 0 14px;line-height:1.5;font-size:14px;color:var(--text);letter-spacing:.06em}
+.dkav .av-heading .en{margin-left:auto;font-size:11px;letter-spacing:.1em;color:var(--dim)}
+.dkav .av-desc,.dkav .av-foot,.dkav .av-caption,.dkav .av-gap,.dkav .av-pending,.dkav .av-empty{color:var(--dim);font-size:12px;line-height:1.55}
+.dkav .av-empty{margin:.3em 0}
+.dkav .av-number,.dkav .av-date,.dkav .av-proof-id,.dkav .av-week-date,.dkav .av-step-pct,.dkav .av-cat-count{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dkav summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dkav summary::-webkit-details-marker{display:none}
+.dkav :is(summary,button,input):focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.dkav button[hidden]{display:none}
+.dkav .av-chevron{display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);transition:transform .15s;flex:none;color:var(--dim);margin:0 4px 4px 5px}
+.dkav details[open]>summary>.av-chevron,.dkav details[open]>.av-pb-summary .av-chevron{transform:rotate(225deg);margin-bottom:-3px}
+.dkav .av-pbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;align-items:start}
+.dkav .av-pb{border:1px solid var(--line);border-radius:10px;background:var(--av-panel);overflow:hidden}
+.dkav .av-pb[open]{border-color:var(--line2)}
+.dkav .av-pb-summary{display:flex;flex-direction:column;padding:12px;min-height:102px;gap:4px}
+.dkav .av-pb-label{color:var(--dim);font-weight:600;line-height:1.4;font-size:12px;letter-spacing:.035em}
+.dkav .av-pb-value{color:var(--text);font:700 clamp(18px,2.1vw,25px)/1.36 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dkav .av-pb:nth-child(-n+2) .av-pb-value{color:var(--av-accent)}
+.dkav .av-pb .av-unset{font:600 16px/1.6 'Noto Sans TC',sans-serif;color:var(--dim)}
+.dkav .av-pb-tail{display:flex;align-items:center;gap:6px;color:var(--dim);margin-top:auto;font-size:11px;overflow-wrap:anywhere}
+.dkav .av-pb-tail .av-chevron{margin-left:auto}
+.dkav .av-more-count{font-family:var(--mono);color:var(--teal);font-weight:600}
+.dkav .av-pb-detail{border-top:1px solid var(--line);padding:8px 12px 12px;overflow-wrap:anywhere}
+.dkav .av-when-list,.dkav .av-evidence{margin:5px 0 0;padding:0;list-style:none}
+.dkav .av-when-list{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11px}
+.dkav .av-evidence-title{display:block;color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.06em;margin:8px 0 4px}
+.dkav .av-next-list,.dkav .av-badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.dkav .av-badge{border:1px solid var(--line);border-radius:10px;background:var(--av-panel)}
+.dkav .av-badge-head{display:flex;align-items:flex-start;gap:10px;padding:12px}
+.dkav .av-badge-head>.av-chevron{margin:7px 4px 0 0}
+.dkav .av-icon{width:32px;height:32px;flex:none;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:16px;background:var(--panel2)}
+.dkav .av-unlocked .av-icon{background:color-mix(in srgb,var(--sun) 9%,var(--panel));border-color:color-mix(in srgb,var(--sun) 35%,var(--line))}
+.dkav .av-badge-copy{display:grid;gap:4px;flex:1}
+.dkav .av-badge-top,.dkav .av-badge-foot{display:flex;gap:5px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dkav .av-badge-name{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.dkav .av-desc{display:block;line-height:1.45}
+.dkav .av-tier{display:inline-flex;align-items:center;flex:none;border-radius:99px;padding:2px 7px;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.05em;background:var(--panel);color:var(--dim);border:1px solid var(--line)}
+.dkav .av-tier[data-tier="青銅"]{background:#b8773a1a;border-color:#b8773a55;color:#dc9c66}
+.dkav .av-tier[data-tier="白銀"]{background:#a3b3bf15;border-color:#a3b3bf40;color:#c4cdd9}
+.dkav .av-tier[data-tier="黃金"]{background:color-mix(in srgb,var(--sun) 10%,transparent);color:var(--sun);border-color:color-mix(in srgb,var(--sun) 35%,transparent)}
+.dkav .av-tier[data-tier="鑽石"]{background:color-mix(in srgb,var(--teal) 10%,transparent);color:var(--teal);border-color:color-mix(in srgb,var(--teal) 35%,transparent)}
+:root[data-theme="light"] .dkav{--av-accent:#805008}
+:root[data-theme="light"] .dkav .av-tier[data-tier="青銅"]{color:#80451e}
+:root[data-theme="light"] .dkav .av-tier[data-tier="白銀"]{color:#4b5b68}
+:root[data-theme="light"] .dkav .av-tier[data-tier="黃金"]{color:#805008}
+:root[data-theme="light"] .dkav .av-tier[data-tier="鑽石"]{color:#12627b}
+.dkav .av-badge-foot{font-size:11px;margin-top:3px}
+.dkav .av-badge-foot .av-number{overflow-wrap:anywhere}
+.dkav .av-gap,.dkav .av-pending,.dkav .av-done{font-size:11px}
+.dkav .av-done,.dkav .av-week-record{color:var(--ue);font-weight:600}
+:root[data-theme="light"] .dkav .av-done,:root[data-theme="light"] .dkav .av-week-record{color:#087044}
+.dkav .av-bar{height:6px;display:block;border-radius:100px;background:var(--line);overflow:hidden}
+.dkav .av-bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--sun2),var(--sun));transition:width .32s ease}
+.dkav .av-next-badge .av-bar{margin-top:3px;height:4px}
+.dkav .av-badge-detail{padding:8px 12px 12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.dkav .av-evidence li{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}
+.dkav .av-evidence li:last-child{border:0}
+.dkav .av-proof-id{color:var(--dim);font-size:10px}
+.dkav .av-more{margin:6px 0 0}
+.dkav .av-week-controls{display:flex;align-items:center;gap:6px}
+.dkav .av-week-date{font-size:12px;line-height:1.5;flex:1}
+.dkav .av-week-turn{display:flex;gap:4px}
+.dkav .av-nav-button{font:24px/1 var(--disp);width:38px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--av-panel);color:var(--text);cursor:pointer}
+.dkav .av-nav-button:disabled{opacity:.35;cursor:default}
+.dkav .av-week-value{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:9px}
+.dkav .av-week-money,.dkav .av-counter{font:700 clamp(24px,4vw,34px)/1.25 var(--mono);letter-spacing:-.025em}
+.dkav .av-week-record{font-size:11px}
+.dkav .av-week-message{color:var(--dim);font-size:13px;margin:3px 0 12px}
+.dkav .av-week-bars{display:grid;gap:8px}
+.dkav .av-step{display:grid;grid-template-columns:minmax(88px,auto) minmax(28px,1fr) 3.5em;align-items:center;gap:8px}
+.dkav .av-step-title,.dkav .av-step-pct{font-size:12px}
+.dkav .av-step-title{font-weight:600}.dkav .av-step-pct{text-align:right;color:var(--dim)}
+.dkav .av-t0>i{background:#91a5b4}.dkav .av-t2>i{background:var(--teal)}
+.dkav .av-week-recordline{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;margin:12px 0 3px;font-size:13px}
+.dkav .av-sep{color:var(--dim);margin-inline:3px}
+.dkav .av-week-history{margin-top:9px;border-top:1px solid var(--line)}
+.dkav .av-minor-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;color:var(--dim);font-weight:600;font-size:13px}
+.dkav .av-week-level{padding:8px 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);font-size:12px}
+.dkav .av-week-level .av-foot{width:100%}
+.dkav .av-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.dkav .av-filters button{min-height:36px}
+.dkav .av-cat{border-top:1px solid var(--line)}
+.dkav .av-cat-head{display:flex;align-items:center;gap:8px;min-height:45px;padding:6px 1px}
+.dkav .av-cat-title{flex:1;font-weight:650;font-size:14px}
+.dkav .av-cat-count{font-size:12px;color:var(--dim)}
+.dkav .av-badges{padding:1px 0 12px}
+.dkav .av-sources{padding-block:3px}
+.dkav .av-sources[open]{padding-bottom:15px}
+.dkav .av-file-label{display:grid;font-size:12px;gap:5px;margin:12px 0;color:var(--dim)}
+.dkav .av-file{font-size:12px;min-height:38px;padding:5px;max-width:100%;cursor:pointer}
+.dkav .av-file::file-selector-button{font:inherit;font-weight:600;color:var(--text);border-radius:7px;background:var(--panel2);border:1px solid var(--line2);padding:5px 9px;margin-inline-end:7px;cursor:pointer}
+.dkav .av-new .av-icon,.dkav .av-personal-record .av-pb-value{animation:avLift .45s ease-out both}
+.dkav .av-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@keyframes avLift{0%{transform:scale(.90)}65%{transform:scale(1.09)}100%{transform:scale(1)}}
+@media(hover:hover){.dkav summary:hover .av-chevron,.dkav .av-nav-button:not(:disabled):hover{color:var(--av-accent)}.dkav .av-pb:hover,.dkav .av-badge:hover{border-color:var(--line2)}}
+@media(max-width:640px){.dkav .av-pbs{grid-template-columns:repeat(2,minmax(0,1fr))}.dkav .av-next-list,.dkav .av-badges{grid-template-columns:1fr}.dkav .av-badge-head{gap:8px}.dkav .av-pb-summary{padding:10px;min-height:96px}.dkav .av-filters .fchip{padding:6px 10px}.dkav .av-section>.av-heading{gap:4px}.dkav .av-heading .en{font-size:10px}}
+@media(max-width:400px){.dkav .av-week-date{font-size:11px}.dkav .av-section,.dkav .av-sources{padding-inline:13px}.dkav .av-pb-value{font-size:17px}.dkav .av-pb-label{letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){.dkav *,.dkav *::after,.dkav *::before,#view-achv .achv-progress i{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

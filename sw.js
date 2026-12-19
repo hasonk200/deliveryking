@@ -1,9 +1,14 @@
 // RUNLOG Service Worker - 離線優先策略
-const CACHE_NAME = 'runlog-workday-v1-20261219';
+const CACHE_NAME = 'runlog-achievements-classic-v3-20261219';
 const CORE_ASSETS = [
   './',
   './manifest.json',
-  './app-icon.svg'
+  './app-icon.svg',
+  './achievements-facts.js',
+  './achievements-catalog.js',
+  './achievements-engine.js',
+  './achievements-view.js',
+  './achievements.css'
 ];
 
 // 安裝時快取核心檔案

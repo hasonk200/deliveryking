@@ -3,6 +3,7 @@ from pathlib import Path
 import os,json
 from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
+from achievements_assets import ASSETS,serve_assets
 ROOT=Path(__file__).resolve().parent.parent
 OLD="2026-12-18"
 NEXT="2026-12-19"
@@ -12,6 +13,8 @@ def exercise(pw, mobile=False):
     ctx.route("http://**/*",lambda r:r.abort())
     ctx.route("https://**/*",lambda r:r.abort())
     local_url="http://127.0.0.1:4040/index.html"
+    for asset in ASSETS:
+        ctx.route("http://127.0.0.1:4040/"+asset,lambda r:serve_assets(r,ROOT))
     ctx.route(local_url,lambda r:r.fulfill(path=str(ROOT/"index.html"),content_type="text/html; charset=utf-8"))
     ctx.add_init_script("localStorage.setItem('runlog.fb',JSON.stringify({auto:false,docKey:''}));")
     page=ctx.new_page();page.set_default_timeout(4000);errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
