@@ -1084,9 +1084,14 @@ body{overflow-x:hidden}
           <h3>Firebase 雲端同步 <span class="en">CLOUD SYNC</span>
             <span class="right"><span class="chip"><span class="dot" id="fbDot"></span><span id="fbStatus">未連線</span></span></span>
           </h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <span class="chip" id="fbUserLabel">未登入 Google</span>
+            <button class="btn btn-primary btn-sm" id="fbSignIn">Google 登入</button>
+            <button class="btn btn-ghost btn-sm" id="fbSignOut" style="display:none">登出</button>
+          </div>
           <div class="form-grid">
             <div style="flex:1">
-              <label>同步金鑰（文件 ID，越亂碼越安全）</label>
+              <label>同步資料夾名稱（留空或 main 代表主紀錄）</label>
               <input id="fbDocKey" class="mono" placeholder="main">
             </div>
             <div style="display:flex;align-items:end">
@@ -1102,8 +1107,7 @@ body{overflow-x:hidden}
             <button class="btn btn-ghost btn-sm" id="fbPush">⬆ 上傳</button>
             <button class="btn btn-ghost btn-sm" id="fbPull">⬇ 下載</button>
           </div>
-          <p class="tiny" style="margin-top:12px">⚙ Firebase config 已硬編碼在 HTML 中，換裝置不用貼。<br>
-          Firestore 規則需開放讀寫：<span class="mono">match /runlog/{d} { allow read, write: if true; }</span></p>
+          <p class="tiny" style="margin-top:12px">🔒 需用 Google 帳號登入，資料私密存放於你個人帳號下（<span class="mono">users/{uid}/apps/deliveryking</span>），其他人無法讀寫。</p>
         </div>
       </div>
     </section>
@@ -2802,29 +2806,117 @@ const FB_KEY=appStorageKey('runlog.fb');
 const DEVICE_ID=(()=>{let id=localStorage.getItem(appStorageKey('runlog.device'));if(!id){id=uid();localStorage.setItem(appStorageKey('runlog.device'),id)}return id})();
 let fbCfg=(()=>{try{return Object.assign({docKey:'main',auto:true},JSON.parse(localStorage.getItem(FB_KEY)||'{}'))}catch(e){return{docKey:'main',auto:true}}})();
 const saveFb=()=>localStorage.setItem(FB_KEY,JSON.stringify(fbCfg));
-const fbState={app:null,fs:null,ref:null,unsub:null,connected:false};
-let fbLib=null,fbTimer=null,fbCancelCb=null,fbPushing=false,fbConnecting=false;
+const fbState={app:null,fs:null,auth:null,user:null,authReady:false,authUnsub:null,ref:null,unsub:null,connected:false};
+let fbLib=null,fbTimer=null,fbCancelCb=null,fbPushing=false,fbConnecting=false,fbAuthInitPromise=null;
 
 const FIREBASE_CONFIG={
-  apiKey:"AIzaSyDiyRb34jCDwJNjH6ayV1Dvh3Hc6ntJAyQ",
-  authDomain:"my-aweson-project-4d2ab.firebaseapp.com",
-  projectId:"my-aweson-project-4d2ab",
-  storageBucket:"my-aweson-project-4d2ab.firebasestorage.app",
-  messagingSenderId:"989651968897",
-  appId:"1:989651968897:web:35ec0a859f8845ad37be80",
-  measurementId:"G-HQ564S78XV"
+  apiKey:"AIzaSyC5oYfE0rMpPkibjV4Rcmh6qQbO4cUfw10",
+  authDomain:"dicky-quota-tracker-2026.firebaseapp.com",
+  projectId:"dicky-quota-tracker-2026",
+  storageBucket:"dicky-quota-tracker-2026.firebasestorage.app",
+  messagingSenderId:"842127145324",
+  appId:"1:842127145324:web:9fa42fb22d04a9d9c59b49"
 };
 
+function fbDocId(rawKey){
+  const k=(rawKey||'').trim();
+  if(!k||k==='main')return'deliveryking';
+  const safe=k.replace(/[^a-zA-Z0-9_-]/g,'-').slice(0,64);
+  return safe?'deliveryking-'+safe:'deliveryking';
+}
+function fbUpdateAuthUI(){
+  const lbl=$('#fbUserLabel'),si=$('#fbSignIn'),so=$('#fbSignOut');
+  if(fbState.user){
+    if(lbl)lbl.textContent=fbState.user.email||fbState.user.displayName||'已登入 Google';
+    if(si)si.style.display='none';
+    if(so)so.style.display='';
+  }else{
+    if(lbl)lbl.textContent='未登入 Google';
+    if(si)si.style.display='';
+    if(so)so.style.display='none';
+  }
+}
 function fbStatus(msg,state){const s=$('#fbStatus'),d=$('#fbDot'),p=$('#fbPill');
   if(s)s.textContent=msg;
   if(d)d.className='dot'+(state==='ok'?' on':state==='busy'?' br':state==='err'?' err':'');
   if(p)p.textContent=state==='ok'?'☁ 已連線':state==='busy'?'☁ 同步中…':state==='err'?'☁ 錯誤':'☁ 未連線'}
 async function loadFbLib(){if(ACHV_PREVIEW)throw new Error('本機預覽不連接 Firebase');if(fbLib)return fbLib;
   fbStatus('載入 Firebase 套件…','busy');
-  const [app,fs]=await Promise.all([
+  const [app,fs,auth]=await Promise.all([
     import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')]);
-  fbLib={app,fs};return fbLib}
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')]);
+  fbLib={app,fs,auth};return fbLib}
+async function ensureFbAuth(){
+  if(ACHV_PREVIEW)throw new Error('本機預覽不連接 Firebase');
+  if(fbState.auth&&fbState.authReady)return fbState.auth;
+  if(fbAuthInitPromise)return fbAuthInitPromise;
+  fbAuthInitPromise=(async()=>{
+    const {app,auth}=await loadFbLib();
+    const appName='runlog-qt-'+DEVICE_ID.slice(-6);
+    fbState.app=app.getApps().find(a=>a.name===appName)||app.initializeApp(FIREBASE_CONFIG,appName);
+    const a=auth.getAuth(fbState.app);
+    fbState.auth=a;
+    await auth.setPersistence(a,auth.browserLocalPersistence);
+    try{await auth.getRedirectResult(a);}catch(e){console.warn('redirect result:',e);}
+    if(!fbState.authUnsub){
+      fbState.authUnsub=auth.onAuthStateChanged(a,user=>{
+        const prevUid=fbState.user?fbState.user.uid:null;
+        fbState.user=user||null;
+        fbState.authReady=true;
+        fbUpdateAuthUI();
+        if(!user){
+          if(fbState.connected)fbDisconnect(true);
+          else fbStatus('未登入（請先 Google 登入）','');
+          return;
+        }
+        if(prevUid&&prevUid!==user.uid&&fbState.connected)fbDisconnect(true);
+        if(fbCfg.auto&&!fbState.connected&&!fbConnecting)fbConnect(false);
+      });
+    }
+    return a;
+  })().finally(()=>{fbAuthInitPromise=null;});
+  return fbAuthInitPromise;
+}
+async function fbSignIn(){
+  if(ACHV_PREVIEW)return;
+  try{
+    const a=await ensureFbAuth();
+    const {auth}=await loadFbLib();
+    fbStatus('登入 Google 中…','busy');
+    await auth.signInWithPopup(a,new auth.GoogleAuthProvider());
+    toast('已登入 Google ✓','ok');
+  }catch(e){
+    const code=e&&e.code;
+    if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
+      try{
+        const {auth}=await loadFbLib();
+        await auth.signInWithRedirect(fbState.auth,new auth.GoogleAuthProvider());
+        return;
+      }catch(e2){
+        fbStatus('登入失敗：'+(e2.message||e2),'err');toast('Google 登入失敗','err');return;
+      }
+    }
+    if(code==='auth/popup-closed-by-user'){fbStatus('已取消登入','');return;}
+    fbStatus('登入失敗：'+(e.message||e),'err');toast('Google 登入失敗','err');
+  }
+}
+async function fbSignOut(){
+  if(ACHV_PREVIEW)return;
+  fbDisconnect(true);
+  try{
+    if(fbState.auth){
+      const {auth}=await loadFbLib();
+      await auth.signOut(fbState.auth);
+    }
+    fbState.user=null;
+    fbUpdateAuthUI();
+    fbStatus('已登出','');
+    toast('已登出 Google');
+  }catch(e){
+    fbStatus('登出失敗：'+(e.message||e),'err');
+  }
+}
 function fbSchedulePush(){if(ACHV_PREVIEW||!fbState.connected||!fbCfg.auto)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>fbPush(true),800)}
 function summarizeSyncSide(data){
   const shifts=Array.isArray(data&&data.shifts)?data.shifts:[];
@@ -2884,11 +2976,15 @@ function askSyncConflict(localData,remoteData,remoteTs){
 async function ensureFbRef(){
   fbCfg.docKey=$('#fbDocKey').value.trim()||fbCfg.docKey||'main';
   saveFb();
-  const {app,fs}=await loadFbLib();
-  const appName='runlog-'+DEVICE_ID.slice(-6);
-  fbState.app=app.getApps().find(a=>a.name===appName)||app.initializeApp(FIREBASE_CONFIG,appName);
+  await ensureFbAuth();
+  if(!fbState.user){
+    fbStatus('請先用 Google 登入以啟用同步','');
+    toast('請先用 Google 登入以啟用同步');
+    return null;
+  }
+  const {fs}=await loadFbLib();
   fbState.fs=fs;
-  fbState.ref=fs.doc(fs.getFirestore(fbState.app),'runlog',fbCfg.docKey||'main');
+  fbState.ref=fs.doc(fs.getFirestore(fbState.app),'users',fbState.user.uid,'apps',fbDocId(fbCfg.docKey));
   return{fs,ref:fbState.ref};
 }
 function attachFbListener(){
@@ -2908,7 +3004,7 @@ async function fbPull(){
       const s=await fbState.fs.getDoc(fbState.ref);
       if(s.exists()&&s.data().json)fbApply(s.data().json,true);
       else toast('雲端還沒有資料');
-      fbStatus('已連線 · 金鑰 '+(fbCfg.docKey||'main'),'ok');
+      fbStatus('已連線 · '+fbDocId(fbCfg.docKey),'ok');
     }catch(e){fbStatus('下載失敗：'+(e.message||e),'err');}
     return;
   }
@@ -2916,7 +3012,9 @@ async function fbPull(){
   askConfirm('目前為離線狀態。確定要下載雲端資料覆蓋本機，並重新開啟自動同步嗎？（會先備份目前資料）',async ()=>{
     fbConnecting=true;
     try{
-      const {fs,ref}=await ensureFbRef();
+      const ctx=await ensureFbRef();
+      if(!ctx)return;
+      const {fs,ref}=ctx;
       fbStatus('下載中…','busy');
       const s=await fs.getDoc(ref);
       if(s.exists()&&s.data().json){
@@ -2927,7 +3025,7 @@ async function fbPull(){
       fbState.connected=true;
       fbCfg.auto=true;$('#fbAuto').checked=true;saveFb();
       attachFbListener();
-      fbStatus('已連線 · 金鑰 '+(fbCfg.docKey||'main'),'ok');
+      fbStatus('已連線 · '+fbDocId(fbCfg.docKey),'ok');
     }catch(e){
       fbState.connected=false;
       fbStatus('下載失敗：'+(e.message||e),'err');
@@ -2942,13 +3040,14 @@ function fbPushManual(){
   askConfirm('目前為離線狀態。確定要用本機資料覆蓋雲端，並重新開啟自動同步嗎？（會先備份舊雲端資料）',async ()=>{
     fbConnecting=true;
     try{
-      await ensureFbRef();
+      const ctx=await ensureFbRef();
+      if(!ctx)return;
       fbState.connected=true;
       const ok=await fbPush(false);
       if(!ok){fbState.connected=false;return;}
       fbCfg.auto=true;$('#fbAuto').checked=true;saveFb();
       attachFbListener();
-      fbStatus('已連線 · 金鑰 '+(fbCfg.docKey||'main'),'ok');
+      fbStatus('已連線 · '+fbDocId(fbCfg.docKey),'ok');
     }catch(e){
       fbState.connected=false;
       fbStatus('上傳失敗：'+(e.message||e),'err');
@@ -2961,7 +3060,9 @@ async function fbConnect(manual=false){
   if(fbState.connected||fbConnecting){if(manual)toast('已連線或正在連線');return;}
   fbConnecting=true;
   try{
-    const {fs,ref}=await ensureFbRef();
+    const ctx=await ensureFbRef();
+    if(!ctx)return;
+    const {fs,ref}=ctx;
     fbStatus('檢查雲端資料…','busy');
     const snap=await fs.getDoc(ref);
     let choice='same';
@@ -2984,26 +3085,28 @@ async function fbConnect(manual=false){
     }
     if(manual){fbCfg.auto=true;$('#fbAuto').checked=true;saveFb();}
     attachFbListener();
-    fbStatus('已連線 · 金鑰 '+(fbCfg.docKey||'main'),'ok');
+    fbStatus('已連線 · '+fbDocId(fbCfg.docKey),'ok');
     if(choice!=='local')toast('Firebase 同步已開啟 ☁','ok');
-  }catch(e){fbState.connected=false;fbStatus('連線失敗：'+(e.message||e),'err');toast('Firebase 連線失敗','err');}
+  }catch(e){fbState.connected=false;fbStatus('連線失敗：'+(e.message||e),'err');if(manual)toast('Firebase 連線失敗','err');}
   finally{fbConnecting=false;}
 }
 
-function fbDisconnect(){clearTimeout(fbTimer);if(fbState.unsub){fbState.unsub();fbState.unsub=null}
-  fbState.connected=false;fbStatus('未連線','');toast('已中斷 Firebase 連線')}
+function fbDisconnect(silent=false){clearTimeout(fbTimer);if(fbState.unsub){fbState.unsub();fbState.unsub=null}
+  fbState.connected=false;fbState.ref=null;fbStatus(fbState.user?'未連線':'未登入（請先 Google 登入）','');if(!silent)toast('已中斷 Firebase 連線')}
 
 $('#fbDocKey').value=fbCfg.docKey;$('#fbAuto').checked=fbCfg.auto;
 $('#fbPill').onclick=()=>switchView('set');
+$('#fbSignIn').onclick=fbSignIn;
+$('#fbSignOut').onclick=fbSignOut;
 $('#fbAuto').onchange=()=>{fbCfg.auto=$('#fbAuto').checked;saveFb();if(fbState.connected)attachFbListener();};
 $('#fbSaveCfg').onclick=()=>{fbCfg.docKey=$('#fbDocKey').value.trim()||'main';fbCfg.auto=$('#fbAuto').checked;saveFb();toast('同步設定已儲存 ✓','ok');
-  if(fbState.connected){fbDisconnect();fbConnect(true)}};
+  if(fbState.connected){fbDisconnect(true);fbConnect(true)}};
 $('#fbConnect').onclick=()=>fbConnect(true);
-$('#fbDisconnect').onclick=fbDisconnect;
+$('#fbDisconnect').onclick=()=>fbDisconnect(false);
 $('#fbPush').onclick=fbPushManual;
 $('#fbPull').onclick=fbPull;
 if(ACHV_PREVIEW){
-  for(const id of ['fbDocKey','fbAuto','fbSaveCfg','fbConnect','fbDisconnect','fbPush','fbPull'])$('#'+id).disabled=true;
+  for(const id of ['fbSignIn','fbSignOut','fbDocKey','fbAuto','fbSaveCfg','fbConnect','fbDisconnect','fbPush','fbPull'])$('#'+id).disabled=true;
   $('#fbAuto').checked=false;$('#fbStatus').textContent='本機預覽 · 雲端同步已停用';$('#fbPill').textContent='僅本機預覽';
 }
 
@@ -3129,8 +3232,13 @@ function renderAll(){
 initAchievementLedger();
 syncShiftUI();
 switchView(ACHV_PREVIEW?'achv':'dash');
-if(!ACHV_PREVIEW&&fbCfg.auto&&fbCfg.docKey){
-  fbConnect(false);
+fbUpdateAuthUI();
+if(!ACHV_PREVIEW){
+  if(fbCfg.auto){
+    ensureFbAuth().catch(e=>fbStatus('初始化登入失敗：'+(e.message||e),'err'));
+  }else{
+    fbStatus('未登入（請先 Google 登入）','');
+  }
 }
 
 /* ═══════════ PWA 桌面捷徑（Shortcuts）動作解析 ═══════════ */
