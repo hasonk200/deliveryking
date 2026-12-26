@@ -1246,6 +1246,11 @@ body{overflow-x:hidden}
       <button class="btn btn-ghost btn-sm" id="tlAddBr">＋ ☕ 休息</button>
       <button class="btn btn-ghost btn-sm" id="tlAddWt">＋ ⏳ 等單</button>
     </div>
+    <div style="margin-top:8px">
+      <button type="button" class="btn btn-ghost btn-sm" id="tlImport">⬆ 匯入等單修正</button>
+      <input type="file" id="tlImportFile" accept=".json,application/json" aria-label="等單修正 JSON" hidden>
+      <div id="tlImportStatus" class="tl-hint" role="status" aria-live="polite"></div>
+    </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" id="tlCancel">取消</button>
       <button class="btn btn-primary" id="tlSave">儲存時間軸</button>
@@ -2399,26 +2404,31 @@ const tlOk=v=>/^\d{1,2}:\d{2}$/.test(String(v||''));
 const tlDur=(s,e)=>{let d=tlMin(e)-tlMin(s);if(d<0)d+=1440;return d}; /* 跨日（19:30→04:00）自動 +24h */
 const tlSegs=a=>Array.isArray(a)?a.filter(g=>tlOk(g.s)&&tlOk(g.e)):[];
 
-let tlId=null;
+let tlId=null,tlFileGeneration=0,tlOpenedStamp=null,tlWaitOnly=false;
 const tlTarget=k=>tlId?db.shifts.find(s=>s.id===tlId):shiftRec(k);
 const segM=g=>Number.isFinite(g.startTs)&&Number.isFinite(g.endTs)?(g.endTs-g.startTs)/60000:tlDur(g.s,g.e);
 function tlRead(k){
-  const on=[],pause=[];let err=null;
+  const on=[],pause=[],breakSegs=[],waitSegs=[];let err=null;
   for(const row of $$('#tlOnRows .tlrow,#tlPauseRows .tlrow')){
     const val=s=>row.querySelector(s).value,s=val('.tl-s'),e=val('.tl-e'),a=val('.tl-a'),b=val('.tl-b');
     if(!s&&!e)continue;
     if(!s||!e||!a){err='請填實際日期、開始及結束時間。';break;}
-    const old=row.original,g=old&&s===old.s&&e===old.e&&a===row.baseDay&&b===(old.endDate||'')?{...old}:localRange(a,s,e,b);
+    const old=row.original,g=old&&s===old.s&&e===old.e&&a===row.baseDay&&b===(old.endDate||'')?old:localRange(a,s,e,b);
     if(!g){err='時段無效，請檢查日期及鐘點。';break;}
-    if(row.classList.contains('p'))pause.push({...g,t:val('.tl-type')});else on.push(g);
+    if(row.classList.contains('p')){
+      const t=val('.tl-type');pause.push({...g,t});(t==='wt'?waitSegs:breakSegs).push(g);
+    }else on.push(g);
   }
-  const starts=g=>Number.isFinite(g.startTs)?g.startTs:new Date((tlTarget(k)?.date||k)+'T'+g.s).getTime();
+  // Legacy rows store just the clock. An after-midnight pause belongs to the
+  // second civil day, even when its neighbour is a newer, timestamped row.
+  const first=on[0],base=first?.startDate||tlTarget(k)?.date||k;
+  const starts=g=>Number.isFinite(g.startTs)?g.startTs:new Date((g.startDate||(first&&tlMin(g.s)<tlMin(first.s)?dayAfter(base):base))+'T'+g.s).getTime();
   const sorted=[...pause].sort((a,b)=>starts(a)-starts(b));
   for(let i=1;i<sorted.length;i++)if(starts(sorted[i])<starts(sorted[i-1])+segM(sorted[i-1])*60000)err='休息或等單時段重疊，請檢查實際日期。';
   const r=tlTarget(k),sum=gs=>Math.round(gs.reduce((a,g)=>a+segM(g),0));
   const onM=sum(on),brRows=pause.filter(p=>p.t==='br'),wtRows=pause.filter(p=>p.t==='wt');
   const brM=sum(brRows),wtM=sum(wtRows),hasOn=on.length>0;
-  return {on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,
+  return {on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,breakSegs,waitSegs,
     onT:hasOn?onM:num(r&&r.onlineMin),
     brT:hasOn?brM:(brRows.length?brM:num(r&&r.breakMin)),
     wtT:hasOn?wtM:(wtRows.length?wtM:num(r&&r.waitMin))};
@@ -2427,7 +2437,8 @@ function openTlModal(id=null){
   const k=calSel,records=shiftRows(k);
   if(!id&&records.length>1){toast('此班日有多個班次，請按每班旁邊的「時段」。');return;}
   tlId=id||(records[0]?.id)||null;
-  const r=tlTarget(k);$('#tlDate').textContent='班日 '+fmtDateTw(k);
+  const r=tlTarget(k);tlFileGeneration++;tlOpenedStamp=wfStamp(r);tlWaitOnly=false;
+  $('#tlImportStatus').textContent='';$('#tlDate').textContent='班日 '+fmtDateTw(k);
   $('#tlOnRows').innerHTML='';$('#tlPauseRows').innerHTML='';
   const segs=tlSegs(r&&r.segs);
   segs.forEach(g=>addTlOn(g.s,g.e,g));
@@ -2448,12 +2459,17 @@ function tlRow(container,s,e,t,old){
   }
   when(start,'s',d.baseDay,s||'','實際開始');when(end,'e',old?.endDate||'',e||'','實際結束');d.append(start,end);
   if(t){const select=document.createElement('select');select.className='tl-type';select.setAttribute('aria-label','類型');select.add(new Option('☕ 休息','br'));select.add(new Option('⏳ 等單','wt'));select.value=t;d.append(select);}
-  const del=document.createElement('button');del.className='icon-btn del tl-del';del.title='移除時段';del.textContent='🗑';d.append(del);$(container).append(d);
+  const del=document.createElement('button');del.className='icon-btn del tl-del';del.title='移除時段';del.textContent='🗑';d.append(del);(typeof container==='string'?$(container):container).append(d);
 }
 function addTlOn(s,e,old){tlRow('#tlOnRows',s,e,null,old)}
 function addTlPause(s,e,t,old){tlRow('#tlPauseRows',s,e,t,old)}
 function updateTlSummary(){
   const t=tlRead(calSel);
+  if(tlWaitOnly){
+    // Keep manual aggregates visible; this import replaces timed waits only.
+    const r=tlTarget(calSel);
+    t.onT=num(r?.onlineMin??t.onT);t.brT=num(r?.breakMin??t.brT);t.wtT+=num(r?.q?.wt);
+  }
   $('#tlSummary').innerHTML=`<span class="chip">⏱ 上線 <b class="mono">${fmtDur(t.onT)}</b></span>
     <span class="chip">☕ 休息 <b class="mono">${fmtDur(t.brT)}</b></span>
     <span class="chip">⏳ 等單 <b class="mono">${fmtDur(t.wtT)}</b></span>
@@ -2477,6 +2493,20 @@ $('#tlSave').onclick=()=>{
   const k=calSel,t=tlRead(k);
   if(t.err){toast(t.err,'err');return}
   const r0=tlTarget(k);
+  if(tlWaitOnly){
+    try{
+      wfCheckDraft(r0,t);
+      const rows=t.waitSegs,axes=wfAxes(r0,t.on,t.brRows);
+      wfCheckRanges(rows,axes);
+      if(JSON.stringify(rows)!==JSON.stringify(r0.waitSegs||[])){
+        // The ordinary full-editor save rebuilds online, breaks and quick
+        // entry metadata; a wait correction must leave all of these intact.
+        r0.waitSegs=rows;r0.waitMin=t.wtT+num(r0.q?.wt);save();
+      }
+      $('#tlModal').classList.remove('open');renderAll();renderCal();toast('等單時段已確認。','ok');
+    }catch(err){wfStatus(err.message,true)}
+    return;
+  }
   if(!t.hasOn&&!t.pause.length){
     if(r0){askConfirm('時間軸全空了，要刪除 '+fmtDateTw(k)+' 的班次紀錄嗎？',()=>{
       db.shifts=db.shifts.filter(s=>s.id!==r0.id);save();
@@ -2499,6 +2529,98 @@ $('#tlSave').onclick=()=>{
   }
   save();$('#tlModal').classList.remove('open');renderAll();renderCal();
   toast('時間軸已更新 ✂️ 跑單 '+fmtDur(Math.max(0,t.onT-t.brT-t.wtT)),'ok');
+};
+/* Wait-fix v1: input is a full list of HH:MM pairs, not a database backup.
+   Everything through wfPlan is read-only. Never pass imported records or
+   metadata through to the DB: copy only clocks, using trusted local dates. */
+const wfClock=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const wfList=a=>Array.isArray(a)&&a.length<=200&&a.every(g=>g&&wfClock(g.s)&&wfClock(g.e));
+const wfKey=g=>g.s+'-'+g.e;
+const wfKeys=(a,ignoreTaps=false)=>a.filter(g=>!ignoreTaps||g.s!==g.e).map(wfKey).sort().join(',');
+const wfStamp=r=>r?JSON.stringify([r.id,r.date,workDay(r),r.segs,r.breakSegs,r.waitSegs,r.onlineMin,r.breakMin,r.waitMin,r.q?.wt]):null;
+function wfCheckDraft(r,t){
+  if(!r||!t.on.length||wfStamp(r)!==tlOpenedStamp)throw new Error('班次已改變或沒有上線時段，請重新開啟時間軸。');
+  if(t.err)throw new Error(t.err);
+  if(JSON.stringify(t.on)!==JSON.stringify(tlSegs(r.segs))||
+     JSON.stringify(t.breakSegs)!==JSON.stringify(tlSegs(r.breakSegs)))
+    throw new Error('畫面有未儲存的上線或休息修改。請先另行處理。');
+}
+function wfAxes(r,on,br){
+  const base=on[0].startDate||r.date,dayOf=v=>tlMin(v)<tlMin(on[0].s)?dayAfter(base):base;
+  function stamp(g,end=false){
+    const ts=end?g.endTs:g.startTs,v=end?g.e:g.s;
+    return Number.isFinite(ts)?ts:new Date(((end?g.endDate:g.startDate)||dayOf(v))+'T'+v).getTime();
+  }
+  const bounds=g=>[stamp(g),stamp(g,true)];
+  const windows=[];
+  for(const g of on){
+    const [a,b]=bounds(g),last=windows.at(-1);
+    if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||last&&a<last[1])
+      throw new Error('上線時段無效、重疊或次序不清。');
+    if(last&&a===last[1])last[1]=b;else windows.push([a,b]);
+  }
+  return {dayOf,stamp,bounds,windows,breaks:br.map(bounds)};
+}
+function wfCheckRanges(rows,axes){
+  const waits=rows.map(axes.bounds);
+  for(const [a,b] of waits)
+    if(!Number.isFinite(a)||!Number.isFinite(b)||a>b||!axes.windows.some(([s,e])=>s<=a&&b<=e))
+      throw new Error('等單不在同一段上線時間內（包括離線空檔）。');
+  const ranges=[...axes.breaks,...waits].filter(([s,e])=>e>s).sort((a,b)=>a[0]-b[0]);
+  if(ranges.some(([s],i)=>i>0&&s<ranges[i-1][1]))throw new Error('休息或等單時段重疊。');
+}
+function wfPlan(fix,k){
+  if(!fix||fix.type!=='runlog-wait-fix'||fix.version!==1)throw new Error('這不是 v1 等單修正檔。');
+  if(!validDay(fix.workDate)||!wfList([fix.shift])||!wfList(fix.original?.breaks)||
+     !wfList(fix.original?.waits)||!wfList(fix.waits)||fix.waits.some(g=>g.s===g.e))
+    throw new Error('修正檔有無效的日期、鐘點或時段清單。');
+  if(fix.workDate!==k)throw new Error('這個檔是 '+fix.workDate+' 班，不是目前班日。');
+  const r=tlTarget(k),t=tlRead(k);wfCheckDraft(r,t);
+  const first=t.on[0],last=t.on.at(-1);
+  if(first.s!==fix.shift.s||last.e!==fix.shift.e)throw new Error('上線或收工鐘點與修正檔不同。');
+  if(wfKeys(t.brRows,true)!==wfKeys(fix.original.breaks,true))throw new Error('休息時段與原稽核不同。');
+  const axes=wfAxes(r,t.on,t.brRows),before=t.waitSegs;
+  if(wfKeys(before,true)===wfKeys(fix.waits)){
+    wfCheckRanges(before,axes);return {done:true};
+  }
+  if(wfKeys(before,true)!==wfKeys(fix.original.waits,true))throw new Error('等單時段與原稽核不同，請重新稽核。');
+
+  const rows=fix.waits.map(({s,e})=>{
+    const old=before.find(g=>g.s===s&&g.e===e);
+    if(old)return old; // Includes the exact seconds, dates and any legacy metadata.
+    const seg=localRange(axes.dayOf(s),s,e,axes.dayOf(e));
+    if(!seg)throw new Error('修正檔有無效時段。');
+    // A fresh boundary may coincide with the original wait, break or
+    // online edge at :ss. Reuse that exact local edge rather than rounding.
+    const edge=(list,key,v,ts,minute)=>list.find(g=>g[key]===v&&Number.isFinite(g[ts])&&
+      g[ts]>=minute&&g[ts]<minute+60000)?.[ts];
+    const a=seg.startTs,b=seg.endTs;
+    seg.startTs=edge(before,'s',s,'startTs',a)??edge(t.pause,'e',s,'endTs',a)??edge(t.on,'s',s,'startTs',a)??a;
+    seg.endTs=edge(before,'e',e,'endTs',b)??edge(t.pause,'s',e,'startTs',b)??edge(t.on,'e',e,'endTs',b)??b;
+    return seg;
+  });
+  wfCheckRanges(rows,axes);return {rows};
+}
+function wfStatus(msg,error=false){$('#tlImportStatus').textContent=msg;toast(msg,error?'err':'ok')}
+let wfPicker=null;
+const wfContext=()=>({ticket:++tlFileGeneration,k:calSel,id:tlId});
+$('#tlImport').onclick=()=>{wfPicker=wfContext();$('#tlImportFile').click()};
+$('#tlImportFile').onchange=async e=>{
+  const f=e.target.files[0],{ticket,k,id}=wfPicker||wfContext();
+  wfPicker=null;e.target.value='';
+  const active=()=>ticket===tlFileGeneration&&k===calSel&&id===tlId&&$('#tlModal').classList.contains('open');
+  if(!f||!active())return;
+  try{
+    if(f.size>262144)throw new Error('檔案太大，沒有匯入。');
+    const data=await f.text();if(!active())return;
+    const plan=wfPlan(JSON.parse(data),k);
+    if(plan.done){tlWaitOnly=true;updateTlSummary();wfStatus('這一班已經是修正後的時段。');return}
+    const draft=document.createDocumentFragment();
+    for(const g of plan.rows)tlRow(draft,g.s,g.e,'wt',g);
+    for(const d of $$('#tlPauseRows .tlrow'))if(d.querySelector('.tl-type').value==='wt')d.remove();
+    $('#tlPauseRows').append(draft);tlWaitOnly=true;updateTlSummary();
+    wfStatus('已預覽 '+plan.rows.length+' 段等單，核對後按「儲存時間軸」；取消不會寫入。');
+  }catch(err){if(active())wfStatus(err instanceof SyntaxError?'無法讀取 JSON 檔。':err.message,true)}
 };
 $('#calTl').onclick=()=>openTlModal();
 

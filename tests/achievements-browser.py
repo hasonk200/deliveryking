@@ -374,11 +374,15 @@ def exercise(pw,width,shots=None,fonts=None):
     # In-memory stub: challenge the exact same remote-apply entry point used by UI.
     remote=deepcopy(reduced);remote['achievementLedger']=exported['achievementLedger']
     page.evaluate("""remote=>{window.fixtureCloud={value:JSON.stringify(remote),reads:0,writes:0,listener:null};
-      const fs={getFirestore(){return{}},doc(){return{fixture:true}},getDoc(){fixtureCloud.reads++;
+      const fs={getFirestore(){return{}},doc(_db,...path){
+        if(path.join('/')!=='users/fixture-user/apps/deliveryking-awards-fixture')throw Error('unexpected fixture path');
+        return {fixture:true}},getDoc(){fixtureCloud.reads++;
         return Promise.resolve({exists:()=>true,data:()=>({json:fixtureCloud.value,device:'other',ts:1})})},
         onSnapshot(ref,callback){fixtureCloud.listener=callback;return ()=>fixtureCloud.listener=null},
         setDoc(ref,data){fixtureCloud.writes++;fixtureCloud.value=data.json;return Promise.resolve()}};
-      fbLib={app:{getApps:()=>[],initializeApp:()=>({name:'isolated-fixture'})},fs};
+      const auth={getAuth:()=>({}),setPersistence:async()=>{},getRedirectResult:async()=>null,
+        onAuthStateChanged(_auth,cb){cb({uid:'fixture-user'});return ()=>{}}};
+      fbLib={app:{getApps:()=>[],initializeApp:()=>({name:'isolated-fixture'})},fs,auth};
     }""",remote)
     page.evaluate('window.__awardMessages=[]');page.locator('#fbPull').click();page.locator('#cOk').click()
     page.wait_for_function('window.fixtureCloud.reads>0 && fbState.connected');go('achv');count_summary_notifications()
