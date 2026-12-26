@@ -64,7 +64,8 @@ def exercise(pw, mobile=False):
     ev("openShiftModal(db.shifts[1].id)");setv("#smDate",OLD);click("#smSave")
     eq(ev("combinedShift('2026-12-18').onlineMin"),660,"same label doesn't overwrite");eq(model()["shifts"][1]["segs"][0]["endDate"],"2027-01-02","rollover")
     nav("cal");click('#calGrid [data-k="2026-12-18"]');eq(page.locator("[data-ceditshift]").count(),2,"can edit separate shifts");eq(page.locator("#calDayStats").inner_text().find("11h")>=0,True,"calendar totals")
-    page.locator("[data-ctimeline]").nth(1).click(force=True);eq(page.locator("#tlOnRows .tl-a").input_value(),"2027-01-01","timeline actual date not label");click("#tlSave")
+    # A forced pointer click can occur off-screen during the calendar scroll animation.
+    page.locator("[data-ctimeline]").nth(1).press("Enter");eq(page.locator("#tlOnRows .tl-a").input_value(),"2027-01-01","timeline actual date not label");click("#tlSave")
     # Payout dates stay put. Weekly boundary, month/year and Toronto DST use local times.
     eq(ev("localRange('2026-11-01','00:30','02:30').endTs-localRange('2026-11-01','00:30','02:30').startTs"),10800000,"fall DST")
     eq(ev("localRange('2026-03-08','01:30','03:30').endTs-localRange('2026-03-08','01:30','03:30').startTs"),3600000,"spring DST")
