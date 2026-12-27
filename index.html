@@ -227,9 +227,9 @@ td.plat{border-left:3px solid var(--c);padding-left:12px}
 :root[data-theme="light"] .fchip.on{background:#ffd24a1a}
 .fchip .sw{width:8px;height:8px;border-radius:2px;background:var(--c)}
 select.inline{width:auto}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-dow{text-align:center;font-size:11px;color:var(--faint);font-weight:700;padding:2px 0}
-.cal-cell{position:relative;min-height:88px;border:1px solid var(--line);border-radius:10px;background:var(--ink);
+.cal-cell{position:relative;min-width:0;min-height:88px;border:1px solid var(--line);border-radius:10px;background:var(--ink);
   cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;padding:6px 8px;gap:2px;font:inherit;color:var(--text);transition:.15s;text-align:left}
 :root[data-theme="light"] .cal-cell{background:#f7f9fc}
 .cal-cell:hover{border-color:var(--line2);transform:translateY(-2px)}
@@ -243,6 +243,15 @@ select.inline{width:auto}
 .cal-cell .cdots{margin-top:auto;display:flex;gap:3px;align-items:center;flex-wrap:wrap}
 .cal-cell .cdots i{width:6px;height:6px;border-radius:2px;display:block}
 @media(max-width:700px){.cal-cell{min-height:64px;padding:4px 6px}.cal-cell .co{display:none}}
+/* Headers and dates use identical, content-independent tracks. Keep exact
+   amounts/durations visible: wrap long labels rather than clipping Sunday. */
+.cal-cell :is(.ci,.cs,.cdots){max-width:100%;overflow-wrap:anywhere}
+@media(max-width:520px){
+  .card.cal-month{padding-inline:clamp(6px,2vw,10px)}
+  .cal-grid{gap:3px}
+  .cal-cell{padding:4px 2px;border-radius:7px}
+  .cal-cell .ci{font-size:12px}
+}
 .ana-strip{display:flex;gap:0;flex-wrap:wrap;margin-bottom:16px;padding:14px 6px}
 .plat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px;margin-bottom:16px}
 .pcard{position:relative;overflow:hidden}
@@ -960,7 +969,7 @@ body{overflow-x:hidden}
           <button class="btn btn-ghost btn-sm" id="calNext">下月 →</button>
         </div>
       </div>
-      <div class="card" style="margin-bottom:16px">
+      <div class="card cal-month" style="margin-bottom:16px">
         <h3 id="calLabel">—</h3>
         <div class="stats-row" id="calMonthStats"></div>
         <div class="cal-grid">
