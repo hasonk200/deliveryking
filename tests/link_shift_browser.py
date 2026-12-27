@@ -155,6 +155,8 @@ def run(browser,width,cloud):
         joined=content();p.locator('[data-ctimeline=now]').click();p.locator('#tlUnjoin').click()
         expect(details).to_contain_text('解除後班日 '+D);p.locator('#tlJoinCancel').click();assert content()==joined
         p.locator('#tlUnjoin').click();p.locator('#tlJoinConfirm').click()
+        p.locator('.join-undo button').click();assert {k:v for k,v in content().items() if k!='achievementLedger'}=={k:v for k,v in joined.items() if k!='achievementLedger'}
+        p.locator('[data-ctimeline=now]').click();p.locator('#tlUnjoin').click();p.locator('#tlJoinConfirm').click()
         got=content();assert got['shifts'][1]['workDate']==D and 'continuationOf' not in got['shifts'][1]
         assert [d['workDate'] for d in got['deliveries']]==[d['workDate'] for d in base['deliveries']]
     assert not errors,errors
