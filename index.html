@@ -448,25 +448,111 @@ body{overflow-x:hidden}
 .tlrow .tl-del{font-size:15px;line-height:1}
 .tlrow.xd input.tl-e{border-color:var(--sun)}
 .tl-hint{font-size:11.5px;color:var(--faint);margin-bottom:8px;line-height:1.5}
-/* 接駁上一班：只排版，顏色、標籤、分隔行同按鈕沿用現有樣式 */
-.tl-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
-.tl-actions .btn[hidden]{display:none}
-#tlJoinStatus{color:var(--dim);margin:0}
-#tlJoinStatus:not(:empty){margin:-6px 0 14px}
-#tlJoinPreview{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
-#tlJoinPreview .vrow{gap:12px;padding:7px 0}
-#tlJoinPreview .vrow b{text-align:right}
-#tlJoinPreview .stats-row{margin:10px 0 8px}
-#tlJoinPreview .modal-foot{margin-top:12px}
-#tlJoinPreview .btn{min-height:44px}
-.shift-group{margin-top:9px;font-size:12px;color:var(--dim)}
-.shift-group .list-row{gap:8px;padding:6px 0;flex-wrap:wrap}
-.shift-group .list-row .seg{margin:0;font-size:12px;color:var(--text)}
-.shift-group .right{margin-left:auto;display:flex;gap:8px}
+/* Shift continuation: the work-day card and timeline share RUNLOG's native palette and type. */
+.tl-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#tlJoinBox{margin:0 0 14px}
+#tlJoinBox .btn,.tl-actions .btn,.join-segment button{min-height:44px}
+.tl-actions .btn[hidden],.join-linked[hidden]{display:none}
+#tlJoin{gap:8px}#tlJoin .join-miniicon{color:var(--teal)}
+#tlJoinStatus:empty{display:none}
+#tlJoinStatus:not(:empty){margin:0;color:var(--dim)}
+.join-linked .btn{margin-left:auto}
+.join-review,.join-family{--join-cyan:color-mix(in srgb,var(--teal) 65%,var(--text));color:var(--text);font-family:inherit;min-width:0}
+.join-review{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);margin-top:9px;overflow:hidden}
+.join-review[hidden]{display:none}
+/* 頂線、數字帶、公路同總覽／收入分析頁一致 */
+.join-review::before,.join-family::before{content:'';display:block;height:3px;background:linear-gradient(90deg,var(--teal),var(--sun))}
+.join-family{overflow:hidden}.join-family::before{margin:-10px -12px 10px}
+.join-road{display:flex;align-items:center;gap:10px;position:relative;isolation:isolate;overflow:hidden;height:58px;margin:10px 0 10px;padding:0 12px 12px;border-radius:10px;color:#eff6fa;background:linear-gradient(135deg,#142c3c,#233b4b 60%,#695252)}
+.join-road::after{content:'';position:absolute;left:0;right:0;bottom:0;height:15px;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 14px,#e9d9b6 14px 32px,transparent 32px 46px) 0 7px/46px 2px repeat-x,#12232e}
+.join-road .join-city{position:absolute;right:0;bottom:15px;width:min(58%,300px);height:38px;z-index:-1;opacity:.75}
+.join-road b{font:700 22px/1 var(--mono);color:#ffd24a}
+.join-road span{font-size:12px;line-height:1.3;color:#dbe7ea}
+.join-road .join-rider{position:absolute;right:20px;bottom:5px;width:62px;height:47px}
+.join-band{display:grid;grid-template-columns:repeat(4,auto);margin:4px 0 10px}
+.join-stat{min-width:0;padding:2px 12px;border-right:1px dashed var(--line2)}
+.join-stat:first-child{padding-left:0}.join-stat:last-child{border-right:0;padding-right:0}
+.join-stat .lab{display:block;font-size:11px;letter-spacing:1.2px;color:var(--dim);font-weight:700;white-space:nowrap}
+.join-stat .lab i{font:700 11px var(--disp);letter-spacing:1px;color:var(--faint);margin-left:4px}
+.join-stat .val,.join-total{font:800 26px/1.2 var(--disp);letter-spacing:.3px;color:var(--text);white-space:nowrap}
+.join-stat .val.money{font:700 21px/1.45 var(--mono);color:var(--sun2)}
+:root[data-theme="dark"] .join-stat .val.money{color:var(--sun)}
+.join-bar{position:relative;height:9px;border-radius:99px;overflow:hidden;background:var(--line);margin:8px 0 6px}
+.join-bar i{position:absolute;top:0;bottom:0;min-width:4px;border-radius:2px;background:var(--ue)}
+.join-bar i.br{background:#f0b429}.join-bar i.wt{background:#4cc9ec}
+.join-key{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--dim)}
+.join-key span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--k)}
+.join-total{margin-left:auto;font-size:28px;line-height:1}
+.join-total small{font:700 11px var(--disp);letter-spacing:1px;color:var(--faint);margin-right:6px}
+.join-head,.join-actions,.join-family-head,.join-journey-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.join-head{padding:13px 14px 11px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,color-mix(in srgb,var(--sun) 6%,var(--panel)),var(--panel) 70%)}
+.join-symbol{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--sun) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--sun) 45%,var(--line));color:var(--text)}
+.join-miniicon{display:inline-block;width:16px;height:16px;vertical-align:middle;flex:none}
+.join-kicker{display:block;font:700 10px/1.15 var(--mono);letter-spacing:1.7px;color:var(--dim);margin-bottom:3px}
+.join-title{font:800 21px/1.3 var(--disp);letter-spacing:.3px}
+.join-head>div{min-width:0}
+.join-preview-badge,.join-family-badge{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:700}
+.join-preview-badge{margin-left:auto;background:var(--panel2);border:1px solid var(--line2);color:var(--dim)}
+.join-body{padding:12px 14px 9px}
+.join-path{list-style:none;margin:0 0 12px;padding:0}
+.join-stop,.join-gap{position:relative;padding-left:18px}
+.join-stop::before{content:'';position:absolute;left:1px;top:5px;width:9px;height:9px;box-sizing:border-box;border:2px solid var(--join-cyan);border-radius:50%;background:var(--panel);z-index:1}
+.join-stop:last-child::before{background:var(--join-cyan)}
+.join-stop:first-child::after,.join-gap::before{content:'';position:absolute;left:5px;border-left:2px dashed color-mix(in srgb,var(--teal) 55%,var(--line));margin-left:-.5px;top:9px;bottom:-8px}
+.join-gap::before{top:0}
+.join-journey-title{justify-content:space-between;gap:2px 8px;color:var(--dim);font-size:11.5px}
+.join-journey-title strong{font-size:14px;color:var(--text)}
+.join-journey-title .mono{font-size:11px}
+.join-range{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 7px;margin-top:3px}
+.join-stamp{display:inline-flex;align-items:baseline;gap:5px;font:11px var(--mono);color:var(--dim);white-space:nowrap}
+.join-clock,.join-timechip{font:700 16px/1.25 var(--mono);color:var(--join-cyan);background:color-mix(in srgb,var(--teal) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--teal) 38%,var(--line));border-radius:5px;padding:2px 5px}
+.join-range .join-arrow{font-size:12px;color:var(--dim)}
+.join-gap{margin:0}
+.join-rollup{border-top:1px solid var(--line);padding-top:9px}
+.join-rollup-head,.join-order{display:flex;align-items:baseline;justify-content:space-between;gap:3px 9px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.join-rollup-head strong,.join-order b{color:var(--text);font-weight:700}
+.join-order .money{color:var(--text)}
+.join-note{font-size:11.5px;line-height:1.55;color:var(--dim);margin:5px 0 0}
+.join-actions{justify-content:flex-end;padding:8px 14px;border-top:1px solid var(--line);background:var(--panel2);gap:6px 8px}
+.join-mode{margin-right:auto;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dim)}
+.join-mode .join-miniicon{width:14px;height:14px}
+.join-family{margin:11px 0 8px;padding:10px 12px 4px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.join-family-head{font-size:12px;line-height:1.4}
+.join-family-badge{background:color-mix(in srgb,var(--teal) 9%,var(--panel));color:var(--join-cyan);border:1px solid color-mix(in srgb,var(--teal) 32%,var(--line))}
+.join-family-badge .join-miniicon{width:13px;height:13px}
+.join-family-head>strong{color:var(--text)}
+.join-family-sub{font-size:11.5px;color:var(--dim)}
+.join-family-sub b{font-family:var(--mono);color:var(--text)}
+.join-segments{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:7px}
+.join-segments:first-child{margin-top:-6px}.join-segments:first-child .join-segment:first-child{border-top-color:transparent}
+.join-family.join-linked{margin:0 0 8px;padding:8px 8px 8px 12px}.join-linked::before{display:none!important}
+.join-segment{min-width:0;display:flex;align-items:center;gap:2px;padding:3px 0;border-top:1px solid var(--line)}
+.join-segment button{display:inline-flex;align-items:center;gap:6px;position:relative;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;border-radius:7px}
+.join-segment button:hover{background:color-mix(in srgb,var(--teal) 6%,var(--panel))}
+.join-segment button:focus-visible{outline:2px solid var(--join-cyan);outline-offset:1px}
+.join-open{min-width:0;flex:1;flex-wrap:wrap;padding:4px 2px}
+.join-index{font:700 11px var(--mono);color:var(--dim)}
+.join-timechip{font-size:14px;text-align:start;overflow-wrap:anywhere}
+.join-edit{padding:4px 5px;font-size:12px!important;color:var(--dim)!important;min-width:44px}
+.join-edit .join-miniicon{width:13px;height:13px}
+@media(max-width:600px){
+  /* Every day gets a separated action row, so its native controls keep readable labels. */
+  #view-cal .cal-day-head{flex-wrap:wrap;row-gap:7px}
+  #view-cal .cal-day-head>.right{width:100%;margin-left:0;flex-wrap:wrap;gap:5px}
+  #view-cal .cal-day-head>.right .btn{min-height:44px;padding-inline:9px;justify-content:center;white-space:nowrap}
+}
 @media(max-width:520px){
-  .cal-day-head{flex-wrap:wrap}
-  .card h3.cal-day-head .right{width:100%;margin-left:0;flex-wrap:wrap}
-  .cal-day-head .btn{white-space:nowrap;padding-inline:10px}
+  #tlModal:has(#tlJoinPreview:not([hidden])){padding:9px}
+  #tlModal:has(#tlJoinPreview:not([hidden]))>.modal{padding:15px 12px;max-height:95dvh!important}
+  .join-head,.join-body,.join-actions{padding-left:10px;padding-right:10px}
+  .join-family{padding:9px 9px 3px}.join-family::before{margin:-9px -9px 9px}
+  .join-band{grid-template-columns:1fr 1fr;row-gap:8px}
+  .join-stat:nth-child(odd){padding-left:0}.join-stat:nth-child(even){border-right:0;padding-right:0}
+  .join-family.join-linked{padding:8px 8px 8px 9px}.join-linked .join-family-sub{display:none}
+}
+@media(max-width:390px){
+  .join-mode{flex-basis:100%}
+  .join-actions .btn{flex:1;justify-content:center}
 }
 
 /* Motion redesign: presentation only. */
@@ -1270,19 +1356,25 @@ body{overflow-x:hidden}
     <div id="tlOnRows" style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="tl-actions">
       <button class="btn btn-ghost btn-sm" id="tlAddOn">＋ 加上線時段</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="tlJoin">🔗 接駁上一班</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="tlUnjoin" hidden>↩ 解除接駁</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="tlJoin"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11"/></svg>接駁上一班</button>
     </div>
     <div id="tlJoinBox">
-      <div id="tlJoinStatus" class="tl-hint" role="status" aria-live="polite"></div>
-      <div id="tlJoinPreview" role="group" aria-labelledby="tlJoinHeading" hidden>
-        <strong id="tlJoinHeading">核對接駁資料</strong>
-        <div id="tlJoinDetails"></div>
-        <div class="modal-foot">
-          <button type="button" class="btn btn-ghost" id="tlJoinCancel">唔接駁</button>
-          <button type="button" class="btn btn-primary" id="tlJoinConfirm">確認接駁</button>
-        </div>
+      <div id="tlJoined" class="join-family join-linked" hidden>
+        <div class="join-family-head"><span class="join-family-badge"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11"/></svg>已接駁</span><strong id="tlJoinedTo"></strong><span class="join-family-sub">原始時段保留</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="tlUnjoin"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 7 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11M4 4l3 3m10 10 3 3"/></svg>解除接駁</button></div>
       </div>
+      <div id="tlJoinStatus" class="tl-hint" role="status" aria-live="polite"></div>
+      <section id="tlJoinPreview" class="join-review" aria-labelledby="tlJoinHeading" hidden>
+        <header class="join-head"><span class="join-symbol" id="tlJoinSymbol" aria-hidden="true"></span>
+          <div><span class="join-kicker" aria-hidden="true">SHIFT LINK</span><h3 class="join-title" id="tlJoinHeading">核對接駁資料</h3></div>
+          <span class="join-preview-badge">預覽</span>
+        </header>
+        <div id="tlJoinDetails" class="join-body"></div>
+        <footer class="join-actions"><span class="join-mode"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2m1 0V7a4 4 0 0 1 8 0v3"/></svg><span id="tlJoinMode"></span></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="tlJoinCancel">取消</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tlJoinConfirm">確認接駁</button>
+        </footer>
+      </section>
     </div>
     <label>休息／等單時段（🗑 刪除＝那段變回跑單）</label>
     <div id="tlPauseRows" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -1302,6 +1394,7 @@ body{overflow-x:hidden}
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="join-rider-art" viewBox="-72 -126 146 140"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g fill="#233a45" stroke="#b1c0bc" stroke-width="2.4"><circle cx="-43" cy="-10" r="22"/><circle cx="47" cy="-10" r="22"/></g><g fill="#aabbb8"><circle cx="-43" cy="-10" r="3"/><circle cx="47" cy="-10" r="3"/></g><path d="M-16-56L-4-34-8-13" stroke="#46606d" stroke-width="8.6"/><path d="M-43-10l23-38 43 2-24 36zM-20-48l19 38m24-36 24 36m-67-38-4-10m47 12 7-18 11-1" stroke="#75c5c5" stroke-width="4.5"/><path d="M-34-58h18" stroke="#1e3440" stroke-width="5"/><circle cx="-1" cy="-10" r="6.3" fill="#263f4a" stroke="#c5ae80" stroke-width="1.6"/><path d="M-16-56L0-37 6-13" stroke="#586e7b" stroke-width="9.5"/><path d="M4-10h11" stroke="#d6ddcf" stroke-width="6"/><circle cx="48" cy="-43" r="3.4" fill="#ffe5a4"/></g><path d="M-22-62q1-10 7-21l6-12 10 1 8 7-10 17-8 14-14-1z" fill="#edb358"/><path d="M-51-92l19-4 11 7-2 30-25 1-7-5z" fill="#c99048"/><path d="M-50-90l17-2 1 30-17 2z" fill="#e9b353"/><path d="M-53-92l21-4 10 5-9 6-22 1z" fill="#f3c56e"/><path d="M4-84L18-68 36-65" fill="none" stroke="#f2bc65" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="-65" r="4" fill="#dfb18a"/><path d="M-1-102l-2 9 6 5 5-7 .5-6z" fill="#b98665"/><path d="M-4-111q1-9 10-9 11 0 12 10l-.2 5 3 4-4 1-1 5-3 2-5 .3-5-3-4-8z" fill="#d8aa83"/><path d="M-6-108q-3-8 2-14 5-7 14-6 11 1 13 14l-4 2-7-2-7 3z" fill="#dce7da" stroke="#9cb5b3" stroke-width="1.3"/><circle cx="13.6" cy="-105.4" r="1.2" fill="#30404a"/></symbol><symbol id="join-city-art" viewBox="0 0 300 38" preserveAspectRatio="xMaxYMax slice"><path d="M8 38V20h26v18zM42 38V9h18v29zM68 38V22h30v16zM106 38V13h16v25zM196 38V16h24v22zM228 38V24h28v14zM264 38V11h20v27z" fill="#223c4b"/><path d="M160 38l1.600-24h-3v-4h3L163 0l1.400 10h3v4h-3l1.600 24z" fill="#2d4b5a"/><path d="M47 16h3m5 0h3M47 23h3m5 0h3M110 19h3m4 0h3M201 22h4m6 0h4M269 17h3m5 0h3M269 24h3m5 0h3M14 26h4m6 0h4" stroke="#e5c189" stroke-width="2" opacity=".5"/></symbol></defs></svg>
 <dialog id="tlJoinBusy" aria-label="正在安全接駁" style="color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px"><p role="status">正在核對雲端並接駁，請稍候…</p></dialog>
 <dialog id="dkDayPicker" aria-label="選擇所屬班日"><header><button class="icon-btn" type="button" id="dkPrev" aria-label="上個月">‹</button><strong id="dkMonth" aria-live="polite"></strong><button class="icon-btn" type="button" id="dkNext" aria-label="下個月">›</button></header><div id="dkDayGrid" role="group" aria-labelledby="dkMonth"></div><footer><button type="button" class="fchip" id="dkDefault">跟開工日</button><button type="button" class="fchip" id="dkClose">取消</button></footer></dialog>
 
@@ -2429,11 +2522,15 @@ function renderCalDay(){
     const group=shiftRows(k);
     if(group.length>1){
       const families=logicalShiftFamilies(group);
-      txt+=families.map(f=>`<div class="shift-timeline shift-group">${f.length>1?
-        `<span style="color:var(--text);font-weight:600">🔗 已接駁：1 班，${f.length} 段</span> 上線 ${fmtDur(f.reduce((n,m)=>n+num(m.onlineMin),0))} · 不計離線空檔`:''}${
-        f.map(m=>{const i=group.indexOf(m)+1;return `<div class="list-row"><span class="seg">${segText(m)||'紀錄'}</span><span class="right">
-          <button class="btn btn-ghost btn-sm" data-ctimeline="${esc(m.id)}">時段 ${i}</button>
-          <button class="btn btn-ghost btn-sm" data-ceditshift="${esc(m.id)}" aria-label="編輯時段 ${i} 的班日">✎ 編輯班日</button></span></div>`}).join('')}</div>`).join('');
+      txt+=families.map(f=>`<section class="join-family"${f.length>1?' aria-label="已接駁班次"':''}>${f.length>1?`<div class="join-family-head">
+        <span class="join-family-badge">${JOIN_ICON.link}已接駁</span><strong>1 班，${f.length} 段</strong>
+        <span class="join-total" aria-label="上線"><small>ONLINE</small>${fmtDur(f.reduce((n,m)=>n+num(m.onlineMin),0))}</span></div>${joinBar(f)}
+        <div class="join-key"><span style="--k:var(--ue)">跑單</span><span style="--k:#f0b429">休息</span><span style="--k:#4cc9ec">等單</span><span style="--k:var(--line2)">離線空檔（不計）</span></div>`:''}
+        <div class="join-segments">${f.map(m=>{
+          const i=group.indexOf(m)+1,b=joinBounds(m),time=(segText(m)||'紀錄')+(b&&dk(new Date(b.start))!==dk(new Date(b.end))?' · 跨日':'');
+          return `<div class="join-segment"><button class="join-open" type="button" data-ctimeline="${esc(m.id)}" aria-label="時段 ${i}：${time}，查看或編輯時間軸">
+            <span class="join-index">${pad(i)}</span><span class="join-timechip">${time}</span></button>
+            <button class="join-edit" type="button" data-ceditshift="${esc(m.id)}" aria-label="編輯第 ${i} 段的班日">${JOIN_ICON.pen}班日</button></div>`}).join('')}</div></section>`).join('');
     }
     $('#calDayShift').innerHTML=txt;
   } else {
@@ -2499,7 +2596,7 @@ function tlRead(k){
 }
 function openTlModal(id=null){
   const k=calSel,records=shiftRows(k);
-  if(!id&&records.length>1){toast('此班日有多個班次，請按每班旁邊的「時段」。');return;}
+  if(!id&&records.length>1){toast('此班日有多個班次，請按下面每段的時間。');return;}
   tlId=id||(records[0]?.id)||null;
   const r=tlTarget(k);tlFileGeneration++;tlOpenedStamp=wfStamp(r);tlWaitOnly=false;
   $('#tlImportStatus').textContent='';$('#tlDate').textContent='班日 '+fmtDateTw(k);
@@ -2513,8 +2610,8 @@ function openTlModal(id=null){
   updateTlSummary();resetJoinPreview();
   const linked=!!r?.continuationOf;
   $('#tlJoinBox').hidden=!r;
-  $('#tlJoin').hidden=!r||linked;$('#tlJoin').disabled=linked;$('#tlUnjoin').hidden=!linked;
-  if(r?.continuationOf)$('#tlJoinStatus').textContent='此段已接駁，原始開工及收工時間保留。';
+  $('#tlJoin').hidden=!r||linked;$('#tlJoin').disabled=linked;$('#tlJoined').hidden=!linked;
+  if(linked)$('#tlJoinedTo').textContent=fmtDateTw(workDay(r))+'班';
   joinDraftOnOpen=joinDraftKey();$('#tlModal').classList.add('open');
 }
 function tlRow(container,s,e,t,old){
@@ -2602,6 +2699,7 @@ $('#tlSave').onclick=()=>{
 /* A continuation is a reporting relationship, not a destructive concatenation.
    Amounts, live-session IDs, source-specific evidence and original civil times stay on their rows. */
 let joinPreview=null,joinDraftOnOpen='',joinWriting=false;
+const JOIN_ICON={link:`<svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11"/></svg>`,cut:`<svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 7 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11M4 4l3 3m10 10 3 3"/></svg>`,pen:`<svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4m-9 9-5 1 1-5L16 4a2.8 2.8 0 0 1 4 4z"/></svg>`};
 $('#tlJoinBusy').oncancel=e=>e.preventDefault();
 function detachShiftEdges(id){for(const m of db.shifts)if(m.id===id||m.continuationOf===id)delete m.continuationOf;}
 const joinDraftKey=()=>JSON.stringify([...document.querySelectorAll('#tlOnRows .tlrow,#tlPauseRows .tlrow')].map(row=>[...row.querySelectorAll('input,select')].map(el=>el.value)));
@@ -2661,7 +2759,7 @@ function joinPlan(data,id){
   const orders=data.deliveries.filter(d=>memberIds.has(d.shiftId)&&(!d.workDayManual||workDay(d)===day));
   const moves=data.deliveries.filter(d=>d.shiftId===id&&!d.workDayManual&&workDay(d)!==day);
   const n=field=>all.reduce((sum,r)=>sum+num(r[field]),0);
-  return {source,dest,day,b,a:p.a,moves,parts:all.length,gap:(b.start-p.a.end)/60000,on:n('onlineMin'),br:n('breakMin'),wt:n('waitMin'),
+  return {source,dest,day,b,a:p.a,moves,members:all,parts:all.length,gap:(b.start-p.a.end)/60000,on:n('onlineMin'),br:n('breakMin'),wt:n('waitMin'),
     orders:orders.reduce((n,d)=>n+ordOf(d),0),money:orders.reduce((n,d)=>n+num(d.pay)+num(d.tip),0)};
 }
 function joinGuard(){
@@ -2672,29 +2770,41 @@ function joinGuard(){
   if(!stored||JSON.stringify(hydrateDB(JSON.parse(stored)))!==JSON.stringify(db))throw new Error('本機紀錄已更新，請重新整理再預覽。');
   return stored;
 }
-// 12/26 22:00 → 12/27 06:30；同一日收工就唔重複日期。
-const joinClock=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+fmtTime(ts)};
-const joinSpan=({start,end})=>joinClock(start)+' → '+(dk(new Date(start))===dk(new Date(end))?fmtTime(end):joinClock(end));
+const joinStamp=ts=>`<time class="join-stamp" datetime="${dk(new Date(ts))}T${fmtTime(ts)}">${dk(new Date(ts))} <b class="join-clock">${fmtTime(ts)}</b></time>`;
+const joinRoad=(big,text)=>`<div class="join-road"><svg class="join-city" aria-hidden="true"><use href="#join-city-art"/></svg>${big?`<b>${big}</b>`:''}<span>${text}</span><svg class="join-rider" aria-hidden="true"><use href="#join-rider-art"/></svg></div>`;
+// 成班一條線：綠跑單、黃休息、藍等單，底色係離線。只畫有實際日期時間嘅時段。
+function joinBar(rows){
+  const all=rows.map(joinBounds);if(all.some(b=>!b))return '';
+  const from=Math.min(...all.map(b=>b.start)),span=Math.max(...all.map(b=>b.end))-from;
+  const draw=(segs,cls)=>(segs||[]).filter(g=>Number.isFinite(g?.startTs)&&Number.isFinite(g?.endTs)).map(g=>
+    `<i class="${cls}" style="left:${((g.startTs-from)/span*100).toFixed(2)}%;width:${((g.endTs-g.startTs)/span*100).toFixed(2)}%"></i>`).join('');
+  return `<div class="join-bar" aria-hidden="true">${rows.map(r=>draw(r.segs,'on')+draw(r.breakSegs,'br')+draw(r.waitSegs,'wt')).join('')}</div>`;
+}
+const joinStat=(name,en,value,cls='')=>`<div class="join-stat"><span class="lab">${name} <i>${en}</i></span><span class="val ${cls}">${value}</span></div>`;
+const joinStop=(name,label,day,b)=>`<li class="join-stop"><div class="join-journey-title"><strong>${name}</strong><span>${label} <span class="mono">${day}</span></span></div>${
+  b?`<div class="join-range">${joinStamp(b.start)} <span class="join-arrow">→</span> ${joinStamp(b.end)}</div>`:''}</li>`;
+function showJoinCard({unlink,stops,gap,bar,title,count,on,br,wt,orders,money,moves,note,mode}){
+  $('#tlJoinSymbol').innerHTML=unlink?JOIN_ICON.cut:JOIN_ICON.link;
+  $('#tlJoinHeading').textContent=unlink?'核對解除接駁':'核對接駁資料';
+  $('#tlJoinConfirm').textContent=unlink?'確認解除':'確認接駁';
+  $('#tlJoinDetails').innerHTML=`<ol class="join-path" aria-label="實際時段，按時間排列">${stops[0]}<li class="join-gap">${gap}</li>${stops[1]}</ol>
+    <div class="join-rollup"><div class="join-rollup-head"><strong>${title}</strong><b>${count}</b></div>
+    ${bar}<div class="join-band">${joinStat('上線','ONLINE',fmtDur(on))}${joinStat('休息','BREAK',fmtDur(br))}${joinStat('等單','WAIT',fmtDur(wt))}${joinStat('跟班收入','PAY',fmtM(money),'money')}</div>
+    <div class="join-order"><span>跟班訂單 <b>${orders} 單</b></span>${moves}</div></div>
+    <p class="join-note">${note}</p>`;
+  $('#tlJoinMode').textContent=mode;
+  $('#tlJoinPreview').hidden=false;$('#tlJoinCancel').focus();
+}
 const joinRef=()=>fbState.connected&&fbCfg.auto?fbState.ref:null;
 $('#tlJoin').onclick=()=>{
   resetJoinPreview();
   try{
     const stored=joinGuard(),p=joinPlan(db,tlId);
     joinPreview={stored,from:p.source.id,to:p.dest.id,ref:joinRef()};
-    const from=workDay(p.source),row=(k,v)=>`<div class="vrow"><span>${k}</span> <b>${v}</b></div>`;
-    $('#tlJoinDetails').innerHTML=
-      row('上一班',joinSpan(p.a))+row('本段',joinSpan(p.b))+
-      row('中間離線',fmtDur(p.gap)+'（唔計工時）')+
-      row('本段班日',from===p.day?fmtDateTw(p.day)+'（不變）':fmtDateTw(from)+' → '+fmtDateTw(p.day))+
-      row('接駁後','1 班 · '+p.parts+' 段')+
-      `<div class="stats-row"><span class="chip">⏱ 上線 <b class="mono">${fmtDur(p.on)}</b></span>
-      <span class="chip">☕ 休息 <b class="mono">${fmtDur(p.br)}</b></span>
-      <span class="chip">⏳ 等單 <b class="mono">${fmtDur(p.wt)}</b></span>
-      <span class="chip">📦 <b class="mono">${p.orders}</b> 單</span>
-      <span class="chip">💰 <b class="money">${fmtM(p.money)}</b></span></div>
-      <p class="dim" style="font-size:12px">只計跟班訂單${p.moves.length?`，其中 ${p.moves.length} 筆會跟去上一個班日`:''}。獨立指定班日、未連結訂單及銀行入帳不變。${
-        joinRef()?'確認後會核對並同步到目前連線的雲端。':'確認後只儲存在本機。'}</p>`;
-    $('#tlJoinPreview').hidden=false;$('#tlJoinCancel').focus();
+    showJoinCard({stops:[joinStop('上一班','接駁後班日',p.day,p.a),joinStop('本段','原班日',workDay(p.source),p.b)],
+      gap:joinRoad(fmtDur(p.gap),'中間離線<br>不計工時'),bar:joinBar(p.members),title:'接駁後',count:'1 班 · '+p.parts+' 段',on:p.on,br:p.br,wt:p.wt,orders:p.orders,money:p.money,
+      moves:p.moves.length?`<span>其中 <b>${p.moves.length} 筆</b> 會轉至上一班日</span>`:'',
+      note:'手動指定班日、未連結的訂單及銀行入帳不變。',mode:joinRef()?'核對後同步到目前連線的雲端':'僅儲存於本機'});
   }catch(e){resetJoinPreview(e.message);}
 };
 // 解除只行現有「編輯班日」條路：同一套拆駁、搬單同儲存，唔加新資料欄。
@@ -2702,21 +2812,30 @@ $('#tlUnjoin').onclick=()=>{
   resetJoinPreview();
   try{
     const stored=joinGuard(),s=tlTarget(calSel);if(!s?.continuationOf)return;
-    const id=s.id,b=joinBounds(s),day=b?defaultWorkDay(b.start):s.date,stay=day===workDay(s);
-    const later=db.shifts.some(m=>m.continuationOf===id)?'之後接駁的時段亦會分開，班日不變。':'';
-    $('#tlModal').classList.remove('open');
-    askConfirm('解除接駁？這段會變回獨立一班，班日'+(stay?'維持 ':'改回 ')+fmtDateTw(day)+(stay?'。':'，跟班訂單一齊搬。')+later+'實際時間及金額不變。',()=>{
-      if(joinWriting||localStorage.getItem(KEY)!==stored||!db.shifts.some(m=>m.id===id&&m.continuationOf)){toast('班次已改變，請重新核對。','err');return;}
-      openShiftModal(id);
-      if(stay)detachShiftEdges(id);else{$('#smDate').value=day;$('#smDate').onchange();}
-      calSel=day;calCursor=parseKey(day);saveShiftEdit(true);
-    });
+    const b=joinBounds(s),prev=db.shifts.find(m=>m.id===s.continuationOf),day=b?defaultWorkDay(b.start):s.date;
+    const own=db.deliveries.filter(d=>d.shiftId===s.id),back=own.filter(d=>!d.workDayManual&&workDay(d)!==day).length;
+    joinPreview={stored,from:s.id,unlink:true,day};
+    showJoinCard({unlink:true,stops:[joinStop('上一班','班日不變',prev?workDay(prev):workDay(s),prev&&joinBounds(prev)),joinStop('本段','解除後班日',day,b)],
+      gap:joinRoad('','解除後<br>分開計班'),bar:'',title:'本段',count:'獨立一班',on:num(s.onlineMin),br:num(s.breakMin),wt:num(s.waitMin),
+      orders:own.reduce((n,d)=>n+ordOf(d),0),money:own.reduce((n,d)=>n+num(d.pay)+num(d.tip),0),
+      moves:back?`<span>其中 <b>${back} 筆</b> 會轉回本段班日</span>`:'',
+      note:'實際時間、金額及銀行入帳不變。'+(db.shifts.some(m=>m.continuationOf===s.id)?'之後接駁的時段亦會分開，班日不變。':''),
+      mode:joinRef()?'儲存後照常自動同步':'僅儲存於本機'});
   }catch(e){resetJoinPreview(e.message);}
 };
-$('#tlJoinCancel').onclick=()=>{resetJoinPreview('已取消，沒有更改。');$('#tlJoin').focus()};
+function confirmUnjoin(j){
+  try{
+    if(joinGuard()!==j.stored||!db.shifts.some(m=>m.id===j.from&&m.continuationOf))throw new Error('班次已改變，請重新核對。');
+    resetJoinPreview();$('#tlModal').classList.remove('open');openShiftModal(j.from);
+    if(j.day===$('#smDate').value)detachShiftEdges(j.from);else{$('#smDate').value=j.day;$('#smDate').onchange();}
+    calSel=j.day;calCursor=parseKey(j.day);saveShiftEdit(true);
+  }catch(e){resetJoinPreview(e.message);}
+}
+$('#tlJoinCancel').onclick=()=>{resetJoinPreview('已取消，沒有更改。');$($('#tlJoined').hidden?'#tlJoin':'#tlUnjoin').focus()};
 $('#tlJoinConfirm').onclick=async()=>{
   const j=joinPreview;if(!j)return;
   if(joinWriting)return;
+  if(j.unlink){confirmUnjoin(j);return;}
   const commit=async()=>{
     if(joinPreview!==j||!$('#tlModal').classList.contains('open'))return;
     const check=()=>{

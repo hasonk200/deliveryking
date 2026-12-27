@@ -56,8 +56,7 @@ def run(browser,width,cloud):
     base=content();initial=store()
     p.locator('#tlJoin').click()
     details=p.locator('#tlJoinDetails')
-    md=lambda k:f'{int(k[5:7])}/{int(k[8:])}'
-    for term in [md(D)+' 06:42',md(P)+' 22:00','1 班 · 2 段','上線 8h 43m','休息 2m','等單 10m','2 單','$33.00','離線 12m']:
+    for term in [D+' 06:42',P+' 22:00','1 班 · 2 段','上線 ONLINE8h 43m','休息 BREAK2m','等單 WAIT10m','2 單','$33.00','12m中間離線']:
         expect(details).to_contain_text(term)
     # 12m07s gap rounds to 12 minutes; periods themselves keep their exact timestamps.
     assert store()==initial
@@ -154,8 +153,8 @@ def run(browser,width,cloud):
         p.locator('[data-k="'+D+'"]').first.click();p.locator('#calTl').click()
         p.locator('#tlJoin').click();p.locator('#tlJoinConfirm').click();expect(p.locator('#tlModal')).not_to_be_visible()
         joined=content();p.locator('[data-ctimeline=now]').click();p.locator('#tlUnjoin').click()
-        expect(p.locator('#cMsg')).to_contain_text('改回 '+md(D));p.locator('#cCancel').click();assert content()==joined
-        p.locator('[data-ctimeline=now]').click();p.locator('#tlUnjoin').click();p.locator('#cOk').click()
+        expect(details).to_contain_text('解除後班日 '+D);p.locator('#tlJoinCancel').click();assert content()==joined
+        p.locator('#tlUnjoin').click();p.locator('#tlJoinConfirm').click()
         got=content();assert got['shifts'][1]['workDate']==D and 'continuationOf' not in got['shifts'][1]
         assert [d['workDate'] for d in got['deliveries']]==[d['workDate'] for d in base['deliveries']]
     assert not errors,errors
