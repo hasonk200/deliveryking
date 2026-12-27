@@ -1,5 +1,5 @@
 // RUNLOG Service Worker - 離線優先策略
-const CACHE_NAME = 'runlog-wait-fix-20261226';
+const CACHE_NAME = 'runlog-calendar-fit-20261227';
 const CORE_ASSETS = [
   './',
   './manifest.json',
