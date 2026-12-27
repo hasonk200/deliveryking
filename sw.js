@@ -12,6 +12,7 @@ const CORE_ASSETS = [
 ];
 
 // 安裝時快取核心檔案
+// Refresh the offline shell when the shift-continuation UI ships; retain the existing cache namespace.
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())

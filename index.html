@@ -1236,6 +1236,16 @@ body{overflow-x:hidden}
   <div class="modal" style="max-width:560px;max-height:88vh;overflow-y:auto">
     <h2>✂️ 時間軸編輯 · <span id="tlDate"></span></h2>
     <div class="stats-row" id="tlSummary"></div>
+    <div id="tlJoinBox" style="margin:8px 0 14px">
+      <button type="button" class="btn btn-ghost btn-sm" id="tlJoin">↩ 接駁上一班</button>
+      <div id="tlJoinStatus" class="tl-hint" role="status" aria-live="polite"></div>
+      <div id="tlJoinPreview" hidden style="margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:10px">
+        <strong>核對接駁資料</strong>
+        <div id="tlJoinDetails" style="white-space:pre-line;margin:8px 0"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="tlJoinCancel">唔接駁</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tlJoinConfirm">確認接駁</button>
+      </div>
+    </div>
     <label>上線時段（可多段）</label>
     <div class="tl-hint" id="tlHint"></div>
     <div id="tlOnRows" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -1258,6 +1268,7 @@ body{overflow-x:hidden}
   </div>
 </div>
 
+<dialog id="tlJoinBusy" aria-label="正在安全接駁" style="color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px"><p role="status">正在核對雲端並接駁，請稍候…</p></dialog>
 <dialog id="dkDayPicker" aria-label="選擇所屬班日"><header><button class="icon-btn" type="button" id="dkPrev" aria-label="上個月">‹</button><strong id="dkMonth" aria-live="polite"></strong><button class="icon-btn" type="button" id="dkNext" aria-label="下個月">›</button></header><div id="dkDayGrid" role="group" aria-labelledby="dkMonth"></div><footer><button type="button" class="fchip" id="dkDefault">跟開工日</button><button type="button" class="fchip" id="dkClose">取消</button></footer></dialog>
 
 <!-- ── 只匯入班日：保留原始 RUNLOG 記錄 ── -->
@@ -2178,7 +2189,8 @@ function openShiftModal(id){
   $('#shiftModal').classList.add('open');
 }
 $('#smCancel').onclick=()=>{$('#shiftModal').classList.remove('open');smId=null};
-$('#smSave').onclick=()=>{
+$('#smSave').onclick=()=>saveShiftEdit();
+function saveShiftEdit(detach=false){
   const s=db.shifts.find(x=>x.id===smId);if(!s)return;
   const newDate=$('#smDate').value;
   if(!validDay(newDate)){toast('請填有效班日','err');return}
@@ -2187,6 +2199,16 @@ $('#smSave').onclick=()=>{
   const wtMin=Math.max(0,Math.round(num($('#smWtM').value)));
   const km=Math.max(0,num($('#smKm').value));
   const note=$('#smNote').value.trim();
+  if(newDate!==workDay(s)&&(s.continuationOf||db.shifts.some(x=>x.continuationOf===s.id))){
+    if(!detach){
+      const before=JSON.stringify(db),saved=localStorage.getItem(KEY);
+      askConfirm('只改這個原始時段的班日？它與前後時段的接駁會解除；其他時段不搬動。',()=>{
+        if(smId!==s.id||newDate!==$('#smDate').value||before!==JSON.stringify(db)||saved!==localStorage.getItem(KEY)){toast('班次已改變，請重新核對。','err');return;}
+        saveShiftEdit(true);
+      });return;
+    }
+    detachShiftEdges(s.id);
+  }
   if(newDate!==workDay(s)){
     // Group by label at read time: two shifts may share a work day, never merge their raw records.
     const chosen=new Set($$('#smCandidates input:checked').map(el=>el.dataset.link));
@@ -2206,7 +2228,7 @@ $('#smSave').onclick=()=>{
 $('#smDel').onclick=()=>{
   const s=db.shifts.find(x=>x.id===smId);if(!s)return;
   askConfirm(`刪除 ${fmtDateTw(s.date)} 的班次紀錄？`,()=>{
-    db.shifts=db.shifts.filter(x=>x.id!==s.id);
+    detachShiftEdges(s.id);db.shifts=db.shifts.filter(x=>x.id!==s.id);
     save();$('#shiftModal').classList.remove('open');smId=null;renderAll();toast('班次已刪除');
   });
 };
@@ -2224,6 +2246,7 @@ $$('.overlay').forEach(o=>o.addEventListener('click',e=>{
 }));
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    if($('#tlJoinBusy').open){e.preventDefault();return;}
     $$('.overlay').forEach(o=>o.classList.remove('open'));editId=null;smId=null;payId=null;
     if(fbCancelCb){const c=fbCancelCb;fbCancelCb=null;setTimeout(c,50)}
   }
@@ -2370,7 +2393,12 @@ function renderCalDay(){
       txt+=`</div>`;
     }
     const group=shiftRows(k);
-    if(group.length>1)txt+='<div>'+group.map((m,i)=>`<button class="btn btn-ghost btn-sm" data-ceditshift="${esc(m.id)}">✎ ${group.length>1?i+1+' · ':''}編輯班日</button> <button class="btn btn-ghost btn-sm" data-ctimeline="${esc(m.id)}">時段${group.length>1?' '+(i+1):''}</button>`).join(' ')+'</div>';
+    if(group.length>1){
+      const families=logicalShiftFamilies(group);
+      txt+='<div>'+families.map(f=>'<div style="padding-top:6px">'+(f.length>1?
+        '<b>↩ 已接駁 · 1 班，'+f.length+' 段</b> <span class="tiny">上線 '+fmtDur(f.reduce((n,m)=>n+num(m.onlineMin),0))+' · 不計離線空檔</span><br>':'')+
+        f.map(m=>{const i=group.indexOf(m)+1;return `<button class="btn btn-ghost btn-sm" data-ceditshift="${esc(m.id)}">✎ ${i} · 編輯班日</button> <button class="btn btn-ghost btn-sm" data-ctimeline="${esc(m.id)}">時段 ${i}</button>`}).join(' ')+'</div>').join('')+'</div>';
+    }
     $('#calDayShift').innerHTML=txt;
   } else {
     $('#calDayShift').textContent='當天沒有班次紀錄';
@@ -2446,7 +2474,11 @@ function openTlModal(id=null){
   const br=tlSegs(r&&r.breakSegs),wt=tlSegs(r&&r.waitSegs);
   [...br.map(g=>({g,t:'br'})),...wt.map(g=>({g,t:'wt'}))].forEach(x=>addTlPause(x.g.s,x.g.e,x.t,x.g));
   $('#tlHint').textContent='每段按實際日期填寫；結束日期留空時，較早的收工鐘點代表翌日。無實際日期的舊記錄會保留原鐘點。';
-  updateTlSummary();$('#tlModal').classList.add('open');
+  updateTlSummary();resetJoinPreview();
+  $('#tlJoinBox').hidden=!r;
+  $('#tlJoin').disabled=!!r?.continuationOf;
+  if(r?.continuationOf)$('#tlJoinStatus').textContent='此段已接駁，原始開工及收工時間保留。';
+  joinDraftOnOpen=joinDraftKey();$('#tlModal').classList.add('open');
 }
 function tlRow(container,s,e,t,old){
   const d=document.createElement('div');d.className='tlrow'+(t?' p':'');d.original=old||null;
@@ -2509,7 +2541,7 @@ $('#tlSave').onclick=()=>{
   }
   if(!t.hasOn&&!t.pause.length){
     if(r0){askConfirm('時間軸全空了，要刪除 '+fmtDateTw(k)+' 的班次紀錄嗎？',()=>{
-      db.shifts=db.shifts.filter(s=>s.id!==r0.id);save();
+      detachShiftEdges(r0.id);db.shifts=db.shifts.filter(s=>s.id!==r0.id);save();
       $('#tlModal').classList.remove('open');renderAll();renderCal();toast('已刪除 '+fmtDateTw(k)+' 的班次');});}
     else $('#tlModal').classList.remove('open');
     return;
@@ -2529,6 +2561,145 @@ $('#tlSave').onclick=()=>{
   }
   save();$('#tlModal').classList.remove('open');renderAll();renderCal();
   toast('時間軸已更新 ✂️ 跑單 '+fmtDur(Math.max(0,t.onT-t.brT-t.wtT)),'ok');
+};
+/* A continuation is a reporting relationship, not a destructive concatenation.
+   Amounts, live-session IDs, source-specific evidence and original civil times stay on their rows. */
+let joinPreview=null,joinDraftOnOpen='',joinWriting=false;
+$('#tlJoinBusy').oncancel=e=>e.preventDefault();
+function detachShiftEdges(id){for(const m of db.shifts)if(m.id===id||m.continuationOf===id)delete m.continuationOf;}
+const joinDraftKey=()=>JSON.stringify([...document.querySelectorAll('#tlOnRows .tlrow,#tlPauseRows .tlrow')].map(row=>[...row.querySelectorAll('input,select')].map(el=>el.value)));
+function resetJoinPreview(message=''){
+  joinPreview=null;$('#tlJoinPreview').hidden=true;$('#tlJoinStatus').textContent=message;
+}
+function logicalShiftFamilies(rows){
+  const byId=new Map(rows.map(s=>[s.id,s])),families=new Map();
+  for(const row of rows){
+    let root=row;const seen=new Set();
+    while(root.continuationOf&&byId.has(root.continuationOf)&&!seen.has(root.id)){
+      seen.add(root.id); root=byId.get(root.continuationOf);
+    }
+    const key=seen.has(root.id)?row:root;
+    if(!families.has(key))families.set(key,[]);
+    families.get(key).push(row);
+  }
+  return [...families.values()].map(f=>f.sort((a,b)=>(a.segs?.[0]?.startTs||0)-(b.segs?.[0]?.startTs||0)));
+}
+function joinBounds(r){
+  if(!validDay(workDay(r))||!validDay(r.date)||!Array.isArray(r.segs)||!r.segs.length)return null;
+  // Never guess the calendar day or UTC offset of a clock-only legacy segment.
+  const segs=r.segs.map(g=>g&&Number.isSafeInteger(g.startTs)&&Number.isSafeInteger(g.endTs)&&g.startTs<g.endTs?g:null);
+  if(segs.some(x=>!x))return null;
+  segs.sort((a,b)=>a.startTs-b.startTs);
+  if(segs.some((g,i)=>i&&g.startTs<segs[i-1].endTs))return null;
+  return {start:segs[0].startTs,end:segs.at(-1).endTs};
+}
+function joinPlan(data,id){
+  const fail=m=>{throw new Error(m)};
+  if(data.live)fail('請先收工，接駁只用已結束的班次。');
+  const rows=data.shifts,ids=new Set(),source=rows.find(r=>r.id===id);
+  if(!source||!id)fail('找不到此班次。');
+  if(source.continuationOf)fail('此段已接駁，不會重複加入。');
+  if(rows.some(r=>r.continuationOf===id))fail('此班已有接駁段，不能另接到其他班。');
+  const b=joinBounds(source);
+  if(!b)fail('本段缺少完整實際起訖時間或時段重疊；不會推測舊記錄。');
+  const min=b.start-REST_WINDOW;
+  const possible=[],unplaced=[];
+  for(const r of rows){
+    if(!r.id||ids.has(r.id))fail('班次 ID 不明或重複，不能安全接駁。');
+    ids.add(r.id);if(r===source)continue;
+    const a=joinBounds(r);
+    if(!a){unplaced.push(r);continue;}
+    if(a.start<b.end&&a.end>b.start)fail('本段與其他班次重疊，不能自動判斷上一班。');
+    if(a.end<=b.start&&a.end>=min)possible.push({r,a});
+  }
+  possible.sort((x,y)=>y.a.end-x.a.end);
+  const p=possible[0];
+  if(!p)fail('之前 12 小時內沒有可核對的已收工班次。');
+  if(possible.slice(1).some(x=>x.a.end>p.a.start||x.a.end===p.a.end))fail('上一班時段有重疊或多個配對，未接駁。');
+  // An undated shift could be the true predecessor. Old clock-only night shifts may end the following day.
+  if(unplaced.some(r=>!validDay(r.date)||(r.date<=dk(new Date(b.end))&&dayAfter(r.date)>=dk(new Date(p.a.start)))))
+    fail('附近有未能定位的班次；請核對實際時段，未接駁。');
+  const dest=p.r,day=workDay(dest),family=logicalShiftFamilies(rows.filter(r=>workDay(r)===day)).find(f=>f.includes(dest));
+  const all=[...family,source],memberIds=new Set(all.map(r=>r.id));
+  const orders=data.deliveries.filter(d=>memberIds.has(d.shiftId)&&(!d.workDayManual||workDay(d)===day));
+  const moves=data.deliveries.filter(d=>d.shiftId===id&&!d.workDayManual&&workDay(d)!==day);
+  const n=field=>all.reduce((sum,r)=>sum+num(r[field]),0);
+  return {source,dest,day,b,a:p.a,moves,parts:all.length,gap:(b.start-p.a.end)/60000,on:n('onlineMin'),br:n('breakMin'),wt:n('waitMin'),
+    orders:orders.reduce((n,d)=>n+ordOf(d),0),money:orders.reduce((n,d)=>n+num(d.pay)+num(d.tip),0)};
+}
+function joinGuard(){
+  if(fbConnecting||fbPushing||(fbState.connected&&fbTimer))throw new Error('雲端正在同步，請待同步完成再接駁。');
+  if(tlWaitOnly||joinDraftKey()!==joinDraftOnOpen)throw new Error('時間軸有未儲存修改；請先儲存或取消，再接駁。');
+  if(wfStamp(tlTarget(calSel))!==tlOpenedStamp)throw new Error('班次已更新，請重新開啟時間軸。');
+  const stored=localStorage.getItem(KEY);
+  if(!stored||JSON.stringify(hydrateDB(JSON.parse(stored)))!==JSON.stringify(db))throw new Error('本機紀錄已更新，請重新整理再預覽。');
+  return stored;
+}
+const joinClock=ts=>dk(new Date(ts))+' '+fmtTime(ts);
+const joinRef=()=>fbState.connected&&fbCfg.auto?fbState.ref:null;
+$('#tlJoin').onclick=()=>{
+  resetJoinPreview();
+  try{
+    const stored=joinGuard(),p=joinPlan(db,tlId);
+    joinPreview={stored,from:p.source.id,to:p.dest.id,ref:joinRef()};
+    $('#tlJoinDetails').textContent=[
+      '本段：'+joinClock(p.b.start)+' → '+joinClock(p.b.end)+'（原班日 '+workDay(p.source)+'）',
+      '上一班：'+joinClock(p.a.start)+' → '+joinClock(p.a.end)+'（接駁後班日 '+p.day+'）',
+      '接駁後 1 班 · '+p.parts+' 段 · 上線 '+fmtDur(p.on)+' · 休息 '+fmtDur(p.br)+' · 等單 '+fmtDur(p.wt),
+      '只計跟班訂單：'+p.orders+' 單 · '+fmtM(p.money)+'。其中 '+p.moves.length+' 筆會跟去上一個班日。',
+      '中間離線 '+fmtDur(p.gap)+'，唔計工時。獨立指定班日、未連結訂單及銀行入帳不變。',
+      joinRef()?'確認後會核對並同步到目前連線的雲端。':'確認後只儲存在本機。'
+    ].join('\n');
+    $('#tlJoinPreview').hidden=false;$('#tlJoinCancel').focus();
+  }catch(e){resetJoinPreview(e.message);}
+};
+$('#tlJoinCancel').onclick=()=>{resetJoinPreview('已取消，沒有更改。');$('#tlJoin').focus()};
+$('#tlJoinConfirm').onclick=async()=>{
+  const j=joinPreview;if(!j)return;
+  if(joinWriting)return;
+  const commit=async()=>{
+    if(joinPreview!==j||!$('#tlModal').classList.contains('open'))return;
+    const check=()=>{
+      if(joinPreview!==j||joinGuard()!==j.stored||joinRef()!==j.ref)
+        throw new Error('資料或同步連線已改變，請重新預覽。');
+    };
+    check();
+    const p=joinPlan(db,j.from);if(p.dest.id!==j.to)throw new Error('上一班已變更，請重新預覽。');
+    const next={...db,shifts:db.shifts.map(r=>r.id===j.from?{...r,continuationOf:j.to,workDate:p.day,workDayManual:true}:r),
+      deliveries:db.deliveries.map(d=>d.shiftId===j.from&&!d.workDayManual&&workDay(d)!==p.day?{...d,workDate:p.day}:d)};
+    const model=computeAchievementStats(next);
+    if(!historyAdd('接駁上一班前自動備份',db))throw new Error('未能備份，原有紀錄未改。');
+    if(j.ref){
+      // The normal sync path uses getDoc/setDoc; it must NOT be used here.
+      // Compare the snapshot on every transaction attempt. Firestore retries
+      // only the compare-and-set, never the backup or the local save.
+      const base=syncComparable(db),payload=JSON.stringify({...next,live:null,achievementLedger:model.ledger});
+      $('#tlJoinBusy').showModal();
+      try{
+        await fbState.fs.runTransaction(j.ref.firestore,async tx=>{
+          check();
+          const snap=await tx.get(j.ref),raw=snap.exists()&&snap.data()?.json;
+          if(!raw||syncComparable(JSON.parse(raw))!==base)throw new Error('雲端資料與預覽不同，未接駁。請核對並重新同步。');
+          check();tx.set(j.ref,{json:payload,ts:Date.now(),device:DEVICE_ID},{merge:true});
+        });
+      }catch(err){
+        // A concurrent device, offline transaction or permission error must never fall back to overwriting.
+        if(!String(err.message).includes('預覽'))throw new Error('雲端未確認接駁：'+(err.code||err.message)+'。本機未寫入，請先核對同步狀態。');
+        throw err;
+      }
+      try{check();writeAchievementSnapshot(next,{model});}catch(_){
+        // Server commit succeeded. Preserve any independent local edits; do not auto-push them.
+        fbDisconnect(true);throw new Error('雲端已接駁，但本機已變更或未能儲存。已中斷同步；請先備份本機，再重新連線核對，勿重複接駁。');
+      }
+    }else writeAchievementSnapshot(next,{model});
+    resetJoinPreview();$('#tlModal').classList.remove('open');calSel=p.day;calCursor=parseKey(p.day);
+    renderAll();toast('已接駁至 '+p.day+' 班。原有時段保留，空檔不計工時。','ok');
+  };
+  try{
+    if(!navigator.locks)throw new Error('此瀏覽器不支援安全寫入鎖，沒有更改。請使用 HTTPS 網頁。');
+    joinWriting=true;
+    await navigator.locks.request(KEY+':join-previous',commit);
+  }catch(e){resetJoinPreview(e.message);}finally{joinWriting=false;if($('#tlJoinBusy').open)$('#tlJoinBusy').close();}
 };
 /* Wait-fix v1: input is a full list of HH:MM pairs, not a database backup.
    Everything through wfPlan is read-only. Never pass imported records or
@@ -2847,6 +3018,7 @@ function keepLegacyLabels(incoming,local){
       row.workDate=old.workDate;
       if(group==='shifts'){
         if(old.workDayManual!==undefined)row.workDayManual=old.workDayManual;
+        if(old.continuationOf&&incoming.shifts.some(p=>p.id===old.continuationOf)&&sameClockSegs(old.segs,row.segs))row.continuationOf=old.continuationOf;
         if(sameClockSegs(old.segs,row.segs)){
           if(old.workDateSource&&old.workDateEvidence){row.workDateSource=old.workDateSource;row.workDateEvidence=old.workDateEvidence;}
           if(Number.isFinite(old.closedAt)&&row.segs.some(g=>g.endTs===old.closedAt))row.closedAt=old.closedAt;
@@ -3039,7 +3211,7 @@ async function fbSignOut(){
     fbStatus('登出失敗：'+(e.message||e),'err');
   }
 }
-function fbSchedulePush(){if(ACHV_PREVIEW||!fbState.connected||!fbCfg.auto)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>fbPush(true),800)}
+function fbSchedulePush(){if(ACHV_PREVIEW||!fbState.connected||!fbCfg.auto)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>{fbTimer=null;fbPush(true)},800)}
 function summarizeSyncSide(data){
   const shifts=Array.isArray(data&&data.shifts)?data.shifts:[];
   const deliveries=Array.isArray(data&&data.deliveries)?data.deliveries:[];
@@ -3213,7 +3385,7 @@ async function fbConnect(manual=false){
   finally{fbConnecting=false;}
 }
 
-function fbDisconnect(silent=false){clearTimeout(fbTimer);if(fbState.unsub){fbState.unsub();fbState.unsub=null}
+function fbDisconnect(silent=false){clearTimeout(fbTimer);fbTimer=null;if(fbState.unsub){fbState.unsub();fbState.unsub=null}
   fbState.connected=false;fbState.ref=null;fbStatus(fbState.user?'未連線':'未登入（請先 Google 登入）','');if(!silent)toast('已中斷 Firebase 連線')}
 
 $('#fbDocKey').value=fbCfg.docKey;$('#fbAuto').checked=fbCfg.auto;
@@ -3330,7 +3502,7 @@ function fbApply(json,notify){try{const d=JSON.parse(json);
   writeAchievementSnapshot(incoming); // revalidate without upload, per-badge popups or echo loops
   renderAll();if(notify)toast('已從雲端更新 ☁','ok');return true;}catch(e){toast('雲端資料解析或儲存失敗','err');return false;}}
 
-async function fbPush(silent){if(ACHV_PREVIEW||!fbState.connected||!fbState.ref)return false;
+async function fbPush(silent){if(ACHV_PREVIEW||joinWriting||!fbState.connected||!fbState.ref)return false;
   if(fbPushing){fbSchedulePush();return false;}fbPushing=true;
   fbStatus('上傳中…','busy');
   try{const ref=fbState.ref,fs=fbState.fs;
