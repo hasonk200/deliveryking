@@ -1,5 +1,5 @@
 // RUNLOG Service Worker - 離線優先策略
-const CACHE_NAME = 'runlog-join-look-20261228';
+const CACHE_NAME = 'runlog-night-road-20261228';
 const CORE_ASSETS = [
   './',
   './manifest.json',

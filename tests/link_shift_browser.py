@@ -102,7 +102,7 @@ def run(browser,width,cloud):
     p.locator('#tlJoinConfirm').click()
     expect(p.locator('#tlModal')).not_to_be_visible()
     expect(p.locator('#calDayTitle')).to_contain_text('/'.join([P[:4],str(int(P[5:7])),str(int(P[8:10]))]))
-    expect(p.locator('#calDayShift')).to_contain_text('1 班，2 段')
+    expect(p.locator('#calDayShift')).to_contain_text('1 班 · 2 段')
     expect(p.locator('#calDayStats')).to_contain_text('$33.00')
     after=content();want=deepcopy(base)
     if cloud:
