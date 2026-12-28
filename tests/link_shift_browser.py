@@ -56,7 +56,7 @@ def run(browser,width,cloud):
     base=content();initial=store()
     p.locator('#tlJoin').click()
     details=p.locator('#tlJoinDetails')
-    for term in [D+' 06:42',P+' 22:00','1 班 · 2 段','上線 8h 43m','休息 2m','等單 10m','2 單','$33.00','離線 12m']:
+    for term in [D+' 06:42',P+' 22:00','1 班 · 2 段','上線 ONLINE8h 43m','休息 BREAK2m','等單 WAIT10m','2 單','$33.00','12m中間離線']:
         expect(details).to_contain_text(term)
     # 12m07s gap rounds to 12 minutes; periods themselves keep their exact timestamps.
     assert store()==initial
@@ -112,6 +112,7 @@ def run(browser,width,cloud):
     want['deliveries'][1]['workDate']=P
     assert {k:v for k,v in want.items() if k!='achievementLedger'}=={k:v for k,v in after.items() if k!='achievementLedger'}
     p.locator('[data-ctimeline=now]').click();expect(p.locator('#tlJoin')).to_be_disabled()
+    expect(p.locator('#tlJoin')).to_be_hidden();expect(p.locator('#tlUnjoin')).to_be_visible()
     # Planner rejects ambiguous records, including ones that might be the most recent,
     # while a same-day continuation and a third segment joining a chain both remain valid.
     cases=p.evaluate("""(raw)=>{
@@ -147,6 +148,29 @@ def run(browser,width,cloud):
     p.locator('#cCancel').click();assert content()==after
     p.locator('#smSave').click();p.locator('#cOk').click()
     assert content()['shifts'][1]['workDate']==D and 'continuationOf' not in content()['shifts'][1]
+    # 解除接駁 is the same edit in one step: join again, cancel once, then unlink.
+    if not cloud:
+        p.locator('[data-k="'+D+'"]').first.click();p.locator('#calTl').click()
+        p.locator('#tlJoin').click();p.locator('#tlJoinConfirm').click();expect(p.locator('#tlModal')).not_to_be_visible()
+        joined=content();p.locator('[data-ctimeline=now]').click();p.locator('#tlUnjoin').click()
+        expect(details).to_contain_text('解除後班日 '+D);p.locator('#tlJoinCancel').click();assert content()==joined
+        p.locator('#tlUnjoin').click();p.locator('#tlJoinConfirm').click()
+        p.locator('.join-undo button').click();assert {k:v for k,v in content().items() if k!='achievementLedger'}=={k:v for k,v in joined.items() if k!='achievementLedger'}
+        p.locator('[data-ctimeline=now]').click();p.locator('#tlUnjoin').click();p.locator('#tlJoinConfirm').click()
+        got=content();assert got['shifts'][1]['workDate']==D and 'continuationOf' not in got['shifts'][1]
+        assert [d['workDate'] for d in got['deliveries']]==[d['workDate'] for d in base['deliveries']]
+        # The linked card unlinks one named segment directly; cancelling returns to the calendar.
+        p.locator('[data-k="'+D+'"]').first.click();p.locator('#calTl').click();p.locator('#tlJoin').click();p.locator('#tlJoinConfirm').click()
+        expect(p.locator('#tlModal')).not_to_be_visible();joined=content();cut=p.locator('[data-cunlink]');expect(cut).to_have_count(1)
+        cut.click();expect(details).to_contain_text('解除後班日 '+D);p.locator('#tlJoinCancel').click()
+        expect(p.locator('#tlModal')).not_to_be_visible();expect(cut).to_be_focused();assert content()==joined
+        cut.click();p.locator('#tlJoinConfirm').click();assert 'continuationOf' not in content()['shifts'][1]
+        # 收工 offers the link only when joinPlan accepts it, and never writes by itself.
+        p.locator('.nav-btn[data-view=dash]').click();expect(p.locator('#joinNudge')).to_be_hidden()
+        before=content();p.evaluate("joinNudge='now';renderAll()");expect(p.locator('#joinNudge')).to_be_visible();assert content()==before
+        p.locator('#joinNudgeGo').click();expect(p.locator('#tlJoinPreview')).to_be_visible();p.locator('#tlJoinCancel').click();assert content()==before
+        p.locator('#joinNudgeNo').click();expect(p.locator('#joinNudge')).to_be_hidden()
+        p.evaluate("joinNudge='prev';renderAll()");expect(p.locator('#joinNudge')).to_be_hidden()
     assert not errors,errors
     print(f'PASS {width}px cloud={cloud}: real calendar / preview / cancel / dirty draft / stale tab / sync guard / {P} → {D} / totals / immutable rows / duplicate / 10 planner guards.')
     ctx.close()
