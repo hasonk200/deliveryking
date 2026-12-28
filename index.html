@@ -549,37 +549,50 @@ body{overflow-x:hidden}
 .join-scene>.join-sky{display:block;width:100%;height:100%}
 .join-scene .join-rider{position:absolute;right:8px;bottom:4px;width:67px;height:64px}
 .join-off{position:absolute;bottom:35px;transform:translateX(-50%);padding:0 9px;border-radius:99px;background:#132e3d;color:#fff;font-size:12px;font-weight:700;line-height:21px;white-space:nowrap}
-.join-route-in{padding:13px 18px 12px}
-.join-route-head,.join-leg-lab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.join-route-head{margin-bottom:12px}
-.join-route-head strong{font-size:14px}.join-route-head-count{margin-left:auto;font-weight:700;color:var(--dim)}
-.join-head-btn{display:inline-flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line2)!important;background:var(--panel)!important;font:600 12.5px/1 'Barlow','Noto Sans TC',sans-serif;color:var(--text)!important;white-space:nowrap}
-.join-route .en{font:700 12px/1.3 var(--disp);letter-spacing:1.6px;color:var(--dim)}
-.join-legs{display:flex}
-.join-leg{position:relative;flex:1 1 0;min-width:0;padding:0 20px;border-left:1px dashed var(--line2)}
+.join-route-in{padding:16px 20px 14px}
+.join-route-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.join-route-head strong{font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--dim)}
+.join-route-head-count{margin-left:auto;display:inline-flex;align-items:center;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--soft);font:700 11.5px/1 var(--mono);font-variant-numeric:tabular-nums lining-nums;color:var(--dim)}
+.join-head-btn{display:inline-flex;align-items:center;gap:5px;padding:0 12px;border:1px solid var(--line2)!important;background:transparent!important;font:700 13px/1 var(--body);color:var(--text)!important;white-space:nowrap}
+.join-route .en{font:700 12px/1.3 var(--disp);letter-spacing:2px;color:var(--faint)}
+.join-legs{display:flex;align-items:stretch}
+.join-leg{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px;padding:2px 20px;border-left:1px dashed var(--line2)}
 .join-leg:first-child{padding-left:0;border-left:0}
-.join-leg-lab{font-weight:700;color:var(--dim)}
-.join-route button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;border-radius:9px;min-height:44px}
-.join-route button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
-.join-when{display:flex;align-items:center;gap:9px;margin:0 -8px;padding:0 8px;font:800 32px/1 var(--disp);letter-spacing:.4px;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
-.join-when svg{flex:none;color:var(--dim)}.join-when .go{width:12px;height:12px;margin-left:-2px}
-.join-leg-sum{color:var(--dim)}
-.join-leg-act{position:absolute;right:8px;top:-13px;display:flex}.join-leg:last-child .join-leg-act{right:-10px}
-.join-leg-act button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;padding:0 10px;font:500 13px/1 'Barlow','Noto Sans TC',sans-serif;color:var(--dim);white-space:nowrap}
-.join-leg-act .join-miniicon{width:15px;height:15px}
-@media(hover:hover){.join-route button:hover{background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--text)}.join-leg-act button:hover{color:var(--text)}}
-.join-rest{margin-top:12px;padding-top:9px;border-top:1px dashed var(--line2);color:var(--dim)}
+.join-leg:last-child{padding-right:0}
+.join-leg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.join-leg-lab{display:inline-flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:1.2px;color:var(--dim)}
+.join-leg-lab em{font-style:normal;font:700 12px/1 var(--disp);letter-spacing:1.6px;color:var(--faint)}
+.join-leg-date{font:500 11.5px/1 var(--mono);font-variant-numeric:tabular-nums lining-nums;letter-spacing:0;color:var(--dim)}
+.join-leg-main{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.join-leg-dur{font:800 32px/1.05 var(--disp);letter-spacing:-.5px;color:var(--text);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.join-route button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;border-radius:9px;min-height:44px;transition:background .2s,border-color .2s,color .2s,transform .2s var(--ease)}
+.join-route button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.join-when{display:inline-flex;align-items:center;gap:7px;padding:0 12px;border:1px solid var(--line)!important;background:var(--ink)!important;font:700 13.5px/1 var(--mono);letter-spacing:-.2px;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
+.join-when-sep{color:var(--dim);font-weight:500}
+.join-when .go{width:12px;height:12px;flex:none;color:var(--dim);margin-left:1px}
+.join-leg-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dotted var(--hair);font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums lining-nums}
+.join-leg-sum .money{font:700 13px/1 var(--mono);color:var(--sun2)}
+:root[data-theme="dark"] .join-leg-sum .money{color:var(--sun)}
+.join-leg-act{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.join-leg-act button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;padding:0 10px;border:1px solid var(--line2)!important;background:transparent!important;font:600 12.5px/1 var(--body);color:var(--dim);white-space:nowrap}
+.join-leg-act button.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 42%,transparent)!important}
+.join-leg-act .join-miniicon{width:14px;height:14px}
+@media(hover:hover){
+  .join-when:hover{border-color:var(--teal)!important;transform:translateY(-1px)}
+  .join-head-btn:hover,.join-leg-act button:hover{background:var(--soft)!important;color:var(--text)}
+  .join-leg-act button.danger:hover{background:color-mix(in srgb,var(--red) 10%,transparent)!important;color:var(--red)}
+}
+.join-rest{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line2);color:var(--dim)}
 .join-rest-meta{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums lining-nums}
 .join-rest-meta b{color:var(--text)}
 .join-rest .shift-timeline{margin-top:6px}
 .join-route.stack .join-legs{display:block}
-.join-route.stack .join-leg{padding:10px 0 2px;border-left:0;border-top:1px dashed var(--line2);margin-top:10px}
+.join-route.stack .join-leg{padding:12px 0 2px;border-left:0;border-top:1px dashed var(--line2);margin-top:12px}
 .join-route.stack .join-leg:first-child{padding-top:0;border-top:0;margin-top:0}
-.join-route.stack .join-leg-act,.join-route.stack .join-leg:last-child .join-leg-act{right:-10px;top:auto;bottom:-10px}
 .join-route.slim .join-scene{height:96px}
 .join-route.slim .join-scene .join-rider{right:4px;width:57px;height:55px}
-.join-route.slim .join-route-in{padding:12px 14px 11px}
-.join-route.lone .join-route-in{padding:11px 14px 8px}
+.join-route.slim .join-route-in{padding:14px 14px 12px}
+.join-route.lone .join-route-in{padding:12px 14px 10px}
 /* 雲端狀態：頂欄粒掣轉色轉圖示；應該連住但斷咗，頂欄下面先出提醒條。唔閃。 */
 #fbPill svg,.cloud-bar svg{flex:none;width:17px;height:17px}
 #fbPill[data-cloud=ok] svg{color:var(--ue)}
@@ -3152,11 +3165,20 @@ function joinRoute(f,group,k,linked,i){
   if(!i)joinShown=[];joinShown.push(f);
   const legs=f.map(m=>{
     const no=group.indexOf(m)+1,b=joinBounds(m),time=segText(m)||'紀錄',own=db.deliveries.filter(d=>d.shiftId===m.id&&workDay(d)===k);
-    const when=b?fmtTime(b.start)+JOIN_ARROW+fmtTime(b.end):time,min=num(m.onlineMin);
-    return `<div class="join-leg"><div class="join-leg-lab"><span>第 ${no} 段</span><span class="en">${dayShort(b?dk(new Date(b.start)):m.date)}</span></div>
-      <button type="button" class="join-when" data-ctimeline="${esc(m.id)}" aria-label="第 ${no} 段：${time}，查看或編輯時間軸">${when}${JOIN_GO}</button>
-      <div class="join-leg-sum"><b>${fmtDur(min)}</b>${own.length?` · ${own.reduce((n,d)=>n+ordOf(d),0)} 單 · <b>${fmtM(own.reduce((n,d)=>n+num(d.pay)+num(d.tip),0))}</b>`:''}${b&&m.segs.length>1?`<br>${time}`:''}</div>
-      <div class="join-leg-act"><button type="button" data-ceditshift="${esc(m.id)}" aria-label="編輯第 ${no} 段的班日">${JOIN_ICON.pen}班日</button>${m.continuationOf?`<button type="button" data-cunlink="${esc(m.id)}" aria-label="解除第 ${no} 段的接駁：${time}">${JOIN_ICON.cut}解除</button>`:''}</div></div>`;
+    const when=b?`${fmtTime(b.start)}<span class="join-when-sep" aria-hidden="true">→</span>${fmtTime(b.end)}`:time,min=num(m.onlineMin);
+    const ordCount=own.reduce((n,d)=>n+ordOf(d),0),ordMoney=own.reduce((n,d)=>n+num(d.pay)+num(d.tip),0);
+    const subMeta=(own.length||b&&m.segs.length>1)?`<div class="join-leg-sum">${own.length?`<span>${ordCount} 單</span><b class="money">${fmtM(ordMoney)}</b>`:''}${b&&m.segs.length>1?`<span class="mono">${time}</span>`:''}</div>`:'';
+    return `<div class="join-leg">
+      <div class="join-leg-top">
+        <div class="join-leg-lab"><em>LEG ${no}</em><span>第 ${no} 段</span><span class="join-leg-date">${dayShort(b?dk(new Date(b.start)):m.date)}</span></div>
+        <div class="join-leg-act"><button type="button" data-ceditshift="${esc(m.id)}" aria-label="編輯第 ${no} 段的班日">${JOIN_ICON.pen}班日</button>${m.continuationOf?`<button type="button" class="danger" data-cunlink="${esc(m.id)}" aria-label="解除第 ${no} 段的接駁：${time}">${JOIN_ICON.cut}解除</button>`:''}</div>
+      </div>
+      <div class="join-leg-main">
+        <span class="join-leg-dur">${fmtDur(min)}</span>
+        <button type="button" class="join-when" data-ctimeline="${esc(m.id)}" aria-label="第 ${no} 段：${time}，查看或編輯時間軸">${when}${JOIN_GO}</button>
+      </div>
+      ${subMeta}
+    </div>`;
   }).join('');
   const total=key=>f.reduce((n,m)=>n+num(m[key]),0),segsOf=key=>f.flatMap(m=>m[key]||[]).filter(g=>g?.s);
   const onSegs=segsOf('segs'),brSegs=segsOf('breakSegs'),wtSegs=segsOf('waitSegs'),brMin=total('breakMin'),wtMin=total('waitMin');
