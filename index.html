@@ -562,6 +562,21 @@ body{overflow-x:hidden}
 .join-route.slim .join-scene .join-rider{right:4px;width:57px;height:55px}
 .join-route.slim .join-route-in{padding:12px 14px 11px}
 .join-route.lone .join-route-in{padding:11px 14px 8px}
+/* 雲端狀態：頂欄粒掣轉色轉圖示；應該連住但斷咗，頂欄下面先出提醒條。唔閃。 */
+#fbPill svg,.cloud-bar svg{flex:none;width:17px;height:17px}
+#fbPill[data-cloud=ok] svg{color:var(--ue)}
+#fbPill[data-cloud=busy] svg{color:var(--sun2)}
+#fbPill:is([data-cloud=off],[data-cloud=net],[data-cloud=err]){color:color-mix(in srgb,var(--red) 80%,var(--text));border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 9%,var(--panel));font-weight:700}
+#fbPill:is([data-cloud=net],[data-cloud=err]){border-color:var(--red)}
+.cloud-bar{position:relative;z-index:2;display:flex;align-items:center;gap:12px;max-width:1180px;margin:12px auto;width:calc(100% - 52px);padding:12px 8px 10px 14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));border-radius:12px;background:var(--panel);color:var(--text)}
+.cloud-bar[hidden]{display:none}
+.cloud-bar::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--red)}
+.cloud-mark{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:9px;color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--red) 35%,var(--line))}
+.cloud-say{flex:1;min-width:0;font-size:13px;line-height:1.4;color:var(--dim)}.cloud-say strong{display:block;font-size:15px;color:var(--text)}
+.cloud-bar .btn{min-height:44px;white-space:nowrap}
+.cloud-x{flex:none;width:44px;height:44px;border:0;border-radius:9px;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center}
+.cloud-x:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+@media(max-width:980px){.cloud-bar{width:calc(100% - 32px)}}
 /* 收工提示：同核對卡一樣嘅頂線、連結標記同時間格，但細張過佢 */
 .join-nudge{--join-cyan:color-mix(in srgb,var(--teal) 65%,var(--text));position:relative;z-index:1;overflow:hidden;margin:0 0 16px;padding:13px 12px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text)}
 .join-nudge[hidden]{display:none}
@@ -751,13 +766,14 @@ body{overflow-x:hidden}
     <div class="top-date" id="topDate">—</div>
     <div class="top-right">
       <div class="pill"><span class="dot" id="topDot"></span><span id="topPillTxt">離線</span><span class="mono" id="topPillTime"></span></div>
-      <button class="pill" id="fbPill" title="Firebase 同步狀態">☁ 未連線</button>
+      <button class="pill" id="fbPill" title="Firebase 同步狀態">未連線</button>
       <button class="pill" id="themeBtn" title="切換日光／夜間模式">🌙</button>
       <button class="pill" id="installBtn" style="display:none;cursor:pointer" title="安裝到桌面">📱 安裝 App</button>
       <button class="btn btn-ghost btn-sm" id="btnDayEntry">📅 當日快記</button>
       <button class="btn btn-primary btn-sm" id="btnQuickAdd">＋ 記一單</button>
     </div>
   </header>
+  <div class="cloud-bar" id="cloudBar" hidden></div>
 
 <div class="city-strip" aria-hidden="true">
 <div class="scene-copy"><div class="scene-eyebrow">RUNLOG / CITY IN MOTION</div><strong>每一程，都算數。</strong><p>穿過城市，記下今天的努力。</p></div><span class="scene-tag">TORONTO · ON THE MOVE</span>
@@ -3489,10 +3505,63 @@ function fbUpdateAuthUI(){
     if(so)so.style.display='none';
   }
 }
-function fbStatus(msg,state){const s=$('#fbStatus'),d=$('#fbDot'),p=$('#fbPill');
+// ── 雲端狀態顯示：只讀同步狀態，唔參與同步 ──
+const CLOUD_ART={ok:'m8.8 13.8 2.3 2.2 4.1-4.2',busy:'M12 16.5v-5m-2.2 2 2.2-2.2 2.2 2.2',off:'M4 4l16 16',net:'M4 4l16 16',err:'M12 10.4v3.4m0 2.7v.01'};
+const cloudArt=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.9 9.6 4.75 4.75 0 0 1 17.2 19z"/><path d="${CLOUD_ART[k]}"/></svg>`;
+const CLOUD_NAME={ok:'已連線',busy:'同步中',off:'未連線',net:'無網絡',err:'同步出錯'};
+let cloudLast={msg:'',state:''},cloudWas='',cloudTimer=null,cloudHush='',fbListenErr=false;
+function cloudNow(){
+  if(navigator.onLine===false)return 'net';
+  if(cloudLast.state==='busy')return 'busy';
+  if(cloudLast.state==='err'||(fbState.connected&&fbListenErr))return 'err';
+  return cloudLast.state==='ok'?'ok':'off';
+}
+function drawCloudPill(k,msg){
+  const p=$('#fbPill');p.dataset.cloud=k;p.innerHTML=cloudArt(k)+CLOUD_NAME[k];
+  p.title='雲端同步：'+(msg||CLOUD_NAME[k]);p.setAttribute('aria-label',p.title+'，按一下開設定');
+}
+function drawCloudBar(k,signedOut){
+  const box=$('#cloudBar'),kind=k+(signedOut?'-login':'');
+  if(!k||cloudHush===kind){box.hidden=true;box.replaceChildren();return;}
+  const [title,say,go]=k==='net'?['無網絡','新紀錄先存喺呢部機，未上雲端。','']:
+    signedOut?['未登入 Google','新紀錄先存喺呢部機，未上雲端。','去登入']:
+    [k==='err'?'雲端同步出錯':'雲端未連線','新紀錄先存喺呢部機，未上雲端。','重連'];
+  box.innerHTML=`<span class="cloud-mark">${cloudArt(k)}</span><div class="cloud-say" role="status"><strong>${title}</strong>${say}</div>${
+    go?`<button type="button" class="btn btn-ghost btn-sm" id="cloudGo">${go}</button>`:''}<button type="button" class="cloud-x" id="cloudHide" aria-label="收起提醒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  box.hidden=false;
+  $('#cloudHide').onclick=()=>{cloudHush=kind;drawCloudBar(k,signedOut);};
+  if(go)$('#cloudGo').onclick=cloudRetry;
+}
+// 重連行返現有「開啟同步」條路：先比對雲端，唔同就問你用邊份，唔會自動蓋過任何一邊。
+async function cloudRetry(){
+  if(ACHV_PREVIEW)return;
+  if(fbState.authReady&&!fbState.user){fbSignIn();return;}
+  if(fbConnecting||fbPushing){toast('正在處理同步，請稍候');return;}
+  if(fbState.connected)fbDisconnect(true);
+  await fbConnect(true);
+}
+function renderCloud(){
+  if(ACHV_PREVIEW)return;
+  const k=cloudNow();drawCloudPill(k,cloudLast.msg);clearTimeout(cloudTimer);
+  if(k==='busy')return;
+  if(k==='ok'){
+    cloudWas='ok';cloudHush='';drawCloudBar('');
+    if(fbState.connected&&!fbCfg.linked){fbCfg.linked=true;saveFb();} // 淨係呢部機嘅設定：開過同步，斷咗先要提
+    return;
+  }
+  // 重連途中會一閃而過「未連線」，等一陣仲係咁先出聲。
+  cloudTimer=setTimeout(()=>{
+    if(cloudNow()!==k)return;
+    const signedOut=k!=='net'&&fbState.authReady&&!fbState.user,want=!!(fbCfg.linked&&fbCfg.auto);
+    if(cloudWas==='ok'&&fbCfg.linked)toast(k==='net'?'無網絡，紀錄先存喺呢部機':signedOut?'Google 已登出，雲端同步停咗':k==='err'?'雲端同步出錯，紀錄先存喺呢部機':'雲端已斷線，紀錄先存喺呢部機','err');
+    cloudWas=k;drawCloudBar(want?k:'',signedOut);
+  },900);
+}
+window.addEventListener('online',renderCloud);window.addEventListener('offline',renderCloud);
+function fbStatus(msg,state){const s=$('#fbStatus'),d=$('#fbDot');
   if(s)s.textContent=msg;
   if(d)d.className='dot'+(state==='ok'?' on':state==='busy'?' br':state==='err'?' err':'');
-  if(p)p.textContent=state==='ok'?'☁ 已連線':state==='busy'?'☁ 同步中…':state==='err'?'☁ 錯誤':'☁ 未連線'}
+  cloudLast={msg,state};renderCloud()}
 async function loadFbLib(){if(ACHV_PREVIEW)throw new Error('本機預覽不連接 Firebase');if(fbLib)return fbLib;
   fbStatus('載入 Firebase 套件…','busy');
   const [app,fs,auth]=await Promise.all([
@@ -3556,7 +3625,7 @@ async function fbSignIn(){
 }
 async function fbSignOut(){
   if(ACHV_PREVIEW)return;
-  fbDisconnect(true);
+  fbCfg.linked=false;saveFb();fbDisconnect(true);
   try{
     if(fbState.auth){
       const {auth}=await loadFbLib();
@@ -3642,10 +3711,13 @@ async function ensureFbRef(){
 }
 function attachFbListener(){
   if(fbState.unsub){fbState.unsub();fbState.unsub=null;}
+  fbListenErr=false;
   if(fbState.connected&&fbCfg.auto&&fbState.fs&&fbState.ref){
     fbState.unsub=fbState.fs.onSnapshot(fbState.ref,s=>{
       const d=s.data();
       if(d&&d.device!==DEVICE_ID&&d.json)fbApply(d.json,true);
+    },e=>{ // Firestore 會停止監聽；以前冇人知，而家照實話出錯
+      fbListenErr=true;fbStatus('即時同步中斷：'+(e.message||e),'err');
     });
   }
 }
@@ -3744,14 +3816,14 @@ async function fbConnect(manual=false){
   finally{fbConnecting=false;}
 }
 
-function fbDisconnect(silent=false){clearTimeout(fbTimer);fbTimer=null;if(fbState.unsub){fbState.unsub();fbState.unsub=null}
+function fbDisconnect(silent=false){if(!silent){fbCfg.linked=false;saveFb();}clearTimeout(fbTimer);fbTimer=null;if(fbState.unsub){fbState.unsub();fbState.unsub=null}
   fbState.connected=false;fbState.ref=null;fbStatus(fbState.user?'未連線':'未登入（請先 Google 登入）','');if(!silent)toast('已中斷 Firebase 連線')}
 
 $('#fbDocKey').value=fbCfg.docKey;$('#fbAuto').checked=fbCfg.auto;
 $('#fbPill').onclick=()=>switchView('set');
 $('#fbSignIn').onclick=fbSignIn;
 $('#fbSignOut').onclick=fbSignOut;
-$('#fbAuto').onchange=()=>{fbCfg.auto=$('#fbAuto').checked;saveFb();if(fbState.connected)attachFbListener();};
+$('#fbAuto').onchange=()=>{fbCfg.auto=$('#fbAuto').checked;saveFb();if(fbState.connected)attachFbListener();renderCloud();};
 $('#fbSaveCfg').onclick=()=>{fbCfg.docKey=$('#fbDocKey').value.trim()||'main';fbCfg.auto=$('#fbAuto').checked;saveFb();toast('同步設定已儲存 ✓','ok');
   if(fbState.connected){fbDisconnect(true);fbConnect(true)}};
 $('#fbConnect').onclick=()=>fbConnect(true);
