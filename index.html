@@ -450,6 +450,22 @@ body{overflow-x:hidden}
 .tl-hint{font-size:11.5px;color:var(--faint);margin-bottom:8px;line-height:1.5}
 /* Shift continuation: the work-day card and timeline share RUNLOG's native palette and type. */
 .tl-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#tlSingleWrap[hidden],#tlFamilyWrap[hidden]{display:none}
+#tlFamilyLegs{display:flex;flex-direction:column}
+.tl-leg{padding:12px 14px 11px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px}
+.tl-leg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line2)}
+.tl-leg-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--teal) 38%,var(--line))}
+.tl-leg-day{font:700 12px var(--mono);font-variant-numeric:tabular-nums lining-nums;color:var(--dim)}
+.tl-leg-stat{margin-left:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums lining-nums}
+.tl-leg-stat b{font-family:var(--mono);font-weight:700;color:var(--text)}
+.tl-leg-sub{display:block;font-size:11.5px;font-weight:600;letter-spacing:1px;color:var(--dim);margin:9px 0 5px}
+.tl-leg-sub:first-of-type{margin-top:0}
+.tl-leg-rows{display:flex;flex-direction:column;gap:6px}
+.tl-leg-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tl-leg-actions .btn{min-height:44px}
+.tl-leg-gap{display:flex;align-items:center;gap:8px;margin:9px 0;font:700 12px var(--mono);font-variant-numeric:tabular-nums lining-nums;color:var(--dim)}
+.tl-leg-gap::before,.tl-leg-gap::after{content:'';flex:1;border-top:2px dashed color-mix(in srgb,var(--teal) 45%,var(--line))}
+.tl-leg-gap.err{color:var(--red)}.tl-leg-gap.err::before,.tl-leg-gap.err::after{border-top-color:var(--red)}
 #tlJoinBox{margin:0 0 14px}
 #tlJoinBox .btn,.tl-actions .btn{min-height:44px}
 .tl-actions .btn[hidden],.join-linked[hidden]{display:none}
@@ -534,9 +550,10 @@ body{overflow-x:hidden}
 .join-scene .join-rider{position:absolute;right:8px;bottom:4px;width:67px;height:64px}
 .join-off{position:absolute;bottom:35px;transform:translateX(-50%);padding:0 9px;border-radius:99px;background:#132e3d;color:#fff;font-size:12px;font-weight:700;line-height:21px;white-space:nowrap}
 .join-route-in{padding:13px 18px 12px}
-.join-route-head,.join-leg-lab{display:flex;align-items:center;gap:8px}
+.join-route-head,.join-leg-lab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .join-route-head{margin-bottom:12px}
-.join-route-head strong{font-size:14px}.join-route-head>span:last-child{margin-left:auto;font-weight:700;color:var(--dim)}
+.join-route-head strong{font-size:14px}.join-route-head-count{margin-left:auto;font-weight:700;color:var(--dim)}
+.join-head-btn{display:inline-flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line2)!important;background:var(--panel)!important;font:600 12.5px/1 'Barlow','Noto Sans TC',sans-serif;color:var(--text)!important;white-space:nowrap}
 .join-route .en{font:700 12px/1.3 var(--disp);letter-spacing:1.6px;color:var(--dim)}
 .join-legs{display:flex}
 .join-leg{position:relative;flex:1 1 0;min-width:0;padding:0 20px;border-left:1px dashed var(--line2)}
@@ -551,9 +568,10 @@ body{overflow-x:hidden}
 .join-leg-act button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;padding:0 10px;font:500 13px/1 'Barlow','Noto Sans TC',sans-serif;color:var(--dim);white-space:nowrap}
 .join-leg-act .join-miniicon{width:15px;height:15px}
 @media(hover:hover){.join-route button:hover{background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--text)}.join-leg-act button:hover{color:var(--text)}}
-.join-rest{display:flex;flex-wrap:wrap;gap:3px 20px;margin-top:12px;padding-top:9px;border-top:1px dashed var(--line2);color:var(--dim)}
-.join-rest i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--k)}
-.join-rest span{overflow-wrap:anywhere}
+.join-rest{margin-top:12px;padding-top:9px;border-top:1px dashed var(--line2);color:var(--dim)}
+.join-rest-meta{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums lining-nums}
+.join-rest-meta b{color:var(--text)}
+.join-rest .shift-timeline{margin-top:6px}
 .join-route.stack .join-legs{display:block}
 .join-route.stack .join-leg{padding:10px 0 2px;border-left:0;border-top:1px dashed var(--line2);margin-top:10px}
 .join-route.stack .join-leg:first-child{padding-top:0;border-top:0;margin-top:0}
@@ -608,6 +626,11 @@ body{overflow-x:hidden}
   #calDayStats.linked:not(.all) .extra{display:none}#calDayStats.linked:not(.all) #calMoreStats{display:inline-flex}
   .join-stat:nth-child(odd){padding-left:0}.join-stat:nth-child(even){border-right:0;padding-right:0}
   .join-family.join-linked{padding:8px 8px 8px 9px}.join-linked .join-family-sub{display:none}
+  .tl-leg{padding:10px 9px 9px}
+  .tl-leg .tlrow.p{grid-template-columns:1fr 1fr;gap:5px 6px;padding-bottom:6px;border-bottom:1px solid var(--hair)}
+  .tl-leg .tlrow.p:last-child{padding-bottom:0;border-bottom:0}
+  .tl-leg .tlrow.p select{grid-column:1}
+  .tl-leg .tlrow.p .tl-del{justify-self:end}
 }
 @media(max-width:390px){
 }
@@ -1410,36 +1433,42 @@ body{overflow-x:hidden}
   <div class="modal" style="max-width:560px;max-height:88vh;overflow-y:auto">
     <h2>✂️ 時間軸編輯 · <span id="tlDate"></span></h2>
     <div class="stats-row" id="tlSummary"></div>
-    <label>上線時段（可多段）</label>
-    <div class="tl-hint" id="tlHint"></div>
-    <div id="tlOnRows" style="display:flex;flex-direction:column;gap:6px"></div>
-    <div class="tl-actions">
-      <button class="btn btn-ghost btn-sm" id="tlAddOn">＋ 加上線時段</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="tlJoin"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11"/></svg><span id="tlJoinLabel">接駁上一班</span></button>
-    </div>
-    <div id="tlJoinBox">
-      <div id="tlJoined" class="join-family join-linked" hidden>
-        <div class="join-family-head"><span class="join-family-badge"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11"/></svg>已接駁</span><strong id="tlJoinedTo"></strong><span class="join-family-sub">原始時段保留</span>
-          <button type="button" class="btn btn-danger btn-sm" id="tlUnjoin"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 7 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11M4 4l3 3m10 10 3 3"/></svg>解除接駁</button></div>
+    <div id="tlSingleWrap">
+      <label>上線時段（可多段）</label>
+      <div class="tl-hint" id="tlHint"></div>
+      <div id="tlOnRows" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="tl-actions">
+        <button class="btn btn-ghost btn-sm" id="tlAddOn">＋ 加上線時段</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="tlJoin"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11"/></svg><span id="tlJoinLabel">接駁上一班</span></button>
       </div>
-      <div id="tlJoinStatus" class="tl-hint" role="status" aria-live="polite"></div>
-      <section id="tlJoinPreview" class="join-review" aria-labelledby="tlJoinHeading" hidden>
-        <header class="join-head"><span class="join-symbol" id="tlJoinSymbol" aria-hidden="true"></span>
-          <div><span class="join-kicker" aria-hidden="true">SHIFT LINK</span><h3 class="join-title" id="tlJoinHeading">核對接駁資料</h3></div>
-          <span class="join-preview-badge">預覽</span>
-        </header>
-        <div id="tlJoinDetails" class="join-body"></div>
-        <footer class="join-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="tlJoinCancel">取消</button>
-          <button type="button" class="btn btn-primary btn-sm" id="tlJoinConfirm">確認接駁</button>
-        </footer>
-      </section>
+      <div id="tlJoinBox">
+        <div id="tlJoined" class="join-family join-linked" hidden>
+          <div class="join-family-head"><span class="join-family-badge"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11"/></svg>已接駁</span><strong id="tlJoinedTo"></strong><span class="join-family-sub">原始時段保留</span>
+            <button type="button" class="btn btn-danger btn-sm" id="tlUnjoin"><svg class="join-miniicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 7 2.6-2.6a4.25 4.25 0 0 1 6 6L17 13m-4 4-2.6 2.6a4.25 4.25 0 0 1-6-6L7 11M4 4l3 3m10 10 3 3"/></svg>解除接駁</button></div>
+        </div>
+        <div id="tlJoinStatus" class="tl-hint" role="status" aria-live="polite"></div>
+        <section id="tlJoinPreview" class="join-review" aria-labelledby="tlJoinHeading" hidden>
+          <header class="join-head"><span class="join-symbol" id="tlJoinSymbol" aria-hidden="true"></span>
+            <div><span class="join-kicker" aria-hidden="true">SHIFT LINK</span><h3 class="join-title" id="tlJoinHeading">核對接駁資料</h3></div>
+            <span class="join-preview-badge">預覽</span>
+          </header>
+          <div id="tlJoinDetails" class="join-body"></div>
+          <footer class="join-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="tlJoinCancel">取消</button>
+            <button type="button" class="btn btn-primary btn-sm" id="tlJoinConfirm">確認接駁</button>
+          </footer>
+        </section>
+      </div>
+      <label>休息／等單時段（🗑 刪除＝那段變回跑單）</label>
+      <div id="tlPauseRows" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-ghost btn-sm" id="tlAddBr">＋ ☕ 休息</button>
+        <button class="btn btn-ghost btn-sm" id="tlAddWt">＋ ⏳ 等單</button>
+      </div>
     </div>
-    <label>休息／等單時段（🗑 刪除＝那段變回跑單）</label>
-    <div id="tlPauseRows" style="display:flex;flex-direction:column;gap:6px"></div>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="btn btn-ghost btn-sm" id="tlAddBr">＋ ☕ 休息</button>
-      <button class="btn btn-ghost btn-sm" id="tlAddWt">＋ ⏳ 等單</button>
+    <div id="tlFamilyWrap" hidden>
+      <div class="tl-hint" id="tlFamilyHint"></div>
+      <div id="tlFamilyLegs"></div>
     </div>
     <div style="margin-top:8px">
       <button type="button" class="btn btn-ghost btn-sm" id="tlImport">⬆ 匯入等單修正</button>
@@ -2611,6 +2640,7 @@ function renderCalDay(){
 
 $('#calGrid').addEventListener('click',e=>{const c=e.target.closest('.cal-cell');if(!c)return;calSel=c.dataset.k;renderCal()});
 $('#calDayShift').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.ceditshift)openShiftModal(b.dataset.ceditshift);if(b?.dataset.ctimeline)openTlModal(b.dataset.ctimeline);
+  if(b?.dataset.cfamilytl)openTlModal(null,b.dataset.cfamilytl.split(',').filter(Boolean));
   if(b?.dataset.cunlink){openTlModal(b.dataset.cunlink);joinFrom='day';$('#tlUnjoin').click();}};
 $('#calDayList').addEventListener('click',e=>{const b=e.target.closest('[data-cedit]');if(!b)return;
   const d=db.deliveries.find(x=>x.id===b.dataset.cedit);if(d)openDlModal(d)});
@@ -2625,8 +2655,9 @@ const tlOk=v=>/^\d{1,2}:\d{2}$/.test(String(v||''));
 const tlDur=(s,e)=>{let d=tlMin(e)-tlMin(s);if(d<0)d+=1440;return d}; /* 跨日（19:30→04:00）自動 +24h */
 const tlSegs=a=>Array.isArray(a)?a.filter(g=>tlOk(g.s)&&tlOk(g.e)):[];
 
-let tlId=null,tlFileGeneration=0,tlOpenedStamp=null,tlWaitOnly=false;
+let tlId=null,tlFamilyIds=null,tlFileGeneration=0,tlOpenedStamp=null,tlWaitOnly=false;
 const tlTarget=k=>tlId?db.shifts.find(s=>s.id===tlId):shiftRec(k);
+const tlTargets=k=>tlFamilyIds?tlFamilyIds.map(id=>db.shifts.find(s=>s.id===id)):[tlTarget(k)];
 const segM=g=>Number.isFinite(g.startTs)&&Number.isFinite(g.endTs)?(g.endTs-g.startTs)/60000:tlDur(g.s,g.e);
 function tlRead(k){
   const on=[],pause=[],breakSegs=[],waitSegs=[];let err=null;
@@ -2654,12 +2685,140 @@ function tlRead(k){
     brT:hasOn?brM:(brRows.length?brM:num(r&&r.breakMin)),
     wtT:hasOn?wtM:(wtRows.length?wtM:num(r&&r.waitMin))};
 }
-function openTlModal(id=null){
+function tlReadLeg(onEls,pauseEls,r,k,label=''){
+  const on=[],pause=[],breakSegs=[],waitSegs=[];let err=null;
+  for(const row of onEls){
+    const val=s=>row.querySelector(s).value,s=val('.tl-s'),e=val('.tl-e'),a=val('.tl-a'),b=val('.tl-b');
+    if(!s&&!e)continue;
+    if(!s||!e||!a){err=label+'請填實際日期、開始及結束時間。';break;}
+    const old=row.original,same=old&&s===old.s&&e===old.e&&a===row.baseDay&&b===(old.endDate||'');
+    const firstOn=on[0],startDay=!same&&!old&&firstOn&&tlMin(s)<tlMin(firstOn.s)?dayAfter(firstOn.startDate||a):a;
+    const g=same?old:localRange(startDay,s,e,'');
+    if(!g){err=label+'時段無效，請檢查日期及鐘點。';break;}
+    on.push(g);
+  }
+  const first=on[0],base=first?.startDate||r?.date||k;
+  const crosses=!!(first&&on.some(g=>(g.endDate&&g.endDate>base)||tlMin(g.e)<tlMin(first.s)));
+  if(!err&&on.length>1){
+    for(let i=1;i<on.length;i++){
+      if(Number.isFinite(on[i].startTs)&&Number.isFinite(on[i-1].endTs)&&on[i].startTs<on[i-1].endTs){
+        err=label+'上線時段重疊或次序不清，請檢查鐘點。';break;
+      }
+    }
+  }
+  if(!err){
+    for(const row of pauseEls){
+      const val=s=>row.querySelector(s).value,s=val('.tl-s'),e=val('.tl-e'),a=val('.tl-a'),b=val('.tl-b');
+      if(!s&&!e)continue;
+      if(!s||!e||!a){err=label+'請填實際日期、開始及結束時間。';break;}
+      const old=row.original,same=old&&s===old.s&&e===old.e&&a===row.baseDay&&b===(old.endDate||'');
+      let g;
+      if(same)g=old;
+      else{
+        const startDay=first&&crosses&&tlMin(s)<tlMin(first.s)?dayAfter(base):(first?base:a);
+        g=localRange(startDay,s,e,'');
+      }
+      if(!g){err=label+'時段無效，請檢查日期及鐘點。';break;}
+      const t=val('.tl-type');pause.push({...g,t});(t==='wt'?waitSegs:breakSegs).push(g);
+    }
+  }
+  const startOf=g=>Number.isFinite(g.startTs)?g.startTs:new Date((g.startDate||(first&&tlMin(g.s)<tlMin(first.s)?dayAfter(base):base))+'T'+g.s).getTime();
+  if(!err){
+    const sorted=[...pause].sort((a,b)=>startOf(a)-startOf(b));
+    for(let i=1;i<sorted.length;i++)if(startOf(sorted[i])<startOf(sorted[i-1])+segM(sorted[i-1])*60000){err=label+'休息或等單時段重疊，請檢查實際日期。';break;}
+  }
+  const sum=gs=>Math.round(gs.reduce((a,g)=>a+segM(g),0));
+  const onM=sum(on),brRows=pause.filter(p=>p.t==='br'),wtRows=pause.filter(p=>p.t==='wt');
+  const brM=sum(brRows),wtM=sum(wtRows),hasOn=on.length>0;
+  return {r,on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,breakSegs,waitSegs,startOf,
+    onT:hasOn?onM:num(r&&r.onlineMin),
+    brT:hasOn?brM:(brRows.length?brM:num(r&&r.breakMin)),
+    wtT:hasOn?wtM:(wtRows.length?wtM:num(r&&r.waitMin))};
+}
+function tlReadFamily(k){
+  const targets=tlTargets(k),legEls=$$('#tlFamilyLegs .tl-leg');
+  const legs=[],gaps=[];let err=null;
+  for(let i=0;i<legEls.length;i++){
+    const leg=tlReadLeg([...legEls[i].querySelectorAll('.tl-leg-on .tlrow')],[...legEls[i].querySelectorAll('.tl-leg-pause .tlrow')],targets[i],k,'第 '+(i+1)+' 段：');
+    legs.push(leg);if(!err&&leg.err)err=leg.err;
+  }
+  const spanOf=leg=>{
+    if(!leg.on.length)return null;
+    const ts=leg.on.map(g=>[Number.isFinite(g.startTs)?g.startTs:NaN,Number.isFinite(g.endTs)?g.endTs:NaN]);
+    if(ts.some(([a,b])=>!Number.isFinite(a)||!Number.isFinite(b)))return null;
+    return {start:Math.min(...ts.map(x=>x[0])),end:Math.max(...ts.map(x=>x[1])),first:leg.on[0],last:leg.on.at(-1)};
+  };
+  const spans=legs.map(spanOf);
+  for(let i=1;i<spans.length;i++){
+    const prev=spans[i-1],cur=spans[i];
+    if(prev&&cur){
+      const min=(cur.start-prev.end)/60000;
+      gaps.push({min,from:prev.last.e,to:cur.first.s,overlap:cur.start<prev.end});
+      if(!err&&cur.start<prev.end)err='第 '+i+' 段與第 '+(i+1)+' 段上線時段重疊，請檢查鐘點。';
+    }else gaps.push(null);
+  }
+  if(!err){
+    const allPause=legs.flatMap(leg=>leg.pause.map(p=>({p,start:leg.startOf(p)})));
+    allPause.sort((a,b)=>a.start-b.start);
+    for(let i=1;i<allPause.length;i++){
+      if(allPause[i].start<allPause[i-1].start+segM(allPause[i-1].p)*60000){err='休息或等單時段重疊，請檢查時間。';break;}
+    }
+  }
+  let onT=0,brT=0,wtT=0;
+  legs.forEach((leg,i)=>{
+    const r=targets[i];
+    let o=leg.onT,b=leg.brT,w=leg.wtT;
+    if(tlWaitOnly){o=num(r?.onlineMin??o);b=num(r?.breakMin??b);w+=num(r?.q?.wt);}
+    leg.dispOn=o;leg.dispBr=b;leg.dispWt=w;
+    onT+=o;brT+=b;wtT+=w;
+  });
+  return {targets,legs,gaps,err,onT,brT,wtT};
+}
+function openTlModal(id=null,familyIds=null){
   const k=calSel,records=shiftRows(k);
-  if(!id&&records.length>1){toast('此班日有多個班次，請按下面每段的時間。');return;}
+  let fam=null;
+  if(Array.isArray(familyIds)&&familyIds.length>1){
+    const found=familyIds.map(fid=>db.shifts.find(s=>s.id===fid)).filter(Boolean);
+    if(found.length>1)fam=logicalShiftFamilies(found).flat();
+  }else if(!id&&records.length>1){
+    const families=logicalShiftFamilies(records);
+    if(families.length===1&&families[0].length>1)fam=families[0];
+    else{toast('此班日有多個獨立班次，請按下面各班的時間。');return;}
+  }
+  tlFileGeneration++;tlWaitOnly=false;$('#tlImportStatus').textContent='';resetJoinPreview();joinFrom='';
+  if(fam){
+    tlId=null;tlFamilyIds=fam.map(r=>r.id);tlOpenedStamp=wfFamilyStamp(fam);
+    $('#tlSingleWrap').hidden=true;$('#tlFamilyWrap').hidden=false;
+    $('#tlDate').textContent='班日 '+fmtDateTw(k)+' · 已接駁 '+fam.length+' 段';
+    $('#tlFamilyHint').textContent='一次編輯已接駁的所有班段（儲存時仍分開保留各自紀錄與跟班單；刪除休息／等單＝變回跑單）。';
+    const wrap=$('#tlFamilyLegs');wrap.innerHTML='';
+    fam.forEach((r,i)=>{
+      if(i>0){const gap=document.createElement('div');gap.className='tl-leg-gap';gap.dataset.gapIdx=String(i-1);wrap.append(gap);}
+      const card=document.createElement('section');card.className='tl-leg';card.dataset.legId=r.id;card.dataset.legIdx=String(i);
+      const b=joinBounds(r),dayLab=dayShort(b?dk(new Date(b.start)):r.date);
+      card.innerHTML=`<div class="tl-leg-head"><span class="tl-leg-badge">第 ${i+1} 段</span><span class="tl-leg-day">${esc(dayLab)}</span><span class="tl-leg-stat"></span></div>
+        <span class="tl-leg-sub">上線時段</span><div class="tl-leg-rows tl-leg-on"></div>
+        <span class="tl-leg-sub">休息／等單時段</span><div class="tl-leg-rows tl-leg-pause"></div>
+        <div class="tl-leg-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-leg-add="on">＋ 加上線</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-leg-add="br">＋ ☕ 休息</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-leg-add="wt">＋ ⏳ 等單</button>
+        </div>`;
+      const onBox=card.querySelector('.tl-leg-on'),pauseBox=card.querySelector('.tl-leg-pause');
+      const segs=tlSegs(r.segs);
+      segs.forEach(g=>tlRow(onBox,g.s,g.e,null,g,r.date));
+      if(!segs.length)tlRow(onBox,'','',null,null,r.date);
+      const br=tlSegs(r.breakSegs),wt=tlSegs(r.waitSegs);
+      [...br.map(g=>({g,t:'br'})),...wt.map(g=>({g,t:'wt'}))].forEach(x=>tlRow(pauseBox,x.g.s,x.g.e,x.t,x.g,r.date));
+      wrap.append(card);
+    });
+    updateTlSummary();$('#tlModal').classList.add('open');return;
+  }
+  tlFamilyIds=null;
+  $('#tlSingleWrap').hidden=false;$('#tlFamilyWrap').hidden=true;$('#tlFamilyLegs').innerHTML='';
   tlId=id||(records[0]?.id)||null;
-  const r=tlTarget(k);tlFileGeneration++;tlOpenedStamp=wfStamp(r);tlWaitOnly=false;
-  $('#tlImportStatus').textContent='';$('#tlDate').textContent='班日 '+fmtDateTw(k);
+  const r=tlTarget(k);tlOpenedStamp=wfStamp(r);
+  $('#tlDate').textContent='班日 '+fmtDateTw(k);
   $('#tlOnRows').innerHTML='';$('#tlPauseRows').innerHTML='';
   const segs=tlSegs(r&&r.segs);
   segs.forEach(g=>addTlOn(g.s,g.e,g));
@@ -2667,18 +2826,18 @@ function openTlModal(id=null){
   const br=tlSegs(r&&r.breakSegs),wt=tlSegs(r&&r.waitSegs);
   [...br.map(g=>({g,t:'br'})),...wt.map(g=>({g,t:'wt'}))].forEach(x=>addTlPause(x.g.s,x.g.e,x.t,x.g));
   $('#tlHint').textContent='每段按實際日期填寫；結束日期留空時，較早的收工鐘點代表翌日。無實際日期的舊記錄會保留原鐘點。';
-  updateTlSummary();resetJoinPreview();
+  updateTlSummary();
   const linked=!!r?.continuationOf;
   $('#tlJoinBox').hidden=!r;
   $('#tlJoin').hidden=!r||linked;$('#tlJoin').disabled=linked;$('#tlJoined').hidden=!linked;
   if(linked)$('#tlJoinedTo').textContent=fmtDateTw(workDay(r))+'班';
   let to='';if(r&&!linked)try{const day=parseKey(joinPlan(db,r.id).day);to=' · '+(day.getMonth()+1)+'/'+day.getDate();}catch(_){} // 只係顯示駁去邊班；撳落去會再核對
   $('#tlJoinLabel').textContent='接駁上一班'+to;
-  joinDraftOnOpen=joinDraftKey();joinFrom='';$('#tlModal').classList.add('open');
+  joinDraftOnOpen=joinDraftKey();$('#tlModal').classList.add('open');
 }
-function tlRow(container,s,e,t,old){
+function tlRow(container,s,e,t,old,baseDate=null){
   const d=document.createElement('div');d.className='tlrow'+(t?' p':'');d.original=old||null;
-  d.baseDay=old?.startDate||tlTarget(calSel)?.date||calSel;
+  d.baseDay=old?.startDate||baseDate||tlTarget(calSel)?.date||calSel;
   const start=document.createElement('div'),end=document.createElement('div');
   function when(box,cls,date,clock,title){
     box.className='tl-when';
@@ -2692,17 +2851,37 @@ function tlRow(container,s,e,t,old){
 function addTlOn(s,e,old){tlRow('#tlOnRows',s,e,null,old)}
 function addTlPause(s,e,t,old){tlRow('#tlPauseRows',s,e,t,old)}
 function updateTlSummary(){
-  const t=tlRead(calSel);
-  if(tlWaitOnly){
-    // Keep manual aggregates visible; this import replaces timed waits only.
-    const r=tlTarget(calSel);
-    t.onT=num(r?.onlineMin??t.onT);t.brT=num(r?.breakMin??t.brT);t.wtT+=num(r?.q?.wt);
+  let onT,brT,wtT,rows;
+  if(tlFamilyIds){
+    const fam=tlReadFamily(calSel);
+    onT=fam.onT;brT=fam.brT;wtT=fam.wtT;
+    rows=$$('#tlFamilyLegs .tlrow');
+    $$('#tlFamilyLegs .tl-leg').forEach((el,i)=>{
+      const leg=fam.legs[i];if(!leg)return;
+      const run=Math.max(0,leg.dispOn-leg.dispBr-leg.dispWt);
+      el.querySelector('.tl-leg-stat').innerHTML=`上線 <b>${fmtDur(leg.dispOn)}</b> · 跑單 <b>${fmtDur(run)}</b>`;
+    });
+    $$('#tlFamilyLegs .tl-leg-gap').forEach((el,i)=>{
+      const g=fam.gaps[i];
+      if(!g){el.classList.remove('err');el.textContent='離線空檔（不計工時）';return;}
+      el.classList.toggle('err',g.overlap);
+      el.textContent=g.overlap?`⚠️ 第 ${i+1} 段與第 ${i+2} 段重疊`:`離線 ${fmtDur(g.min)}（${g.from} → ${g.to} · 不計工時）`;
+    });
+  }else{
+    const t=tlRead(calSel);
+    if(tlWaitOnly){
+      // Keep manual aggregates visible; this import replaces timed waits only.
+      const r=tlTarget(calSel);
+      t.onT=num(r?.onlineMin??t.onT);t.brT=num(r?.breakMin??t.brT);t.wtT+=num(r?.q?.wt);
+    }
+    onT=t.onT;brT=t.brT;wtT=t.wtT;
+    rows=$$('#tlOnRows .tlrow,#tlPauseRows .tlrow');
   }
-  $('#tlSummary').innerHTML=`<span class="chip">⏱ 上線 <b class="mono">${fmtDur(t.onT)}</b></span>
-    <span class="chip">☕ 休息 <b class="mono">${fmtDur(t.brT)}</b></span>
-    <span class="chip">⏳ 等單 <b class="mono">${fmtDur(t.wtT)}</b></span>
-    <span class="chip" style="color:var(--ue)">🟢 跑單 <b class="mono">${fmtDur(Math.max(0,t.onT-t.brT-t.wtT))}</b></span>`;
-  $$('#tlOnRows .tlrow,#tlPauseRows .tlrow').forEach(row=>{
+  $('#tlSummary').innerHTML=`<span class="chip">⏱ 上線 <b class="mono">${fmtDur(onT)}</b></span>
+    <span class="chip">☕ 休息 <b class="mono">${fmtDur(brT)}</b></span>
+    <span class="chip">⏳ 等單 <b class="mono">${fmtDur(wtT)}</b></span>
+    <span class="chip" style="color:var(--ue)">🟢 跑單 <b class="mono">${fmtDur(Math.max(0,onT-brT-wtT))}</b></span>`;
+  rows.forEach(row=>{
     const s=row.querySelector('.tl-s').value,e=row.querySelector('.tl-e').value;
     row.classList.toggle('xd',!!(s&&e&&tlMin(e)<tlMin(s)));
   });
@@ -2711,14 +2890,63 @@ $('#tlModal').addEventListener('input',updateTlSummary);
 $('#tlModal').addEventListener('change',updateTlSummary);
 $('#tlModal').addEventListener('click',e=>{
   const del=e.target.closest('.tl-del');
-  if(del){del.closest('.tlrow').remove();updateTlSummary()}
+  if(del){del.closest('.tlrow').remove();updateTlSummary();return;}
+  const add=e.target.closest('[data-leg-add]');
+  if(add){
+    const leg=add.closest('.tl-leg'),id=leg?.dataset.legId,r=db.shifts.find(s=>s.id===id);
+    const kind=add.dataset.legAdd,box=leg.querySelector(kind==='on'?'.tl-leg-on':'.tl-leg-pause');
+    tlRow(box,'','',kind==='on'?null:kind,null,r?.date||calSel);
+    updateTlSummary();box.lastElementChild?.querySelector('.tl-s')?.focus();
+  }
 });
 $('#tlAddOn').onclick=()=>{addTlOn('','');updateTlSummary()};
 $('#tlAddBr').onclick=()=>{addTlPause('','','br');updateTlSummary()};
 $('#tlAddWt').onclick=()=>{addTlPause('','','wt');updateTlSummary()};
 $('#tlCancel').onclick=()=>$('#tlModal').classList.remove('open');
 $('#tlSave').onclick=()=>{
-  const k=calSel,t=tlRead(k);
+  const k=calSel;
+  if(tlFamilyIds){
+    const targets=tlTargets(k),fam=tlReadFamily(k);
+    if(tlWaitOnly){
+      try{
+        wfCheckFamilyDraft(targets,fam);
+        const axes=wfFamilyAxes(targets,fam.legs);
+        wfCheckFamilyRanges(fam.legs.map(l=>l.waitSegs),axes);
+        let changed=false;
+        targets.forEach((r,i)=>{
+          const rows=fam.legs[i].waitSegs;
+          if(JSON.stringify(rows)!==JSON.stringify(r.waitSegs||[])){
+            r.waitSegs=rows;r.waitMin=fam.legs[i].wtT+num(r.q?.wt);changed=true;
+          }
+        });
+        if(changed)save();
+        $('#tlModal').classList.remove('open');renderAll();renderCal();toast('等單時段已確認。','ok');
+      }catch(err){wfStatus(err.message,true)}
+      return;
+    }
+    if(targets.some(r=>!r)||wfFamilyStamp(targets)!==tlOpenedStamp){toast('班次已改變，請重新開啟時間軸。','err');return;}
+    if(fam.err){toast(fam.err,'err');return;}
+    const emptyIdx=fam.legs.findIndex(l=>!l.hasOn);
+    if(emptyIdx>=0){toast('第 '+(emptyIdx+1)+' 段至少要有一個上線時段；如需拆開或刪除該段，請先解除接駁。','err');return;}
+    let changed=false;
+    targets.forEach((r,i)=>{
+      const leg=fam.legs[i],br=leg.brRows.map(({t,...p})=>p),wt=leg.wtRows.map(({t,...p})=>p);
+      if(JSON.stringify(leg.on)===JSON.stringify(tlSegs(r.segs))&&
+         JSON.stringify(br)===JSON.stringify(tlSegs(r.breakSegs))&&
+         JSON.stringify(wt)===JSON.stringify(tlSegs(r.waitSegs))&&
+         num(r.onlineMin)===leg.onM&&num(r.breakMin)===leg.brT&&num(r.waitMin)===leg.wtT)return;
+      const q0=r.q||null,kmQ=(q0&&q0.km!=null)?q0.km:num(r.km),noteQ=(q0&&q0.note)||r.note||'';
+      r.segs=leg.on;r.onlineMin=leg.onM;
+      r.breakSegs=br;r.waitSegs=wt;r.breakMin=leg.brT;r.waitMin=leg.wtT;
+      r.q={on:0,br:0,wt:0,km:kmQ,note:noteQ};
+      changed=true;
+    });
+    if(changed)save();
+    $('#tlModal').classList.remove('open');renderAll();renderCal();
+    toast('時間軸已更新 ✂️ 跑單 '+fmtDur(Math.max(0,fam.onT-fam.brT-fam.wtT)),'ok');
+    return;
+  }
+  const t=tlRead(k);
   if(t.err){toast(t.err,'err');return}
   const r0=tlTarget(k);
   if(tlWaitOnly){
@@ -2930,14 +3158,22 @@ function joinRoute(f,group,k,linked,i){
       <div class="join-leg-sum"><b>${fmtDur(min)}</b>${own.length?` · ${own.reduce((n,d)=>n+ordOf(d),0)} 單 · <b>${fmtM(own.reduce((n,d)=>n+num(d.pay)+num(d.tip),0))}</b>`:''}${b&&m.segs.length>1?`<br>${time}`:''}</div>
       <div class="join-leg-act"><button type="button" data-ceditshift="${esc(m.id)}" aria-label="編輯第 ${no} 段的班日">${JOIN_ICON.pen}班日</button>${m.continuationOf?`<button type="button" data-cunlink="${esc(m.id)}" aria-label="解除第 ${no} 段的接駁：${time}">${JOIN_ICON.cut}解除</button>`:''}</div></div>`;
   }).join('');
-  const total=key=>f.reduce((n,m)=>n+num(m[key]),0),times=key=>f.flatMap(m=>m[key]||[]).filter(g=>g?.s).map(g=>esc(g.s)+'–'+esc(g.e)).join('、');
-  const rest=[['等單','waitMin','waitSegs','#4cc9ec'],['休息','breakMin','breakSegs','#f0b429']].filter(([,min])=>total(min)).map(([name,min,segs,c])=>`<span><i style="--k:${c}"></i>${name} <b>${fmtDur(total(min))}</b> ${times(segs)}</span>`);
+  const total=key=>f.reduce((n,m)=>n+num(m[key]),0),segsOf=key=>f.flatMap(m=>m[key]||[]).filter(g=>g?.s);
+  const onSegs=segsOf('segs'),brSegs=segsOf('breakSegs'),wtSegs=segsOf('waitSegs'),brMin=total('breakMin'),wtMin=total('waitMin');
   const km=Math.round(total('km')*100)/100,notes=f.map(m=>m.note).filter(Boolean).map(esc).join('；');
-  if(km)rest.push(`<span><b>${km}</b> km</span>`);if(notes)rest.push(`<span>${notes}</span>`);
+  const onText=onSegs.map(g=>g.e?esc(g.s)+'–'+esc(g.e):esc(g.s)).join('、')||'紀錄';
+  const pauseMeta=`（休息 ${fmtDur(brMin)}${wtMin?' / 等單 '+fmtDur(wtMin):''}${km?' · '+km+'km':''}）`;
+  let restHtml=`<div class="join-rest-meta">班次時段：${onText} ${pauseMeta}${notes?`｜${notes}`:''}</div>`;
+  if(brSegs.length||wtSegs.length){
+    restHtml+=`<div class="shift-timeline">`;
+    if(brSegs.length)restHtml+=`<span style="color:#f0b429;font-weight:600">☕ 休息：</span>`+brSegs.map(g=>`<span class="seg br">${esc(g.s)}–${esc(g.e)}</span>`).join('');
+    if(wtSegs.length)restHtml+=`${brSegs.length?'&nbsp;&nbsp;':''}<span style="color:#4cc9ec;font-weight:600">⏳ 等單：</span>`+wtSegs.map(g=>`<span class="seg wt">${esc(g.s)}–${esc(g.e)}</span>`).join('');
+    restHtml+=`</div>`;
+  }
   const many=f.length>1;
   return `<section class="join-route${many?'':' lone'}" aria-label="${many?'已接駁班次':'獨立班次'}">${many&&f.every(joinBounds)?'<div class="join-scene"></div>':''}
-    <div class="join-route-in">${many?`<div class="join-route-head"><strong>已接駁</strong><span class="en" aria-hidden="true">LINKED SHIFT</span><span>1 班 · ${f.length} 段</span></div>`:''}
-    <div class="join-legs">${legs}</div>${linked&&rest.length?`<div class="join-rest">${rest.join('')}</div>`:''}</div></section>`;
+    <div class="join-route-in">${many?`<div class="join-route-head"><strong>已接駁</strong><span class="en" aria-hidden="true">LINKED SHIFT</span><span class="join-route-head-count">1 班 · ${f.length} 段</span><button type="button" class="join-head-btn" data-cfamilytl="${esc(f.map(m=>m.id).join(','))}" aria-label="一次編輯已接駁 ${f.length} 段的整班時間軸">✂️ 整班時間軸</button></div>`:''}
+    <div class="join-legs">${legs}</div>${linked&&restHtml?`<div class="join-rest">${restHtml}</div>`:''}</div></section>`;
 }
 // 按張卡實際闊度畫，轉直橫向或拉窗都會重畫；一行放唔落就逐段打直排。
 function drawJoinScenes(){
@@ -3084,12 +3320,25 @@ const wfList=a=>Array.isArray(a)&&a.length<=200&&a.every(g=>g&&wfClock(g.s)&&wfC
 const wfKey=g=>g.s+'-'+g.e;
 const wfKeys=(a,ignoreTaps=false)=>a.filter(g=>!ignoreTaps||g.s!==g.e).map(wfKey).sort().join(',');
 const wfStamp=r=>r?JSON.stringify([r.id,r.date,workDay(r),r.segs,r.breakSegs,r.waitSegs,r.onlineMin,r.breakMin,r.waitMin,r.q?.wt]):null;
+const wfFamilyStamp=rows=>Array.isArray(rows)&&rows.length&&rows.every(Boolean)?JSON.stringify(rows.map(wfStamp)):null;
 function wfCheckDraft(r,t){
   if(!r||!t.on.length||wfStamp(r)!==tlOpenedStamp)throw new Error('班次已改變或沒有上線時段，請重新開啟時間軸。');
   if(t.err)throw new Error(t.err);
   if(JSON.stringify(t.on)!==JSON.stringify(tlSegs(r.segs))||
      JSON.stringify(t.breakSegs)!==JSON.stringify(tlSegs(r.breakSegs)))
     throw new Error('畫面有未儲存的上線或休息修改。請先另行處理。');
+}
+function wfCheckFamilyDraft(targets,fam){
+  if(!targets.length||targets.some(r=>!r)||wfFamilyStamp(targets)!==tlOpenedStamp)
+    throw new Error('班次已改變或沒有上線時段，請重新開啟時間軸。');
+  if(fam.err)throw new Error(fam.err);
+  for(let i=0;i<targets.length;i++){
+    const r=targets[i],leg=fam.legs[i];
+    if(!leg||!leg.on.length)throw new Error('班次已改變或沒有上線時段，請重新開啟時間軸。');
+    if(JSON.stringify(leg.on)!==JSON.stringify(tlSegs(r.segs))||
+       JSON.stringify(leg.breakSegs)!==JSON.stringify(tlSegs(r.breakSegs)))
+      throw new Error('畫面有未儲存的上線或休息修改。請先另行處理。');
+  }
 }
 function wfAxes(r,on,br){
   const base=on[0].startDate||r.date,dayOf=v=>tlMin(v)<tlMin(on[0].s)?dayAfter(base):base;
@@ -3107,6 +3356,24 @@ function wfAxes(r,on,br){
   }
   return {dayOf,stamp,bounds,windows,breaks:br.map(bounds)};
 }
+function wfFamilyAxes(targets,legs){
+  const perLeg=legs.map((leg,i)=>wfAxes(targets[i],leg.on,leg.brRows));
+  for(let i=1;i<perLeg.length;i++){
+    const prevEnd=perLeg[i-1].windows.at(-1)[1],curStart=perLeg[i].windows[0][0];
+    if(curStart<prevEnd)throw new Error('上線時段無效、重疊或次序不清。');
+  }
+  const dates=new Set();
+  targets.forEach((r,i)=>{
+    if(validDay(r.date))dates.add(r.date);
+    legs[i].on.forEach(g=>{
+      if(validDay(g.startDate))dates.add(g.startDate);
+      if(validDay(g.endDate))dates.add(g.endDate);
+    });
+  });
+  const firstDate=legs[0].on[0].startDate||targets[0].date;
+  if(validDay(firstDate)){dates.add(firstDate);dates.add(dayAfter(firstDate));}
+  return {perLeg,dates:[...dates].sort(),breaks:perLeg.flatMap(a=>a.breaks)};
+}
 function wfCheckRanges(rows,axes){
   const waits=rows.map(axes.bounds);
   for(const [a,b] of waits)
@@ -3115,15 +3382,80 @@ function wfCheckRanges(rows,axes){
   const ranges=[...axes.breaks,...waits].filter(([s,e])=>e>s).sort((a,b)=>a[0]-b[0]);
   if(ranges.some(([s],i)=>i>0&&s<ranges[i-1][1]))throw new Error('休息或等單時段重疊。');
 }
+function wfCheckFamilyRanges(byLeg,axes){
+  const allWaits=[];
+  byLeg.forEach((rows,i)=>{
+    const ax=axes.perLeg[i];
+    for(const g of rows){
+      const [a,b]=ax.bounds(g);
+      if(!Number.isFinite(a)||!Number.isFinite(b)||a>b||!ax.windows.some(([s,e])=>s<=a&&b<=e))
+        throw new Error('等單不在同一段上線時間內（包括離線空檔）。');
+      allWaits.push([a,b]);
+    }
+  });
+  const ranges=[...axes.breaks,...allWaits].filter(([s,e])=>e>s).sort((a,b)=>a[0]-b[0]);
+  if(ranges.some(([s],i)=>i>0&&s<ranges[i-1][1]))throw new Error('休息或等單時段重疊。');
+}
+function wfPlanFamily(fix,k){
+  const targets=tlTargets(k),fam=tlReadFamily(k);
+  wfCheckFamilyDraft(targets,fam);
+  const first=fam.legs[0].on[0],last=fam.legs.at(-1).on.at(-1);
+  if(first.s!==fix.shift.s||last.e!==fix.shift.e)throw new Error('上線或收工鐘點與修正檔不同。');
+  const allBr=fam.legs.flatMap(l=>l.brRows);
+  if(wfKeys(allBr,true)!==wfKeys(fix.original.breaks,true))throw new Error('休息時段與原稽核不同。');
+  const axes=wfFamilyAxes(targets,fam.legs);
+  const allBefore=fam.legs.flatMap((l,i)=>l.waitSegs.map(g=>({g,i})));
+  if(wfKeys(allBefore.map(x=>x.g),true)===wfKeys(fix.waits)){
+    wfCheckFamilyRanges(fam.legs.map(l=>l.waitSegs),axes);return {done:true,family:true};
+  }
+  if(wfKeys(allBefore.map(x=>x.g),true)!==wfKeys(fix.original.waits,true))throw new Error('等單時段與原稽核不同，請重新稽核。');
+  const edge=(list,key,v,ts,minute)=>list.find(g=>g[key]===v&&Number.isFinite(g[ts])&&g[ts]>=minute&&g[ts]<minute+60000)?.[ts];
+  const byLeg=targets.map(()=>[]);
+  for(const {s,e} of fix.waits){
+    const existing=allBefore.filter(({g})=>g.s===s&&g.e===e);
+    if(existing.length===1){
+      const {g,i}=existing[0],ax=axes.perLeg[i],[a,b]=ax.bounds(g);
+      if(Number.isFinite(a)&&Number.isFinite(b)&&a<=b&&ax.windows.some(([ws,we])=>ws<=a&&b<=we)){
+        byLeg[i].push(g);continue;
+      }
+    }
+    const matches=[];
+    for(let i=0;i<targets.length;i++){
+      const ax=axes.perLeg[i],leg=fam.legs[i],before=leg.waitSegs;
+      const seenTs=new Set();
+      for(const d of axes.dates){
+        const seg=localRange(d,s,e,'');
+        if(!seg)continue;
+        const a=seg.startTs,b=seg.endTs;
+        seg.startTs=edge(before,'s',s,'startTs',a)??edge(leg.pause,'e',s,'endTs',a)??edge(leg.on,'s',s,'startTs',a)??a;
+        seg.endTs=edge(before,'e',e,'endTs',b)??edge(leg.pause,'s',e,'startTs',b)??edge(leg.on,'e',e,'endTs',b)??b;
+        const key=seg.startTs+'-'+seg.endTs;
+        if(seenTs.has(key))continue;seenTs.add(key);
+        if(seg.startTs<seg.endTs&&ax.windows.some(([ws,we])=>ws<=seg.startTs&&seg.endTs<=we)){
+          matches.push({i,seg});
+        }
+      }
+    }
+    if(!matches.length)throw new Error('等單不在同一段上線時間內（包括離線空檔）。');
+    if(matches.length>1)throw new Error('無法唯一對應所屬班段，請逐段編輯。');
+    byLeg[matches[0].i].push(matches[0].seg);
+  }
+  wfCheckFamilyRanges(byLeg,axes);
+  return {family:true,byLeg,total:fix.waits.length};
+}
 function wfPlan(fix,k){
   if(!fix||fix.type!=='runlog-wait-fix'||fix.version!==1)throw new Error('這不是 v1 等單修正檔。');
   if(!validDay(fix.workDate)||!wfList([fix.shift])||!wfList(fix.original?.breaks)||
      !wfList(fix.original?.waits)||!wfList(fix.waits)||fix.waits.some(g=>g.s===g.e))
     throw new Error('修正檔有無效的日期、鐘點或時段清單。');
   if(fix.workDate!==k)throw new Error('這個檔是 '+fix.workDate+' 班，不是目前班日。');
+  if(tlFamilyIds)return wfPlanFamily(fix,k);
   const r=tlTarget(k),t=tlRead(k);wfCheckDraft(r,t);
   const first=t.on[0],last=t.on.at(-1);
-  if(first.s!==fix.shift.s||last.e!==fix.shift.e)throw new Error('上線或收工鐘點與修正檔不同。');
+  if(first.s!==fix.shift.s||last.e!==fix.shift.e){
+    const inLinked=logicalShiftFamilies(shiftRows(k)).some(f=>f.length>1&&f.includes(r));
+    throw new Error(inLinked?'上線或收工鐘點與修正檔不同（此班已接駁，請改按「✂️ 時間軸」或「✂️ 整班時間軸」一次匯入）。':'上線或收工鐘點與修正檔不同。');
+  }
   if(wfKeys(t.brRows,true)!==wfKeys(fix.original.breaks,true))throw new Error('休息時段與原稽核不同。');
   const axes=wfAxes(r,t.on,t.brRows),before=t.waitSegs;
   if(wfKeys(before,true)===wfKeys(fix.waits)){
@@ -3149,18 +3481,31 @@ function wfPlan(fix,k){
 }
 function wfStatus(msg,error=false){$('#tlImportStatus').textContent=msg;toast(msg,error?'err':'ok')}
 let wfPicker=null;
-const wfContext=()=>({ticket:++tlFileGeneration,k:calSel,id:tlId});
+const wfContext=()=>({ticket:++tlFileGeneration,k:calSel,id:tlId,fam:tlFamilyIds?tlFamilyIds.join(','):''});
 $('#tlImport').onclick=()=>{wfPicker=wfContext();$('#tlImportFile').click()};
 $('#tlImportFile').onchange=async e=>{
-  const f=e.target.files[0],{ticket,k,id}=wfPicker||wfContext();
+  const f=e.target.files[0],{ticket,k,id,fam}=wfPicker||wfContext();
   wfPicker=null;e.target.value='';
-  const active=()=>ticket===tlFileGeneration&&k===calSel&&id===tlId&&$('#tlModal').classList.contains('open');
+  const active=()=>ticket===tlFileGeneration&&k===calSel&&id===tlId&&(tlFamilyIds?tlFamilyIds.join(','):'')===fam&&$('#tlModal').classList.contains('open');
   if(!f||!active())return;
   try{
     if(f.size>262144)throw new Error('檔案太大，沒有匯入。');
     const data=await f.text();if(!active())return;
     const plan=wfPlan(JSON.parse(data),k);
     if(plan.done){tlWaitOnly=true;updateTlSummary();wfStatus('這一班已經是修正後的時段。');return}
+    if(plan.family){
+      const targets=tlTargets(k),legEls=$$('#tlFamilyLegs .tl-leg');
+      plan.byLeg.forEach((rows,i)=>{
+        const box=legEls[i]?.querySelector('.tl-leg-pause');if(!box)return;
+        const draft=document.createDocumentFragment();
+        for(const g of rows)tlRow(draft,g.s,g.e,'wt',g,targets[i]?.date||k);
+        for(const d of [...box.querySelectorAll('.tlrow')])if(d.querySelector('.tl-type').value==='wt')d.remove();
+        box.append(draft);
+      });
+      tlWaitOnly=true;updateTlSummary();
+      wfStatus('已預覽 '+plan.total+' 段等單，核對後按「儲存時間軸」；取消不會寫入。');
+      return;
+    }
     const draft=document.createDocumentFragment();
     for(const g of plan.rows)tlRow(draft,g.s,g.e,'wt',g);
     for(const d of $$('#tlPauseRows .tlrow'))if(d.querySelector('.tl-type').value==='wt')d.remove();
