@@ -451,7 +451,7 @@ body{overflow-x:hidden}
 /* Shift continuation: the work-day card and timeline share RUNLOG's native palette and type. */
 .tl-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 #tlJoinBox{margin:0 0 14px}
-#tlJoinBox .btn,.tl-actions .btn,.join-segment button{min-height:44px}
+#tlJoinBox .btn,.tl-actions .btn{min-height:44px}
 .tl-actions .btn[hidden],.join-linked[hidden]{display:none}
 #tlJoin{gap:8px}#tlJoin .join-miniicon{color:var(--teal)}
 #tlJoinStatus:empty{display:none}
@@ -481,11 +481,9 @@ body{overflow-x:hidden}
 .join-stat .val.money{font:700 21px/1.45 var(--mono);color:var(--sun2)}
 :root[data-theme="dark"] .join-stat .val.money{color:var(--sun)}
 .join-bar{position:relative;height:10px;border-radius:99px;overflow:hidden;margin:8px 0 6px}
-.join-bar,.join-key .off::before{background:repeating-linear-gradient(135deg,var(--dim) 0,var(--dim) 2px,transparent 2px,transparent 5px),var(--panel)!important}
+.join-bar{background:repeating-linear-gradient(135deg,var(--dim) 0,var(--dim) 2px,transparent 2px,transparent 5px),var(--panel)!important}
 .join-bar i{position:absolute;top:0;bottom:0;min-width:4px;border-radius:2px;background:var(--ue)}
 .join-bar i.br{background:#f0b429}.join-bar i.wt{background:#4cc9ec}
-.join-key{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--dim)}
-.join-key span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--k)}
 .join-head,.join-actions,.join-family-head,.join-journey-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .join-head{padding:13px 14px 11px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,color-mix(in srgb,var(--sun) 6%,var(--panel)),var(--panel) 70%)}
 .join-symbol{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--sun) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--sun) 45%,var(--line));color:var(--text)}
@@ -507,7 +505,7 @@ body{overflow-x:hidden}
 .join-journey-title .mono{font-size:11px}
 .join-range{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 7px;margin-top:3px}
 .join-stamp{display:inline-flex;align-items:baseline;gap:5px;font:11px var(--mono);color:var(--dim);white-space:nowrap}
-.join-clock,.join-timechip{font:700 16px/1.25 var(--mono);color:var(--join-cyan);background:color-mix(in srgb,var(--teal) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--teal) 38%,var(--line));border-radius:5px;padding:2px 5px}
+.join-clock{font:700 16px/1.25 var(--mono);color:var(--join-cyan);background:color-mix(in srgb,var(--teal) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--teal) 38%,var(--line));border-radius:5px;padding:2px 5px}
 .join-range .join-arrow{font-size:12px;color:var(--dim)}
 .join-gap{margin:0}
 .join-rollup{border-top:1px solid var(--line);padding-top:9px}
@@ -519,7 +517,6 @@ body{overflow-x:hidden}
 .join-actions .btn-danger{border-color:var(--red)}
 .join-linked .btn-danger{white-space:nowrap}
 .join-undo{display:flex;align-items:center;gap:12px}.join-undo .btn{min-height:44px;flex:none}
-#calDayShift:has(.join-family),#calDayShift:has(.join-family) .shift-timeline{color:var(--dim)}
 #calMoreStats{display:none;font-family:inherit;cursor:pointer}
 .join-family{margin:11px 0 8px;padding:10px 12px 4px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
 .join-family-head{font-size:12px;line-height:1.4}
@@ -528,21 +525,43 @@ body{overflow-x:hidden}
 .join-family-head>strong{color:var(--text)}
 .join-family-sub{font-size:11.5px;color:var(--dim)}
 .join-family-sub b{font-family:var(--mono);color:var(--text)}
-.join-segments{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:7px}
-.join-segments:first-child{margin-top:-6px}.join-segments:first-child .join-segment:first-child{border-top-color:transparent}
 .join-family.join-linked{margin:0 0 8px;padding:8px 8px 8px 12px}.join-linked::before{display:none!important}
-.join-segment{min-width:0;display:flex;align-items:center;gap:2px;padding:3px 0;border-top:1px solid var(--line)}
-.join-segment button{display:inline-flex;align-items:center;gap:6px;position:relative;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;border-radius:7px}
-.join-segment button:hover{background:color-mix(in srgb,var(--teal) 6%,var(--panel))}
-.join-segment button:focus-visible{outline:2px solid var(--join-cyan);outline-offset:1px}
-.join-open{min-width:0;flex:1;flex-wrap:wrap;padding:4px 2px}
-.join-index{font:700 11px var(--mono);color:var(--dim)}
-.join-timechip{font-size:14px;text-align:start;overflow-wrap:anywhere}
-.join-edit{padding:4px 5px;font-size:12px!important;color:var(--dim)!important;min-width:44px}
-.join-edit .join-miniicon{width:13px;height:13px}
-.join-segment .join-cut{flex:none;gap:5px;padding:4px 9px;margin:2px 4px 2px 0;border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));border-radius:9px;color:color-mix(in srgb,var(--red) 85%,var(--text));font-size:12.5px;font-weight:700;white-space:nowrap}
-.join-segment .join-cut:hover{background:color-mix(in srgb,var(--red) 8%,var(--panel))}
-.join-cut .join-miniicon{width:14px;height:14px}
+/* 日曆「已接駁」卡：夜路。天色跟實際鐘數，路斷開嘅位就係離線。 */
+.join-route{margin:10px 0 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--text);font:400 13px/1.45 'Barlow','Noto Sans TC',sans-serif}
+.join-route b{font-weight:700;color:var(--text)}
+.join-scene{position:relative;height:116px;overflow:hidden}
+.join-scene>.join-sky{display:block;width:100%;height:100%}
+.join-scene .join-rider{position:absolute;right:8px;bottom:4px;width:67px;height:64px}
+.join-off{position:absolute;bottom:35px;transform:translateX(-50%);padding:0 9px;border-radius:99px;background:#132e3d;color:#fff;font-size:12px;font-weight:700;line-height:21px;white-space:nowrap}
+.join-route-in{padding:13px 18px 12px}
+.join-route-head,.join-leg-lab{display:flex;align-items:center;gap:8px}
+.join-route-head{margin-bottom:12px}
+.join-route-head strong{font-size:14px}.join-route-head>span:last-child{margin-left:auto;font-weight:700;color:var(--dim)}
+.join-route .en{font:700 12px/1.3 var(--disp);letter-spacing:1.6px;color:var(--dim)}
+.join-legs{display:flex}
+.join-leg{position:relative;flex:1 1 0;min-width:0;padding:0 20px;border-left:1px dashed var(--line2)}
+.join-leg:first-child{padding-left:0;border-left:0}
+.join-leg-lab{font-weight:700;color:var(--dim)}
+.join-route button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;border-radius:9px;min-height:44px}
+.join-route button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.join-when{display:flex;align-items:center;gap:9px;margin:0 -8px;padding:0 8px;font:800 32px/1 var(--disp);letter-spacing:.4px;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
+.join-when svg{flex:none;color:var(--dim)}.join-when .go{width:12px;height:12px;margin-left:-2px}
+.join-leg-sum{color:var(--dim)}
+.join-leg-act{position:absolute;right:8px;top:-13px;display:flex}.join-leg:last-child .join-leg-act{right:-10px}
+.join-leg-act button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;padding:0 10px;font:500 13px/1 'Barlow','Noto Sans TC',sans-serif;color:var(--dim);white-space:nowrap}
+.join-leg-act .join-miniicon{width:15px;height:15px}
+@media(hover:hover){.join-route button:hover{background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--text)}.join-leg-act button:hover{color:var(--text)}}
+.join-rest{display:flex;flex-wrap:wrap;gap:3px 20px;margin-top:12px;padding-top:9px;border-top:1px dashed var(--line2);color:var(--dim)}
+.join-rest i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--k)}
+.join-rest span{overflow-wrap:anywhere}
+.join-route.stack .join-legs{display:block}
+.join-route.stack .join-leg{padding:10px 0 2px;border-left:0;border-top:1px dashed var(--line2);margin-top:10px}
+.join-route.stack .join-leg:first-child{padding-top:0;border-top:0;margin-top:0}
+.join-route.stack .join-leg-act,.join-route.stack .join-leg:last-child .join-leg-act{right:-10px;top:auto;bottom:-10px}
+.join-route.slim .join-scene{height:96px}
+.join-route.slim .join-scene .join-rider{right:4px;width:57px;height:55px}
+.join-route.slim .join-route-in{padding:12px 14px 11px}
+.join-route.lone .join-route-in{padding:11px 14px 8px}
 /* 收工提示：同核對卡一樣嘅頂線、連結標記同時間格，但細張過佢 */
 .join-nudge{--join-cyan:color-mix(in srgb,var(--teal) 65%,var(--text));position:relative;z-index:1;overflow:hidden;margin:0 0 16px;padding:13px 12px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text)}
 .join-nudge[hidden]{display:none}
@@ -2552,17 +2571,11 @@ function renderCalDay(){
     const group=shiftRows(k);
     if(group.length>1){
       const families=logicalShiftFamilies(group);
-      txt+=families.map(f=>`<section class="join-family"${f.length>1?' aria-label="已接駁班次"':''}>${f.length>1?`<div class="join-family-head">
-        <span class="join-family-badge">${JOIN_ICON.link}已接駁</span><strong>1 班，${f.length} 段</strong></div>${joinBar(f)}
-        <div class="join-key"><span style="--k:var(--ue)">跑單</span><span style="--k:#f0b429">休息</span><span style="--k:#4cc9ec">等單</span><span class="off">離線空檔（不計）</span></div>`:''}
-        <div class="join-segments">${f.map(m=>{
-          const i=group.indexOf(m)+1,b=joinBounds(m),time=(segText(m)||'紀錄')+(b&&dk(new Date(b.start))!==dk(new Date(b.end))?' · 跨日':'');
-          return `<div class="join-segment"><button class="join-open" type="button" data-ctimeline="${esc(m.id)}" aria-label="時段 ${i}：${time}，查看或編輯時間軸">
-            <span class="join-index">${pad(i)}</span><span class="join-timechip">${time}</span></button>${m.continuationOf?`
-            <button class="join-cut" type="button" data-cunlink="${esc(m.id)}" aria-label="解除第 ${i} 段的接駁：${time}">${JOIN_ICON.cut}解除</button>`:''}
-            <button class="join-edit" type="button" data-ceditshift="${esc(m.id)}" aria-label="編輯第 ${i} 段的班日">${JOIN_ICON.pen}班日</button></div>`}).join('')}</div></section>`).join('');
+      const linked=families.some(f=>f.length>1);
+      // 有接駁卡就由張卡交代時段、休息同等單，上面唔再寫多次。
+      txt=(linked?'':txt)+families.map((f,i)=>joinRoute(f,group,k,linked,i)).join('');
     }
-    $('#calDayShift').innerHTML=txt;
+    $('#calDayShift').innerHTML=txt;drawJoinScenes();
   } else {
     $('#calDayShift').textContent='當天沒有班次紀錄';
   }
@@ -2835,6 +2848,91 @@ function joinBar(rows){
     `<i class="${cls}" style="left:${((g.startTs-from)/span*100).toFixed(2)}%;width:${((g.endTs-g.startTs)/span*100).toFixed(2)}%"></i>`).join('');
   return `<div class="join-bar" aria-hidden="true">${rows.map(r=>draw(r.segs,'on')+draw(r.breakSegs,'br')+draw(r.waitSegs,'wt')).join('')}</div>`;
 }
+// 夜路卡：天色由每段實際鐘數計出嚟，唔儲存任何嘢。
+const JOIN_SKY=[[0,'#16253a'],[240,'#1d2f47'],[300,'#3c4d68'],[345,'#8a7480'],[380,'#dca27a'],[440,'#f0cfa4'],[540,'#c7e3ef'],[1020,'#c7e3ef'],[1110,'#efb27c'],[1190,'#5b5a78'],[1290,'#1f3148'],[1440,'#16253a']];
+function joinSky(ts){
+  const d=new Date(ts),m=d.getHours()*60+d.getMinutes(),i=JOIN_SKY.findIndex(([t])=>t>m),[a,x]=JOIN_SKY[i-1],[b,y]=JOIN_SKY[i];
+  const part=(c,k)=>parseInt(c.slice(k,k+2),16);
+  return '#'+[1,3,5].map(k=>Math.round(part(x,k)+(part(y,k)-part(x,k))*(m-a)/(b-a)).toString(16).padStart(2,'0')).join('');
+}
+const joinNight=ts=>{const h=new Date(ts).getHours();return h>=20||h<5;};
+// 路按時間長短分配；太短嘅段都留返最少闊度，唔會細到睇唔見。
+function joinPlace(spans,W,gap,least){
+  const room=W-gap*(spans.length-1),low=Math.min(least,room/spans.length),w=spans.map(()=>0);let free=room,open=spans.map((_,i)=>i);
+  for(;;){
+    const all=open.reduce((n,i)=>n+spans[i],0),short=open.filter(i=>free*spans[i]/all<low);
+    if(!short.length){open.forEach(i=>w[i]=free*spans[i]/all);break;}
+    short.forEach(i=>w[i]=low);free-=low*short.length;open=open.filter(i=>!short.includes(i));if(!open.length)break;
+  }
+  let x=0;return w.map(n=>{const p={x,w:n};x+=n+gap;return p;});
+}
+function joinScene(rows,W,H,id){
+  const b=rows.map(joinBounds),P=joinPlace(b.map(t=>t.end-t.start),W,34,H<100?84:116),top=H-27,s=H/104,n=v=>v.toFixed(1);
+  const at=(i,ts)=>P[i].x+P[i].w*(ts-b[i].start)/(b[i].end-b[i].start);
+  const seen=[];P.forEach((p,i)=>{for(let k=0;k<=8;k++)seen.push({x:p.x+p.w*k/8,ts:b[i].start+(b[i].end-b[i].start)*k/8});});
+  const near=x=>seen.reduce((a,c)=>Math.abs(c.x-x)<Math.abs(a.x-x)?c:a).ts;
+  const box=(x,y,w,h,c,o='')=>`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${c}"${o}/>`;
+  let city='',lights='',road='',kerb='',dash='',far='';
+  const tile=[[0,30,34],[34,22,52],[60,34,28],[100,26,44],[130,40,24],[176,24,58],[204,32,36],[242,28,46],[274,36,26],[316,22,40]];
+  for(let k=0;k*344<W;k++)tile.forEach(([x,w,h],i)=>{
+    x+=k*344+6;h*=s;if(x+w>W)return;city+=box(x,top-h,w,h,'#0f1d2b');
+    if(joinNight(near(x+w/2)))for(let c=0;c<Math.floor(w/9)-1;c++)for(let r=0;r<Math.floor(h/11);r++)
+      if((c*7+r*5+i*3+k)%4===0)lights+=box(x+5+c*9,top-h+6+r*11,3.4,4.4,'#ffd98a');
+  });
+  P.forEach((p,i)=>{
+    const end=p.x+p.w,last=i===P.length-1;
+    road+=`<path fill="#20323e" d="M${n(p.x)} ${top}${last?`H${W}V${H}`:`H${n(end)}l4 6-5 5 6 6-4 10`}${i?`H${n(p.x)}l5-9-5-6 5-6-5-6`:`H0V${top}`}z"/>`;
+    const mark=(g,c)=>{if(Number.isFinite(g?.startTs)&&Number.isFinite(g?.endTs))kerb+=box(at(i,g.startTs),top,Math.max(4,at(i,g.endTs)-at(i,g.startTs)),4,c);};
+    (rows[i].segs||[]).forEach(g=>mark(g,'#17b06b'));(rows[i].waitSegs||[]).forEach(g=>mark(g,'#4cc9ec'));(rows[i].breakSegs||[]).forEach(g=>mark(g,'#ffc43d'));
+    for(let x=p.x+14;x+20<end-4;x+=46)dash+=box(x,H-13,20,2.4,'#d3b579',' rx="1.2"');
+    if(!last)dash+=`<path d="M${n(end+7)} ${H-12}H${n(end+31)}" stroke="#fff" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+  });
+  const dark=seen.filter(p=>joinNight(p.ts));
+  if(dark.length){
+    const from=dark[0].x,wide=Math.max(...dark.map(p=>p.x))-from;
+    [[.07,.2],[.17,.12],[.29,.24],[.46,.1],[.53,.26],[.64,.15],[.8,.22]].forEach(([x,y])=>{const X=from+wide*x;if(joinNight(near(X)))far+=`<circle cx="${n(X)}" cy="${n(H*y)}" r="1" fill="#fff" opacity=".7"/>`;});
+    if(wide>60)far+=`<circle cx="${n(from+wide*.38)}" cy="${n(H*.16)}" r="${n(8*s)}" fill="#f4e3b5"/>`;
+  }else far=`<circle cx="${n(W*.24)}" cy="${n(H*.27)}" r="${n(10*s)}" fill="#fff2c9"/>`;
+  const sky=seen.map(p=>`<stop offset="${(p.x/W).toFixed(4)}" stop-color="${joinSky(p.ts)}"/>`).join('');
+  // 離線標籤：放得落先出，唔遮住架單車。
+  const off=P.slice(1).map((p,i)=>{const t='離線 '+fmtDur((b[i+1].start-b[i].end)/60000),half=t.length*3.6+12;return {t,half,x:Math.max(half+4,Math.min(p.x-17,W-(H<100?63:76)-half))};});
+  const fits=off.every((o,i)=>!i||o.x-off[i-1].x>=o.half+off[i-1].half+4);
+  return `<svg class="join-sky" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}">${sky}</linearGradient></defs>${box(0,0,W,H,`url(#${id})`)}${far}<g opacity=".34">${city}</g><g opacity=".75">${lights}</g>
+    <path transform="translate(${n(W*(W>600?.6:.55))} ${top}) scale(${n(s)})" fill="#0f1d2b" opacity=".5" d="M-3 0l1.4-52h3.2L3 0zM-8-52H8l-3 6H-5zM-.8-74H.8v22H-.8z"/>${road}${kerb}${dash}</svg>
+    ${fits?off.map(o=>`<span class="join-off" style="left:${n(o.x/W*100)}%">${o.t}</span>`).join(''):''}<svg class="join-rider" aria-hidden="true"><use href="#join-rider-art"/></svg>`;
+}
+const JOIN_ARROW='<svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h19m-4-4 4 4-4 4"/></svg>',
+  JOIN_GO='<svg class="go" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg>';
+let joinShown=[];
+function joinRoute(f,group,k,linked,i){
+  if(!i)joinShown=[];joinShown.push(f);
+  const legs=f.map(m=>{
+    const no=group.indexOf(m)+1,b=joinBounds(m),time=segText(m)||'紀錄',own=db.deliveries.filter(d=>d.shiftId===m.id&&workDay(d)===k);
+    const when=b?fmtTime(b.start)+JOIN_ARROW+fmtTime(b.end):time,min=num(m.onlineMin);
+    return `<div class="join-leg"><div class="join-leg-lab"><span>第 ${no} 段</span><span class="en">${dayShort(b?dk(new Date(b.start)):m.date)}</span></div>
+      <button type="button" class="join-when" data-ctimeline="${esc(m.id)}" aria-label="第 ${no} 段：${time}，查看或編輯時間軸">${when}${JOIN_GO}</button>
+      <div class="join-leg-sum"><b>${fmtDur(min)}</b>${own.length?` · ${own.reduce((n,d)=>n+ordOf(d),0)} 單 · <b>${fmtM(own.reduce((n,d)=>n+num(d.pay)+num(d.tip),0))}</b>`:''}${b&&m.segs.length>1?`<br>${time}`:''}</div>
+      <div class="join-leg-act"><button type="button" data-ceditshift="${esc(m.id)}" aria-label="編輯第 ${no} 段的班日">${JOIN_ICON.pen}班日</button>${m.continuationOf?`<button type="button" data-cunlink="${esc(m.id)}" aria-label="解除第 ${no} 段的接駁：${time}">${JOIN_ICON.cut}解除</button>`:''}</div></div>`;
+  }).join('');
+  const total=key=>f.reduce((n,m)=>n+num(m[key]),0),times=key=>f.flatMap(m=>m[key]||[]).filter(g=>g?.s).map(g=>esc(g.s)+'–'+esc(g.e)).join('、');
+  const rest=[['等單','waitMin','waitSegs','#4cc9ec'],['休息','breakMin','breakSegs','#f0b429']].filter(([,min])=>total(min)).map(([name,min,segs,c])=>`<span><i style="--k:${c}"></i>${name} <b>${fmtDur(total(min))}</b> ${times(segs)}</span>`);
+  const km=Math.round(total('km')*100)/100,notes=f.map(m=>m.note).filter(Boolean).map(esc).join('；');
+  if(km)rest.push(`<span><b>${km}</b> km</span>`);if(notes)rest.push(`<span>${notes}</span>`);
+  const many=f.length>1;
+  return `<section class="join-route${many?'':' lone'}" aria-label="${many?'已接駁班次':'獨立班次'}">${many&&f.every(joinBounds)?'<div class="join-scene"></div>':''}
+    <div class="join-route-in">${many?`<div class="join-route-head"><strong>已接駁</strong><span class="en" aria-hidden="true">LINKED SHIFT</span><span>1 班 · ${f.length} 段</span></div>`:''}
+    <div class="join-legs">${legs}</div>${linked&&rest.length?`<div class="join-rest">${rest.join('')}</div>`:''}</div></section>`;
+}
+// 按張卡實際闊度畫，轉直橫向或拉窗都會重畫；一行放唔落就逐段打直排。
+function drawJoinScenes(){
+  $$('#calDayShift .join-route').forEach((card,i)=>{
+    const f=joinShown[i],W=Math.round(card.clientWidth)||930,slim=W<520,scene=card.querySelector('.join-scene');if(!f)return;
+    card.classList.toggle('slim',slim);card.classList.toggle('stack',W/f.length<290);
+    if(scene)scene.innerHTML=joinScene(f,W,slim?96:116,'joinSky'+i);
+  });
+}
+let joinDrawnAt=0;
+window.addEventListener('resize',()=>{if(curView!=='cal'||innerWidth===joinDrawnAt)return;joinDrawnAt=innerWidth;drawJoinScenes();},{passive:true});
 const joinStat=(name,en,value,cls='')=>`<div class="join-stat"><span class="lab">${name} <i>${en}</i></span><span class="val ${cls}">${value}</span></div>`;
 const joinStop=(name,label,day,b)=>`<li class="join-stop"><div class="join-journey-title"><strong>${name}</strong><span>${label} <span class="mono">${day}</span></span></div>${
   b?`<div class="join-range">${joinStamp(b.start)} <span class="join-arrow">→</span> ${joinStamp(b.end)}</div>`:''}</li>`;
