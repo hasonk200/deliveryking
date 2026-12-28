@@ -159,6 +159,18 @@ def run(browser,width,cloud):
         p.locator('[data-ctimeline=now]').click();p.locator('#tlUnjoin').click();p.locator('#tlJoinConfirm').click()
         got=content();assert got['shifts'][1]['workDate']==D and 'continuationOf' not in got['shifts'][1]
         assert [d['workDate'] for d in got['deliveries']]==[d['workDate'] for d in base['deliveries']]
+        # The linked card unlinks one named segment directly; cancelling returns to the calendar.
+        p.locator('[data-k="'+D+'"]').first.click();p.locator('#calTl').click();p.locator('#tlJoin').click();p.locator('#tlJoinConfirm').click()
+        expect(p.locator('#tlModal')).not_to_be_visible();joined=content();cut=p.locator('[data-cunlink]');expect(cut).to_have_count(1)
+        cut.click();expect(details).to_contain_text('解除後班日 '+D);p.locator('#tlJoinCancel').click()
+        expect(p.locator('#tlModal')).not_to_be_visible();expect(cut).to_be_focused();assert content()==joined
+        cut.click();p.locator('#tlJoinConfirm').click();assert 'continuationOf' not in content()['shifts'][1]
+        # 收工 offers the link only when joinPlan accepts it, and never writes by itself.
+        p.locator('.nav-btn[data-view=dash]').click();expect(p.locator('#joinNudge')).to_be_hidden()
+        before=content();p.evaluate("joinNudge='now';renderAll()");expect(p.locator('#joinNudge')).to_be_visible();assert content()==before
+        p.locator('#joinNudgeGo').click();expect(p.locator('#tlJoinPreview')).to_be_visible();p.locator('#tlJoinCancel').click();assert content()==before
+        p.locator('#joinNudgeNo').click();expect(p.locator('#joinNudge')).to_be_hidden()
+        p.evaluate("joinNudge='prev';renderAll()");expect(p.locator('#joinNudge')).to_be_hidden()
     assert not errors,errors
     print(f'PASS {width}px cloud={cloud}: real calendar / preview / cancel / dirty draft / stale tab / sync guard / {P} → {D} / totals / immutable rows / duplicate / 10 planner guards.')
     ctx.close()
