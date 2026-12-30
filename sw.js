@@ -1,5 +1,5 @@
 // RUNLOG Service Worker - 離線優先策略
-const CACHE_NAME = 'runlog-linked-timeline-20261229-single';
+const CACHE_NAME = 'runlog-linked-achievements-20261230';
 const CORE_ASSETS = [
   './',
   './manifest.json',

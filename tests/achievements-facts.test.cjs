@@ -140,3 +140,77 @@ test('full source amount plus overlapping fragment is not double-counted and no 
   a.km=12;b.km=4.25;const f=F.facts(app([a,b],[]),evidence([a,b]));
   assert.equal(f.shifts[0].km100,1200);assert.equal(f.events.length,0);
 });
+
+function linkedFixture(){
+  const day='2026-12-26',next='2026-12-27';
+  const leg=(id,date,s,e,minutes,km,continuationOf)=>({
+    id,date,workDate:day,continuationOf,workDayManual:!!continuationOf,
+    segs:[{s:s.slice(11),e:e.slice(11),startTs:Date.parse(s+'-05:00'),endTs:Date.parse(e+'-05:00')}],
+    time_min:{online_excl_meal:minutes},km,weatherTags:['rain']
+  });
+  const a=leg('first',day,day+'T20:00',next+'T06:39',575,48.2);
+  const b=leg('last',next,next+'T06:42',next+'T06:55',13,3.4,'first');
+  return app([b,a],[
+    del(1,{shiftId:'first',date:day,workDate:day,pay:25,tip:5}),
+    del(2,{shiftId:'last',date:next,workDate:day,pay:10,tip:2,platform:'dd'})
+  ]);
+}
+test('linked legs are one shift for PB, platform pair, weather and first start, with no offline minutes',()=>{
+  const engine=require('../achievements-engine.js');
+  const db=linkedFixture(),before=structuredClone(db);
+  const f=F.facts(db);
+  assert.equal(f.shifts.length,1);
+  const [s]=f.shifts;
+  assert.deepEqual(s.appIds,['first','last']);
+  assert.equal(s.incomeCents,4200);
+  assert.equal(s.orders,2);
+  assert.equal(s.km100,5160);
+  assert.equal(s.eligibleMinutes,588);
+  assert.equal(s.startMinute,1200);
+  assert.deepEqual(s.weather,['rain']);
+  const model=engine.compute(db,{today:'2026-12-28'});
+  const best=k=>model.pbs.find(p=>p.key===k).value;
+  assert.equal(best('shiftIncome'),4200);
+  assert.equal(best('weekIncome'),4200);
+  assert.equal(best('shiftOrders'),2);
+  assert.equal(model.badges.find(b=>b.id==='mixed1').earnedDate,'2026-12-26');
+  assert.equal(model.badges.find(b=>b.id==='morn5').bestValue,0);
+  assert.deepEqual(db,before);
+  delete db.shifts[0].continuationOf;
+  const separate=F.facts(db);
+  assert.equal(separate.shifts.length,2);
+  assert.deepEqual(separate.events,f.events);
+});
+test('third leg, separate same-day shift and shared distance evidence',()=>{
+  const db=linkedFixture();
+  const more=structuredClone(db.shifts[0]);
+  more.id='third';more.continuationOf='last';
+  more.segs=[{startTs:Date.parse('2026-12-27T12:05Z'),endTs:Date.parse('2026-12-27T12:18Z')}];
+  more.kmSourceId=db.shifts[0].kmSourceId='same-km';
+  db.shifts.push(more,{...db.shifts[1],id:'independent',segs:[{s:'10:00',e:'10:30'}]});
+  db.deliveries.push({...db.deliveries[0],id:'d3',shiftId:'third',orders:3});
+  const f=F.facts(db);
+  assert.equal(f.shifts.length,2);
+  const linked=f.shifts.find(x=>x.id==='app:first');
+  assert.deepEqual(linked.appIds,['first','last','third']);
+  assert.equal(linked.km100,5160);
+  assert.equal(linked.orders,5);
+  assert.equal(linked.incomeCents,7200);
+  assert.equal(linked.eligibleMinutes,601);
+});
+test('explicit evidence and invalid continuation paths cannot combine native shift awards',()=>{
+  for(const change of [
+    ([b])=>b.continuationOf='missing',
+    ([b,a])=>a.continuationOf=b.id,
+    ([b])=>b.workDate=b.date,
+    ([b])=>delete b.segs[0].endTs,
+    ([b])=>b.segs[0].startTs-=4*60000,
+    ([b])=>{b.segs[0].startTs+=86400000;b.segs[0].endTs+=86400000;},
+    ([b])=>b.physicalShiftId='separate',
+    rows=>rows.push({...rows[0],id:'sibling'})
+  ]){
+    const db=linkedFixture();
+    change(db.shifts);
+    assert.ok(F.facts(db).shifts.every(s=>s.appIds.length===1),String(change));
+  }
+});
