@@ -229,6 +229,41 @@
     const extraKm=[...extra.values()].reduce((a,b)=>a+(b||0),0);
     return {km100:base||extraKm||known===0 ? base+extraKm : null,kmScope:extraKm?(scope==='uber'?'mixed':'recorded'):scope};
   }
+  // Group only native continuations with an unambiguous, closed timeline. An
+  // explicit source or physical shift keeps its own evidence and grouping rules.
+  function continuationRoots(ids,bindings) {
+    const roots=new Map(),children=new Map();
+    for(const row of ids.values()){
+      if(row&&id(row.continuationOf))add(children,row.continuationOf,row);
+    }
+    function span(row){
+      if(!validDay(row.date)||!workDay(row)||bindings.has(row.id)||id(row.physicalShiftId)||
+          id(row.actualShiftId)||directEvidenceKey(row))return null;
+      const segs=arr(row.segs).filter(x=>x?.s!=='快記');
+      if(!segs.length||segs.some(x=>!Number.isSafeInteger(x?.startTs)||!Number.isSafeInteger(x?.endTs)||
+          x.startTs>=x.endTs||!parts(x.startTs)||!parts(x.endTs)))return null;
+      segs.sort((a,b)=>a.startTs-b.startTs);
+      if(segs.some((x,i)=>i&&x.startTs<segs[i-1].endTs))return null;
+      return {start:segs[0].startTs,end:segs.at(-1).endTs};
+    }
+    for(const root of ids.values()){
+      if(!root||root.continuationOf||!children.has(root.id))continue;
+      const chain=[root];
+      let previous=span(root);
+      while(previous&&children.has(chain.at(-1).id)){
+        const next=children.get(chain.at(-1).id);
+        if(next.length!==1){previous=null;break;}
+        const row=next[0],current=span(row);
+        if(!current||workDay(row)!==workDay(root)||current.start<previous.end||
+            current.start-previous.end>12*3600000){previous=null;break;}
+        chain.push(row);
+        previous=current;
+      }
+      // Every row has at most one predecessor. Cycles cannot be reached from a root.
+      if(previous)for(const row of chain)roots.set(row.id,root.id);
+    }
+    return roots;
+  }
   const matchedCut=(s)=>s?.workDayManual===true;
   function facts(db, report) {
     // A repeated identical stable ID is one source fact. A conflicting stable ID
@@ -263,12 +298,13 @@
     }
     let anonymous=0;
     const ids=unique(app,s=>id(s?.id));
+    const roots=continuationRoots(ids,bindings);
     for(const row of app){
       if(!row||!workDay(row)){quality.invalidDates++;continue}
       const aid=id(row.id),uniqueId=aid&&ids.get(aid)===row, sid=uniqueId?bindings.get(aid):null;
       const physical=id(row.physicalShiftId)||id(row.actualShiftId);
       const proof=directEvidenceKey(row);
-      const key=sid?'source:'+sid:physical?'physical:'+physical:proof?'clock:'+proof:uniqueId?'app:'+aid:'local:'+workDay(row)+':'+(++anonymous);
+      const key=sid?'source:'+sid:physical?'physical:'+physical:proof?'clock:'+proof:uniqueId?'app:'+(roots.get(aid)||aid):'local:'+workDay(row)+':'+(++anonymous);
       const g=group(key);g.parts.push(row);g.days.add(workDay(row));g.ranges.push(...bounds(row));
       if(uniqueId){g.appIds.push(aid);byApp.set(aid,g);}
       if(physical)byPhysical.set(physical,g);

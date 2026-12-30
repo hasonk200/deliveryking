@@ -117,8 +117,19 @@ def exercise(pw, mobile=False):
     eq(ev("defaultWorkDay(new Date('2026-03-08T04:59:00').getTime())"),"2026-03-07","local cutoff across DST")
     nav("set")
     def imp(raw):
-        page.locator("#importFile").set_input_files({"name":"test.json","mimeType":"application/json","buffer":raw});page.wait_for_function("document.querySelectorAll('#toastWrap .toast').length>0")
-        page.wait_for_timeout(150)
+        page.evaluate("""() => {
+          window.importToast = new Promise(resolve => {
+            const observer = new MutationObserver(records => {
+              for (const r of records) for (const n of r.addedNodes) {
+                if (n.textContent?.startsWith('匯入完成')) { observer.disconnect(); resolve(true); }
+              }
+            });
+            observer.observe(document.querySelector('#toastWrap'), {childList:true});
+            setTimeout(() => { observer.disconnect(); resolve(false); }, 4000);
+          });
+        }""")
+        page.locator("#importFile").set_input_files({"name":"test.json","mimeType":"application/json","buffer":raw})
+        assert page.evaluate("window.importToast"), "import did not finish"
     imp(backup)
     eq(model()["shifts"],m["shifts"],"backup shift round-trip");eq(model()["deliveries"],m["deliveries"],"backup order round-trip");eq(model()["payouts"],[p],"bank date immutable")
     legacy=json.loads(backup)

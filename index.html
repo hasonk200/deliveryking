@@ -291,7 +291,8 @@ select.inline{width:auto}
 .m-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .m-grid .full{grid-column:1/-1}
 .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-#toastWrap{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:9px}
+#toastWrap .join-undo{pointer-events:auto}
+#toastWrap{pointer-events:none;position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:9px}
 .toast{background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--sun);color:var(--text);
   padding:12px 17px;border-radius:11px;font-size:13.5px;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:tin .3s ease;max-width:320px}
 :root[data-theme="light"] .toast{box-shadow:0 12px 30px rgba(20,30,60,.18)}
