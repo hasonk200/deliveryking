@@ -2698,6 +2698,36 @@ function tlRead(k){
     brT:hasOn?brM:(brRows.length?brM:num(r&&r.breakMin)),
     wtT:hasOn?wtM:(wtRows.length?wtM:num(r&&r.waitMin))};
 }
+// Keep seconds on the edge the rider did not edit. A pause typed at the
+// first/last minute of a shift uses its real boundary, never offline seconds.
+function tlFamilyRange(date,s,e,old,windows=[]){
+  if(s===e)return null;
+  const g=localRange(date,s,e,'');
+  if(!g)return null;
+  for(const [clock,stamp,day] of [['s','startTs','startDate'],['e','endTs','endDate']]){
+    if(old?.[clock]===g[clock]&&old[day]===g[day]&&Number.isFinite(old[stamp])){
+      g[stamp]=old[stamp];
+    }else{
+      const edge=windows.filter(w=>w[clock]===g[clock]&&w[day]===g[day]&&Number.isFinite(w[stamp]));
+      if(edge.length===1)g[stamp]=edge[0][stamp];
+    }
+  }
+  return g.startTs<g.endTs?{...old,...g}:null;
+}
+function tlLegChanged(rows,original){
+  const prior=tlSegs(original);
+  return rows.length!==prior.length||rows.some((row,i)=>row!==prior[i]);
+}
+// Quick entries are not editable clock rows. Keep them with their own leg.
+function tlMergeRows(original,rows){
+  let pos=0;
+  const result=[];
+  for(const row of original||[]){
+    if(!tlOk(row.s)||!tlOk(row.e))result.push(row);
+    else if(pos<rows.length)result.push(rows[pos++]);
+  }
+  return result.concat(rows.slice(pos));
+}
 function tlReadLeg(onEls,pauseEls,r,k,label=''){
   const on=[],pause=[],breakSegs=[],waitSegs=[];let err=null;
   for(const row of onEls){
@@ -2706,7 +2736,7 @@ function tlReadLeg(onEls,pauseEls,r,k,label=''){
     if(!s||!e||!a){err=label+'請填實際日期、開始及結束時間。';break;}
     const old=row.original,same=old&&s===old.s&&e===old.e&&a===row.baseDay&&b===(old.endDate||'');
     const firstOn=on[0],startDay=!same&&!old&&firstOn&&tlMin(s)<tlMin(firstOn.s)?dayAfter(firstOn.startDate||a):a;
-    const g=same?old:localRange(startDay,s,e,'');
+    const g=same?old:tlFamilyRange(startDay,s,e,old);
     if(!g){err=label+'時段無效，請檢查日期及鐘點。';break;}
     on.push(g);
   }
@@ -2729,7 +2759,7 @@ function tlReadLeg(onEls,pauseEls,r,k,label=''){
       if(same)g=old;
       else{
         const startDay=first&&crosses&&tlMin(s)<tlMin(first.s)?dayAfter(base):(first?base:a);
-        g=localRange(startDay,s,e,'');
+        g=tlFamilyRange(startDay,s,e,old,on);
       }
       if(!g){err=label+'時段無效，請檢查日期及鐘點。';break;}
       const t=val('.tl-type');pause.push({...g,t});(t==='wt'?waitSegs:breakSegs).push(g);
@@ -2743,7 +2773,8 @@ function tlReadLeg(onEls,pauseEls,r,k,label=''){
   const sum=gs=>Math.round(gs.reduce((a,g)=>a+segM(g),0));
   const onM=sum(on),brRows=pause.filter(p=>p.t==='br'),wtRows=pause.filter(p=>p.t==='wt');
   const brM=sum(brRows),wtM=sum(wtRows),hasOn=on.length>0;
-  return {r,on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,breakSegs,waitSegs,startOf,
+  const dirtyOn=tlLegChanged(on,r?.segs),dirtyBr=tlLegChanged(breakSegs,r?.breakSegs),dirtyWt=tlLegChanged(waitSegs,r?.waitSegs);
+  return {r,on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,breakSegs,waitSegs,startOf,dirtyOn,dirtyBr,dirtyWt,
     onT:hasOn?onM:num(r&&r.onlineMin),
     brT:hasOn?brM:(brRows.length?brM:num(r&&r.breakMin)),
     wtT:hasOn?wtM:(wtRows.length?wtM:num(r&&r.waitMin))};
@@ -2782,6 +2813,11 @@ function tlReadFamily(k){
     const r=targets[i];
     let o=leg.onT,b=leg.brT,w=leg.wtT;
     if(tlWaitOnly){o=num(r?.onlineMin??o);b=num(r?.breakMin??b);w+=num(r?.q?.wt);}
+    else if(r){
+      o=leg.dirtyOn?leg.onM+num(r.q?.on):num(r.onlineMin);
+      b=leg.dirtyBr?leg.brM+num(r.q?.br):num(r.breakMin);
+      w=leg.dirtyWt?leg.wtM+num(r.q?.wt):num(r.waitMin);
+    }
     leg.dispOn=o;leg.dispBr=b;leg.dispWt=w;
     onT+=o;brT+=b;wtT+=w;
   });
@@ -2920,6 +2956,12 @@ $('#tlSave').onclick=()=>{
   const k=calSel;
   if(tlFamilyIds){
     const targets=tlTargets(k),fam=tlReadFamily(k);
+    try{
+      const stored=localStorage.getItem(KEY);
+      if(!stored||JSON.stringify(hydrateDB(JSON.parse(stored)))!==JSON.stringify(db)){
+        toast('本機紀錄已更新，請重新整理後再編輯。','err');return;
+      }
+    }catch(_){toast('未能核對本機紀錄，請重新整理。','err');return;}
     if(tlWaitOnly){
       try{
         wfCheckFamilyDraft(targets,fam);
@@ -2941,18 +2983,26 @@ $('#tlSave').onclick=()=>{
     if(fam.err){toast(fam.err,'err');return;}
     const emptyIdx=fam.legs.findIndex(l=>!l.hasOn);
     if(emptyIdx>=0){toast('第 '+(emptyIdx+1)+' 段至少要有一個上線時段；如需拆開或刪除該段，請先解除接駁。','err');return;}
-    let changed=false;
+    // Validate the whole draft before touching any leg. wfAxes merges
+    // adjacent online windows but keeps real gaps separate.
+    const changed=fam.legs.some(l=>l.dirtyOn||l.dirtyBr||l.dirtyWt);
+    if(changed)try{
+      const axes=wfFamilyAxes(targets,fam.legs);
+      fam.legs.forEach((leg,i)=>{
+        if(!leg.dirtyOn&&!leg.dirtyBr&&!leg.dirtyWt)return;
+        const ax=axes.perLeg[i];
+        for(const g of [...leg.breakSegs,...leg.waitSegs]){
+          const [a,b]=ax.bounds(g);
+          if(!Number.isFinite(a)||!Number.isFinite(b)||a>b||!ax.windows.some(([s,e])=>s<=a&&b<=e))
+            throw new Error('第 '+(i+1)+' 段的休息或等單超出上線時間，請檢查離線空檔。');
+        }
+      });
+    }catch(err){toast(err.message,'err');return;}
     targets.forEach((r,i)=>{
-      const leg=fam.legs[i],br=leg.brRows.map(({t,...p})=>p),wt=leg.wtRows.map(({t,...p})=>p);
-      if(JSON.stringify(leg.on)===JSON.stringify(tlSegs(r.segs))&&
-         JSON.stringify(br)===JSON.stringify(tlSegs(r.breakSegs))&&
-         JSON.stringify(wt)===JSON.stringify(tlSegs(r.waitSegs))&&
-         num(r.onlineMin)===leg.onM&&num(r.breakMin)===leg.brT&&num(r.waitMin)===leg.wtT)return;
-      const q0=r.q||null,kmQ=(q0&&q0.km!=null)?q0.km:num(r.km),noteQ=(q0&&q0.note)||r.note||'';
-      r.segs=leg.on;r.onlineMin=leg.onM;
-      r.breakSegs=br;r.waitSegs=wt;r.breakMin=leg.brT;r.waitMin=leg.wtT;
-      r.q={on:0,br:0,wt:0,km:kmQ,note:noteQ};
-      changed=true;
+      const leg=fam.legs[i];
+      if(leg.dirtyOn){r.segs=tlMergeRows(r.segs,leg.on);r.onlineMin=leg.dispOn;}
+      if(leg.dirtyBr){r.breakSegs=tlMergeRows(r.breakSegs,leg.breakSegs);r.breakMin=leg.dispBr;}
+      if(leg.dirtyWt){r.waitSegs=tlMergeRows(r.waitSegs,leg.waitSegs);r.waitMin=leg.dispWt;}
     });
     if(changed)save();
     $('#tlModal').classList.remove('open');renderAll();renderCal();
