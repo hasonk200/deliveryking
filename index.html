@@ -2672,31 +2672,55 @@ let tlId=null,tlFamilyIds=null,tlFileGeneration=0,tlOpenedStamp=null,tlWaitOnly=
 const tlTarget=k=>tlId?db.shifts.find(s=>s.id===tlId):shiftRec(k);
 const tlTargets=k=>tlFamilyIds?tlFamilyIds.map(id=>db.shifts.find(s=>s.id===id)):[tlTarget(k)];
 const segM=g=>Number.isFinite(g.startTs)&&Number.isFinite(g.endTs)?(g.endTs-g.startTs)/60000:tlDur(g.s,g.e);
+// The clock inputs hide dates. Use the same midnight and seconds rules
+// for individual edits as for the whole linked shift.
 function tlRead(k){
-  const on=[],pause=[],breakSegs=[],waitSegs=[];let err=null;
-  for(const row of $$('#tlOnRows .tlrow,#tlPauseRows .tlrow')){
-    const val=s=>row.querySelector(s).value,s=val('.tl-s'),e=val('.tl-e'),a=val('.tl-a'),b=val('.tl-b');
-    if(!s&&!e)continue;
-    if(!s||!e||!a){err='請填實際日期、開始及結束時間。';break;}
-    const old=row.original,g=old&&s===old.s&&e===old.e&&a===row.baseDay&&b===(old.endDate||'')?old:localRange(a,s,e,b);
-    if(!g){err='時段無效，請檢查日期及鐘點。';break;}
-    if(row.classList.contains('p')){
-      const t=val('.tl-type');pause.push({...g,t});(t==='wt'?waitSegs:breakSegs).push(g);
-    }else on.push(g);
+  const r=tlTarget(k);
+  return tlReadLeg($$('#tlOnRows .tlrow'),$$('#tlPauseRows .tlrow'),r,k);
+}
+// A day entered as quick totals only is converted to a clock timeline.
+// It has no separate timed session to add those same minutes to.
+function tlQuickOnly(r){
+  return !!r&&!tlSegs(r.segs).length&&(num(r.onlineMin)>0||num(r.q?.on)>0);
+}
+function tlSingleTotals(t){
+  const r=t.r;
+  if(!t.hasOn)return [t.onT,t.brT,t.wtT];
+  if(tlQuickOnly(r))return [t.onM,t.dirtyBr?t.brM:num(r.breakMin),t.dirtyWt?t.wtM:num(r.waitMin)];
+  return [
+    t.dirtyOn?t.onM+num(r?.q?.on):num(r?.onlineMin),
+    t.dirtyBr?t.brM+num(r?.q?.br):num(r?.breakMin),
+    t.dirtyWt?t.wtM+num(r?.q?.wt):num(r?.waitMin)
+  ];
+}
+function tlCanSaveSingle(r,k){
+  try{
+    const stored=localStorage.getItem(KEY);
+    if((r&&!stored)||wfStamp(tlTarget(k))!==tlOpenedStamp||
+       (stored&&JSON.stringify(hydrateDB(JSON.parse(stored)))!==JSON.stringify(db))){
+      toast('班次已更新，請重新整理後再編輯。','err');return false;
+    }
+  }catch(_){toast('未能核對本機紀錄，請重新整理。','err');return false;}
+  return true;
+}
+function tlCheckSingle(t,r,k){
+  const axes=wfAxes(r||{date:k},t.on,t.brRows);
+  for(const g of [...t.breakSegs,...t.waitSegs]){
+    const [a,b]=axes.bounds(g);
+    if(!Number.isFinite(a)||!Number.isFinite(b)||a>b||!axes.windows.some(([start,end])=>start<=a&&b<=end))
+      throw new Error('休息或等單超出上線時間，請檢查離線空檔。');
   }
-  // Legacy rows store just the clock. An after-midnight pause belongs to the
-  // second civil day, even when its neighbour is a newer, timestamped row.
-  const first=on[0],base=first?.startDate||tlTarget(k)?.date||k;
-  const starts=g=>Number.isFinite(g.startTs)?g.startTs:new Date((g.startDate||(first&&tlMin(g.s)<tlMin(first.s)?dayAfter(base):base))+'T'+g.s).getTime();
-  const sorted=[...pause].sort((a,b)=>starts(a)-starts(b));
-  for(let i=1;i<sorted.length;i++)if(starts(sorted[i])<starts(sorted[i-1])+segM(sorted[i-1])*60000)err='休息或等單時段重疊，請檢查實際日期。';
-  const r=tlTarget(k),sum=gs=>Math.round(gs.reduce((a,g)=>a+segM(g),0));
-  const onM=sum(on),brRows=pause.filter(p=>p.t==='br'),wtRows=pause.filter(p=>p.t==='wt');
-  const brM=sum(brRows),wtM=sum(wtRows),hasOn=on.length>0;
-  return {on,pause,err,onM,brM,wtM,hasOn,brRows,wtRows,breakSegs,waitSegs,
-    onT:hasOn?onM:num(r&&r.onlineMin),
-    brT:hasOn?brM:(brRows.length?brM:num(r&&r.breakMin)),
-    wtT:hasOn?wtM:(wtRows.length?wtM:num(r&&r.waitMin))};
+  if(tlQuickOnly(r)&&!window.confirm('這班已快記 '+fmtDur(r.onlineMin)+'。要改用剛填的 '+fmtDur(t.onM)+' 上線時間嗎？有重新填寫的休息或等單亦會取代相應快記。'))return false;
+  if(!r||!t.dirtyOn)return true;
+  // Keep the existing order: re-sorting the edited draft could silently
+  // move a continuation in front of the shift it belongs to.
+  const family=logicalShiftFamilies(shiftRows(k)).find(rows=>rows.includes(r));
+  if(!family||family.length<2)return;
+  const i=family.indexOf(r);
+  const spans=row=>wfAxes(row,tlSegs(row.segs),[]).windows;
+  if((i>0&&!(spans(family[i-1]).at(-1)?.[1]<=axes.windows[0][0]))||
+     (i+1<family.length&&!(axes.windows.at(-1)[1]<=spans(family[i+1])[0]?.[0])))
+    throw new Error('時間與相鄰班段重疊或次序不清，請開啟整班時間軸核對。');
 }
 // Keep seconds on the edge the rider did not edit. A pause typed at the
 // first/last minute of a shift uses its real boundary, never offline seconds.
@@ -2923,7 +2947,7 @@ function updateTlSummary(){
       const r=tlTarget(calSel);
       t.onT=num(r?.onlineMin??t.onT);t.brT=num(r?.breakMin??t.brT);t.wtT+=num(r?.q?.wt);
     }
-    onT=t.onT;brT=t.brT;wtT=t.wtT;
+    [onT,brT,wtT]=tlWaitOnly?[t.onT,t.brT,t.wtT]:tlSingleTotals(t);
     rows=$$('#tlOnRows .tlrow,#tlPauseRows .tlrow');
   }
   $('#tlSummary').innerHTML=`<span class="chip">⏱ 上線 <b class="mono">${fmtDur(onT)}</b></span>
@@ -3015,39 +3039,49 @@ $('#tlSave').onclick=()=>{
   if(tlWaitOnly){
     try{
       wfCheckDraft(r0,t);
+      if(!tlCanSaveSingle(r0,k))return;
       const rows=t.waitSegs,axes=wfAxes(r0,t.on,t.brRows);
       wfCheckRanges(rows,axes);
       if(JSON.stringify(rows)!==JSON.stringify(r0.waitSegs||[])){
-        // The ordinary full-editor save rebuilds online, breaks and quick
-        // entry metadata; a wait correction must leave all of these intact.
+        // Import only timed waits, retaining the quick-entry contribution.
         r0.waitSegs=rows;r0.waitMin=t.wtT+num(r0.q?.wt);save();
       }
       $('#tlModal').classList.remove('open');renderAll();renderCal();toast('等單時段已確認。','ok');
     }catch(err){wfStatus(err.message,true)}
     return;
   }
-  if(!t.hasOn&&!t.pause.length){
+  if(!tlCanSaveSingle(r0,k))return;
+  if(!t.dirtyOn&&!t.dirtyBr&&!t.dirtyWt){
+    $('#tlModal').classList.remove('open');return;
+  }
+  if(!t.hasOn&&r0&&(r0.continuationOf||db.shifts.some(row=>row.continuationOf===r0.id))){
+    toast('接駁班段須保留上線時間。要刪除這一段，請先解除接駁。','err');return;
+  }
+  if(!t.hasOn&&!t.pause.length&&t.dirtyOn){
     if(r0){askConfirm('時間軸全空了，要刪除 '+fmtDateTw(k)+' 的班次紀錄嗎？',()=>{
+      if(!tlCanSaveSingle(r0,k))return;
       detachShiftEdges(r0.id);db.shifts=db.shifts.filter(s=>s.id!==r0.id);save();
       $('#tlModal').classList.remove('open');renderAll();renderCal();toast('已刪除 '+fmtDateTw(k)+' 的班次');});}
     else $('#tlModal').classList.remove('open');
     return;
   }
-  let r=r0;
-  if(!r){r={id:uid(),date:k,segs:[],onlineMin:0,breakMin:0,waitMin:0,km:0,breakSegs:[],waitSegs:[]};db.shifts.push(r)}
-  r.breakSegs=t.brRows.map(({t,...p})=>p);
-  r.waitSegs=t.wtRows.map(({t,...p})=>p);
-  r.breakMin=t.brT;r.waitMin=t.wtT;
-  const q0=r.q||null, kmQ=(q0&&q0.km!=null)?q0.km:num(r.km), noteQ=(q0&&q0.note)||r.note||'';
-  if(t.hasOn){
-    r.segs=t.on;r.onlineMin=t.onM;
-    r.q={on:0,br:0,wt:0,km:kmQ,note:noteQ};
-  }else{
-    if(!r.segs)r.segs=[];
-    r.q={on:num(q0&&q0.on),br:t.brRows.length?0:num(q0&&q0.br),wt:t.wtRows.length?0:num(q0&&q0.wt),km:kmQ,note:noteQ};
+  if(!t.hasOn){
+    toast('請先填寫上線時段，或用當日快記記錄總分鐘。','err');return;
   }
+  try{if(tlCheckSingle(t,r0,k)===false)return;}catch(err){toast(err.message,'err');return;}
+  const [on,br,wt]=tlSingleTotals(t);
+  const r=r0||freshShift(k,k);
+  if(tlQuickOnly(r)){
+    if(!tlCanSaveSingle(r0,k))return;
+    r.q={km:r.km,note:r.note,...r.q,on:0,br:t.dirtyBr?0:num(r.q?.br??r.breakMin),wt:t.dirtyWt?0:num(r.q?.wt??r.waitMin)};
+    r.segs=(r.segs||[]).filter(g=>g.s!=='快記');
+  }
+  if(t.dirtyOn){r.segs=tlMergeRows(r.segs,t.on);r.onlineMin=on;}
+  if(t.dirtyBr){r.breakSegs=tlMergeRows(r.breakSegs,t.breakSegs);r.breakMin=br;}
+  if(t.dirtyWt){r.waitSegs=tlMergeRows(r.waitSegs,t.waitSegs);r.waitMin=wt;}
+  if(!r0)db.shifts.push(r);
   save();$('#tlModal').classList.remove('open');renderAll();renderCal();
-  toast('時間軸已更新 ✂️ 跑單 '+fmtDur(Math.max(0,t.onT-t.brT-t.wtT)),'ok');
+  toast('時間軸已更新 ✂️ 跑單 '+fmtDur(Math.max(0,on-br-wt)),'ok');
 };
 /* A continuation is a reporting relationship, not a destructive concatenation.
    Amounts, live-session IDs, source-specific evidence and original civil times stay on their rows. */
